@@ -55,18 +55,24 @@ export const AIPrompt: React.FC<AIPromptProps> = ({ moment, song }) => {
   const chipSlide = isMorphed ? morphP * 260 : 0;
   const chipOpacity = isMorphed ? Math.max(0, 1 - morphP * 1.4) : 1;
 
-  const zoom = interpolate(localFrame, [0, 90], [1.0, 1.03], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: E.soft,
-  });
+  // Like contoh.mp4 (00:10 -> 00:11): zoom smoothly onto the coral CTA pill when clicked
+  const ctaZoom = isMorphed ? morphP * 0.28 : 0;
+  const ctaPanX = isMorphed ? -morphP * 90 : 0;
+  const ctaPanY = isMorphed ? -morphP * 60 : 0;
+
+  const zoom =
+    interpolate(localFrame, [0, 90], [1.0, 1.04], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: E.soft,
+    }) + ctaZoom;
 
   const btnX = stage.safe.x + stage.safe.w - 72;
   const btnY = stage.safe.y + stage.safe.h * 0.62;
 
   return (
     <AbsoluteFill style={{ backgroundColor: THEME.lightBg, fontFamily: FONTS.ui }}>
-      <SceneCamera rx={2} ry={-2} zoom={zoom}>
+      <SceneCamera rx={2} ry={-2} zoom={zoom} tx={ctaPanX} ty={ctaPanY}>
         <div
           style={{
             position: "absolute",

@@ -39,10 +39,19 @@ export const SearchPage: React.FC<SearchPageProps> = ({ moment, song }) => {
     config: SPRING.pop,
   });
 
-  const zoom = interpolate(localFrame, [12, 90], [1.0, 1.03], {
+  // Like contoh.mp4 (00:16 -> 00:17): start macro-zoomed IN on the search bar, then pull back smoothly as results appear
+  const pullBack = interpolate(localFrame, [24, 44], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: E.soft,
+    easing: E.settle,
+  });
+  const zoom = interpolate(pullBack, [0, 1], [1.46, 1.02], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const panY = interpolate(pullBack, [0, 1], [180, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
 
   const letters = [
@@ -56,7 +65,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({ moment, song }) => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: THEME.lightBg, fontFamily: FONTS.ui }}>
-      <SceneCamera rx={2} ry={-2} zoom={zoom * popScale}>
+      <SceneCamera rx={2} ry={-2} zoom={zoom * popScale} ty={panY}>
         <div
           style={{
             position: "absolute",
