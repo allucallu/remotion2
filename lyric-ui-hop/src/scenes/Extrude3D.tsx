@@ -122,15 +122,17 @@ export const Extrude3D: React.FC<Extrude3DProps> = ({ moment }) => {
             />
           </svg>
 
-          {/* Small context caption */}
+          {/* Prominent lyric caption */}
           <div
             style={{
-              maxWidth: stage.safe.w - 100,
+              maxWidth: stage.safe.w - 40,
               textAlign: "center",
-              fontSize: 28,
-              fontWeight: 500,
-              color: "rgba(255,255,255,0.84)",
-              lineHeight: 1.35,
+              fontSize: 54,
+              fontWeight: 700,
+              color: "#ffffff",
+              lineHeight: 1.2,
+              letterSpacing: "-0.02em",
+              textShadow: "0 8px 28px rgba(10, 14, 28, 0.38)",
             }}
           >
             {caption}

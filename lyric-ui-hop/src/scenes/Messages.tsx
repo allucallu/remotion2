@@ -85,7 +85,7 @@ export const Messages: React.FC<MessagesProps> = ({ moment, song }) => {
           Y
         </div>
         <div style={{ fontSize: 24, fontWeight: 600, color: THEME.textOnDark }}>
-          Pesan · {song.title}
+          Messages · {song.title}
         </div>
       </div>
 
@@ -114,7 +114,7 @@ export const Messages: React.FC<MessagesProps> = ({ moment, song }) => {
               marginBottom: 8,
             }}
           >
-            Hari ini 06.07
+            Today 6:07 AM
           </div>
 
           {visibleChunks.map(({ chunk, idx, popFrame }, visIdx) => {
@@ -240,7 +240,7 @@ export const Messages: React.FC<MessagesProps> = ({ moment, song }) => {
             fontSize: 30,
           }}
         >
-          <span>{nextChunk ? nextChunk.text.slice(0, 14) : "Pesan"}</span>
+          <span>{nextChunk ? nextChunk.text.slice(0, 14) : "Message"}</span>
           <span
             style={{
               width: 38,

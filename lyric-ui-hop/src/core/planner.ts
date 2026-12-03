@@ -35,14 +35,14 @@ export function getSceneTone(scene: SceneKind): ToneKind {
 }
 
 const TRANSITION_DURATIONS: Record<TransitionKind, number> = {
-  diveZoom: 14,
-  whiteFlash: 10,
-  windowPop: 14,
-  slideShove: 12,
-  buttonFlood: 12,
-  sliceGlitch: 10,
-  blurCross: 10,
-  pixelStretch: 8,
+  diveZoom: 18,
+  whiteFlash: 12,
+  windowPop: 16,
+  slideShove: 16,
+  buttonFlood: 15,
+  sliceGlitch: 12,
+  blurCross: 14,
+  pixelStretch: 12,
 };
 
 function chooseTransition(

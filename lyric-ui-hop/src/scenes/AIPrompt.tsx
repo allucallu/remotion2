@@ -17,10 +17,10 @@ interface AIPromptProps {
 }
 
 const GENERIC_CHIPS = [
-  "Buat catatan",
-  "Susun berkas",
-  "Ringkas pesan",
-  "Simpan arsip",
+  "Create note",
+  "Organize files",
+  "Summarize chat",
+  "Save archive",
 ];
 
 /**
@@ -35,7 +35,7 @@ export const AIPrompt: React.FC<AIPromptProps> = ({ moment, song }) => {
 
   const allWords = moment.lines.flatMap((l) => resolveWords(l));
   const lastWord = allWords[allWords.length - 1];
-  const ctaLabel = (moment.keyWord ?? lastWord?.text ?? "KIRIM").toUpperCase();
+  const ctaLabel = (moment.keyWord ?? lastWord?.text ?? "SEND").toUpperCase();
 
   const finishGlobal = lastWord
     ? secToFrame(lastWord.end + song.offsetSec, fps)
@@ -90,7 +90,7 @@ export const AIPrompt: React.FC<AIPromptProps> = ({ moment, song }) => {
               letterSpacing: "-0.02em",
             }}
           >
-            Asisten
+            Assistant
           </div>
 
           {/* 2-column drifting generic suggestion chips */}

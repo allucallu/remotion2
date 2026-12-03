@@ -1,6 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate } from "remotion";
-import { E } from "../core/easing";
+import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { useStage } from "../core/stage";
 import { THEME } from "../core/theme";
 import type { TransitionKind } from "../core/types";
@@ -14,9 +13,13 @@ export interface UITransitionProps {
   seed: string;
 }
 
+// Buttery-smooth cinema S-curve for epic camera transitions
+const EXPO_IO = Easing.bezier(0.76, 0, 0.24, 1);
+const SMOOTH_OUT = Easing.bezier(0.16, 1, 0.3, 1);
+
 /**
- * PRD Section 9: Complete UI Hop transition registry
- * (diveZoom, whiteFlash, windowPop, slideShove, buttonFlood, sliceGlitch, blurCross, pixelStretch).
+ * PRD Section 9: Upgraded epic 3D camera transitions with smooth exponential velocity curves,
+ * perspective banking, rotational momentum, and motion-blur ramps.
  */
 export const UITransition: React.FC<UITransitionProps> = ({
   kind,
@@ -29,31 +32,40 @@ export const UITransition: React.FC<UITransitionProps> = ({
   const p = Math.max(0, Math.min(1, progress));
 
   if (kind === "diveZoom") {
-    const t = interpolate(p, [0, 1], [0, 1], { easing: E.snap });
-    const scaleA = 1 + 5.5 * t * t;
-    const blurA = 16 * t;
-    const opA = interpolate(t, [0.55, 0.82], [1, 0], {
+    const t = interpolate(p, [0, 1], [0, 1], { easing: EXPO_IO });
+    const scaleA = 1 + 4.8 * t * t;
+    const rotA = t * 9;
+    const blurA = 14 * Math.pow(t, 1.3);
+    const opA = interpolate(t, [0.48, 0.82], [1, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
-    const scaleB = interpolate(t, [0.35, 1], [1.45, 1], {
+
+    const scaleB = interpolate(t, [0.25, 1], [0.68, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: SMOOTH_OUT,
+    });
+    const rotB = interpolate(t, [0.25, 1], [-7, 0], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: SMOOTH_OUT,
+    });
+    const blurB = interpolate(t, [0.25, 0.85], [12, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
-    const blurB = interpolate(t, [0.35, 1], [10, 0], {
+    const opB = interpolate(t, [0.3, 0.68], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
-    const opB = interpolate(t, [0.4, 0.72], [0, 1], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    });
+
     return (
-      <AbsoluteFill>
+      <AbsoluteFill style={{ perspective: 1800, overflow: "hidden" }}>
         <AbsoluteFill
           style={{
             opacity: opB,
-            transform: `scale(${scaleB.toFixed(3)})`,
+            transform: `scale(${scaleB.toFixed(3)}) rotateZ(${rotB.toFixed(2)}deg)`,
             filter: blurB > 0.2 ? `blur(${blurB.toFixed(1)}px)` : "none",
           }}
         >
@@ -62,7 +74,7 @@ export const UITransition: React.FC<UITransitionProps> = ({
         <AbsoluteFill
           style={{
             opacity: opA,
-            transform: `scale(${scaleA.toFixed(3)})`,
+            transform: `scale(${scaleA.toFixed(3)}) rotateZ(${rotA.toFixed(2)}deg)`,
             filter: blurA > 0.2 ? `blur(${blurA.toFixed(1)}px)` : "none",
           }}
         >
@@ -73,28 +85,39 @@ export const UITransition: React.FC<UITransitionProps> = ({
   }
 
   if (kind === "whiteFlash") {
+    const t = interpolate(p, [0, 1], [0, 1], { easing: EXPO_IO });
     const flashOp =
-      p < 0.35
-        ? interpolate(p, [0, 0.35], [0, 1])
-        : p < 0.55
-          ? 1
-          : interpolate(p, [0.55, 1], [1, 0]);
-    const showB = p >= 0.45;
-    const scaleB = interpolate(p, [0.45, 1], [1.04, 1], {
+      t < 0.4
+        ? interpolate(t, [0, 0.4], [0, 0.96])
+        : interpolate(t, [0.4, 1], [0.96, 0]);
+    const showB = t >= 0.42;
+    const scaleA = 1 + t * 0.14;
+    const scaleB = interpolate(t, [0.42, 1], [1.14, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
-      easing: E.settle,
+      easing: SMOOTH_OUT,
+    });
+    const blurB = interpolate(t, [0.42, 0.85], [8, 0], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
     });
     return (
-      <AbsoluteFill>
+      <AbsoluteFill style={{ overflow: "hidden" }}>
         {showB ? (
-          <AbsoluteFill style={{ transform: `scale(${scaleB.toFixed(3)})` }}>
+          <AbsoluteFill
+            style={{
+              transform: `scale(${scaleB.toFixed(3)})`,
+              filter: blurB > 0.2 ? `blur(${blurB.toFixed(1)}px)` : "none",
+            }}
+          >
             {incoming}
           </AbsoluteFill>
         ) : (
-          <SliceGlitchOverlay intensity={p * 0.6} seed={seed}>
-            {outgoing}
-          </SliceGlitchOverlay>
+          <AbsoluteFill style={{ transform: `scale(${scaleA.toFixed(3)})` }}>
+            <SliceGlitchOverlay intensity={t * 0.45} seed={seed}>
+              {outgoing}
+            </SliceGlitchOverlay>
+          </AbsoluteFill>
         )}
         <FlashFrame opacity={flashOp} />
       </AbsoluteFill>
@@ -102,29 +125,32 @@ export const UITransition: React.FC<UITransitionProps> = ({
   }
 
   if (kind === "windowPop") {
-    const t = interpolate(p, [0, 1], [0, 1], { easing: E.snap });
-    const scaleB = interpolate(t, [0, 1], [0.18, 1]);
-    const scaleA = interpolate(t, [0, 1], [1, 0.95]);
-    const radius = interpolate(t, [0.7, 1], [32, 0], {
+    const t = interpolate(p, [0, 1], [0, 1], { easing: EXPO_IO });
+    const scaleB = interpolate(t, [0, 1], [0.22, 1]);
+    const rotYB = interpolate(t, [0, 1], [-18, 0]);
+    const scaleA = interpolate(t, [0, 1], [1, 0.88]);
+    const rotYA = interpolate(t, [0, 1], [0, 12]);
+    const radius = interpolate(t, [0.7, 1], [36, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
     return (
-      <AbsoluteFill>
+      <AbsoluteFill style={{ perspective: 1800, overflow: "hidden" }}>
         <AbsoluteFill
           style={{
-            transform: `scale(${scaleA.toFixed(3)})`,
-            opacity: 1 - t * 0.7,
+            transform: `scale(${scaleA.toFixed(3)}) rotateY(${rotYA.toFixed(2)}deg)`,
+            opacity: 1 - t * 0.75,
+            filter: t > 0.1 ? `blur(${(t * 6).toFixed(1)}px)` : "none",
           }}
         >
           {outgoing}
         </AbsoluteFill>
         <AbsoluteFill
           style={{
-            transform: `scale(${scaleB.toFixed(3)})`,
+            transform: `scale(${scaleB.toFixed(3)}) rotateY(${rotYB.toFixed(2)}deg)`,
             borderRadius: radius,
             overflow: "hidden",
-            boxShadow: "0 30px 80px rgba(0,0,0,0.35)",
+            boxShadow: "0 36px 90px rgba(0,0,0,0.42)",
           }}
         >
           {incoming}
@@ -134,21 +160,25 @@ export const UITransition: React.FC<UITransitionProps> = ({
   }
 
   if (kind === "slideShove") {
-    const t = interpolate(p, [0, 1], [0, 1], { easing: E.soft });
+    const t = interpolate(p, [0, 1], [0, 1], { easing: EXPO_IO });
+    const whip = Math.sin(t * Math.PI);
+    const scaleA = 1 - t * 0.12;
+    const scaleB = interpolate(t, [0, 1], [0.92, 1]);
     return (
-      <AbsoluteFill>
+      <AbsoluteFill style={{ perspective: 1800, overflow: "hidden" }}>
         <AbsoluteFill
           style={{
-            transform: `translateY(${(-t * stage.H * 0.35).toFixed(1)}px)`,
-            filter: t > 0.05 ? `blur(${(t * 7).toFixed(1)}px)` : "none",
+            transform: `translateY(${(-t * stage.H * 0.42).toFixed(1)}px) scale(${scaleA.toFixed(3)}) rotateX(${(whip * 8).toFixed(2)}deg)`,
+            filter: whip > 0.08 ? `blur(${(whip * 8).toFixed(1)}px)` : "none",
+            opacity: 1 - t * 0.55,
           }}
         >
           {outgoing}
         </AbsoluteFill>
         <AbsoluteFill
           style={{
-            transform: `translateY(${((1 - t) * stage.H).toFixed(1)}px)`,
-            boxShadow: "0 -24px 60px rgba(0,0,0,0.45)",
+            transform: `translateY(${((1 - t) * stage.H).toFixed(1)}px) scale(${scaleB.toFixed(3)}) rotateX(${(-whip * 6).toFixed(2)}deg)`,
+            boxShadow: "0 -30px 70px rgba(0,0,0,0.5)",
           }}
         >
           {incoming}
@@ -158,18 +188,25 @@ export const UITransition: React.FC<UITransitionProps> = ({
   }
 
   if (kind === "buttonFlood") {
-    const floodR = interpolate(p, [0, 0.65], [0, 145], {
+    const t = interpolate(p, [0, 1], [0, 1], { easing: EXPO_IO });
+    const floodR = interpolate(t, [0, 0.62], [0, 150], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
-      easing: E.snap,
     });
-    const overlayOp = interpolate(p, [0.68, 1], [1, 0], {
+    const overlayOp = interpolate(t, [0.64, 1], [1, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
+    });
+    const scaleB = interpolate(t, [0.6, 1], [1.08, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: SMOOTH_OUT,
     });
     return (
-      <AbsoluteFill>
-        <AbsoluteFill>{p >= 0.65 ? incoming : outgoing}</AbsoluteFill>
+      <AbsoluteFill style={{ overflow: "hidden" }}>
+        <AbsoluteFill style={{ transform: t >= 0.62 ? `scale(${scaleB.toFixed(3)})` : "none" }}>
+          {t >= 0.62 ? incoming : outgoing}
+        </AbsoluteFill>
         <AbsoluteFill
           style={{
             backgroundColor: THEME.coral,
@@ -183,20 +220,24 @@ export const UITransition: React.FC<UITransitionProps> = ({
   }
 
   if (kind === "sliceGlitch") {
-    const showB = p >= 0.55;
-    const intensity = showB ? 1 - (p - 0.55) / 0.45 : p / 0.55;
+    const t = interpolate(p, [0, 1], [0, 1], { easing: EXPO_IO });
+    const showB = t >= 0.52;
+    const intensity = showB ? 1 - (t - 0.52) / 0.48 : t / 0.52;
+    const punchScale = 1 + Math.sin(t * Math.PI) * 0.08;
     return (
-      <SliceGlitchOverlay intensity={intensity} seed={`${seed}-${showB ? "b" : "a"}`}>
-        {showB ? incoming : outgoing}
-      </SliceGlitchOverlay>
+      <AbsoluteFill style={{ transform: `scale(${punchScale.toFixed(3)})`, overflow: "hidden" }}>
+        <SliceGlitchOverlay intensity={intensity * 0.85} seed={`${seed}-${showB ? "b" : "a"}`}>
+          {showB ? incoming : outgoing}
+        </SliceGlitchOverlay>
+      </AbsoluteFill>
     );
   }
 
   if (kind === "pixelStretch") {
-    const t = interpolate(p, [0, 1], [0, 1], { easing: E.snap });
+    const t = interpolate(p, [0, 1], [0, 1], { easing: EXPO_IO });
     return (
-      <AbsoluteFill>
-        <AbsoluteFill>{t >= 0.55 ? incoming : outgoing}</AbsoluteFill>
+      <AbsoluteFill style={{ overflow: "hidden" }}>
+        <AbsoluteFill>{t >= 0.52 ? incoming : outgoing}</AbsoluteFill>
         <AbsoluteFill
           style={{
             background: `linear-gradient(90deg, ${THEME.uiBlueStart}, ${THEME.accentTeal}, ${THEME.coral})`,
@@ -208,20 +249,22 @@ export const UITransition: React.FC<UITransitionProps> = ({
     );
   }
 
-  // blurCross default
-  const blurA = interpolate(p, [0, 0.55], [0, 18], {
+  // blurCross with subtle 3D zoom swoop
+  const t = interpolate(p, [0, 1], [0, 1], { easing: EXPO_IO });
+  const blurA = interpolate(t, [0, 0.55], [0, 16], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const blurB = interpolate(p, [0.45, 1], [18, 0], {
+  const blurB = interpolate(t, [0.45, 1], [16, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ overflow: "hidden" }}>
       <AbsoluteFill
         style={{
-          opacity: 1 - p,
+          opacity: 1 - t,
+          transform: `scale(${(1 + t * 0.1).toFixed(3)})`,
           filter: blurA > 0.2 ? `blur(${blurA.toFixed(1)}px)` : "none",
         }}
       >
@@ -229,7 +272,8 @@ export const UITransition: React.FC<UITransitionProps> = ({
       </AbsoluteFill>
       <AbsoluteFill
         style={{
-          opacity: p,
+          opacity: t,
+          transform: `scale(${(1.1 - t * 0.1).toFixed(3)})`,
           filter: blurB > 0.2 ? `blur(${blurB.toFixed(1)}px)` : "none",
         }}
       >
@@ -238,4 +282,3 @@ export const UITransition: React.FC<UITransitionProps> = ({
     </AbsoluteFill>
   );
 };
-

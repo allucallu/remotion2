@@ -170,8 +170,8 @@ export const PosterCard: React.FC<PosterCardProps> = ({ moment, song }) => {
             <div
               style={{
                 fontFamily: FONTS.poster,
-                fontSize: 58,
-                lineHeight: 1.08,
+                fontSize: 70,
+                lineHeight: 1.06,
                 color: "#ffffff",
                 letterSpacing: "0.01em",
               }}

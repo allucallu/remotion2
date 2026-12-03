@@ -14,14 +14,14 @@ export const SHADOWS = {
 } as const;
 
 export const TYPO = {
-  chatBubble: 60,
-  playerTitle: 84,
-  playerLyric: 56,
-  folderLabel: 42,
-  promptTyped: 52,
-  posterWord: 260,
-  extrudeWord: 260,
-  cleanType: 84,
-  wordWallBg: 140,
-  wordWallFg: 112,
+  chatBubble: 74,
+  playerTitle: 88,
+  playerLyric: 68,
+  folderLabel: 56,
+  promptTyped: 68,
+  posterWord: 270,
+  extrudeWord: 270,
+  cleanType: 98,
+  wordWallBg: 148,
+  wordWallFg: 124,
 } as const;

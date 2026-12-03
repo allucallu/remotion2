@@ -77,7 +77,7 @@ export const PlayerLyrics: React.FC<PlayerLyricsProps> = ({ moment, song }) => {
               letterSpacing: "-0.01em",
             }}
           >
-            Lirik
+            Lyrics
           </div>
 
           {/* Karaoke lyrics list clipped cleanly inside stage.safe below "Lirik" header */}

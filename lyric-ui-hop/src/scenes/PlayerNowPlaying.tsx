@@ -111,7 +111,7 @@ export const PlayerNowPlaying: React.FC<PlayerNowPlayingProps> = ({
                 textTransform: "uppercase",
               }}
             >
-              MUSIK · SEDANG DIPUTAR
+              MUSIC · NOW PLAYING
             </div>
 
             {/* Generated gradient cover art with Ken Burns drift */}

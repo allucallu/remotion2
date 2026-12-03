@@ -46,10 +46,12 @@ export const SearchPage: React.FC<SearchPageProps> = ({ moment, song }) => {
   });
 
   const letters = [
-    { ch: "C", col: "#4f86f7" },
-    { ch: "a", col: "#e66767" },
-    { ch: "r", col: "#f3b43f" },
-    { ch: "i", col: "#38b27c" },
+    { ch: "S", col: "#4f86f7" },
+    { ch: "e", col: "#e66767" },
+    { ch: "a", col: "#f3b43f" },
+    { ch: "r", col: "#4f86f7" },
+    { ch: "c", col: "#38b27c" },
+    { ch: "h", col: "#e66767" },
   ];
 
   return (
@@ -71,22 +73,22 @@ export const SearchPage: React.FC<SearchPageProps> = ({ moment, song }) => {
             flexDirection: "column",
           }}
         >
-          <WindowChrome title="cari.lokal" tone="light" />
+          <WindowChrome title="search.local" tone="light" />
 
           <div
             style={{
               flex: 1,
-              padding: "48px 40px",
+              padding: "44px 36px",
               display: "flex",
               flexDirection: "column",
               gap: 32,
             }}
           >
-            {/* Generic pastel wordmark "Cari" */}
+            {/* Generic pastel wordmark "Search" */}
             <div
               style={{
                 textAlign: "center",
-                fontSize: 96,
+                fontSize: 92,
                 fontWeight: 800,
                 letterSpacing: "-0.04em",
               }}
@@ -98,23 +100,24 @@ export const SearchPage: React.FC<SearchPageProps> = ({ moment, song }) => {
               ))}
             </div>
 
-            {/* Search pill */}
+            {/* Search pill with larger lyric query */}
             <div
               style={{
-                padding: "24px 32px",
-                borderRadius: 99,
+                padding: "26px 32px",
+                borderRadius: 44,
                 backgroundColor: THEME.lightBg,
                 border: `2px solid ${THEME.chipBorder}`,
-                fontSize: TYPO.promptTyped - 4,
-                fontWeight: 500,
+                fontSize: 60,
+                fontWeight: 600,
+                lineHeight: 1.18,
                 color: THEME.textOnLight,
                 display: "flex",
                 alignItems: "center",
                 gap: 20,
-                minHeight: 94,
+                minHeight: 112,
               }}
             >
-              <span style={{ color: THEME.textOnLightMuted, fontSize: 34 }}>⌕</span>
+              <span style={{ color: THEME.textOnLightMuted, fontSize: 38 }}>⌕</span>
               <div style={{ flex: 1 }}>
                 <TypedText
                   words={allWords}
@@ -125,7 +128,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({ moment, song }) => {
               </div>
             </div>
 
-            {/* Generic tabs + top result card */}
+            {/* Generic English tabs + top result card */}
             {showResults && (
               <div
                 style={{
@@ -138,10 +141,10 @@ export const SearchPage: React.FC<SearchPageProps> = ({ moment, song }) => {
               >
                 <div style={{ display: "flex", gap: 28, fontSize: 24, fontWeight: 600 }}>
                   <span style={{ color: THEME.uiBlueStart, borderBottom: `3px solid ${THEME.uiBlueStart}`, paddingBottom: 6 }}>
-                    Semua
+                    All
                   </span>
-                  <span style={{ color: THEME.textOnLightMuted }}>Video</span>
-                  <span style={{ color: THEME.textOnLightMuted }}>Gambar</span>
+                  <span style={{ color: THEME.textOnLightMuted }}>Videos</span>
+                  <span style={{ color: THEME.textOnLightMuted }}>Images</span>
                 </div>
 
                 <div

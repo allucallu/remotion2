@@ -64,7 +64,7 @@ export const FileManager: React.FC<FileManagerProps> = ({ moment, song }) => {
             flexDirection: "column",
           }}
         >
-          <WindowChrome title="Berkas · Dokumen" tone="light" />
+          <WindowChrome title="Files · Documents" tone="light" />
 
           {/* Folder carousel */}
           <div
@@ -150,7 +150,7 @@ export const FileManager: React.FC<FileManagerProps> = ({ moment, song }) => {
               color: THEME.textOnLightMuted,
             }}
           >
-            <span>{folders.length} item</span>
+            <span>{folders.length} items</span>
             <span>{song.title}</span>
           </div>
         </div>
