@@ -1,0 +1,28 @@
+{
+  "name": "lyric-diary",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vertical 9:16 handwritten diary lyric video built with Remotion",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "validate-data": "tsx scripts/validate-data.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.465",
+    "@remotion/google-fonts": "4.0.465",
+    "@remotion/layout-utils": "4.0.465",
+    "@remotion/media-utils": "4.0.465",
+    "@remotion/noise": "4.0.465",
+    "@remotion/paths": "4.0.465",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.465"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "19.2.7",
+    "tsx": "^4.19.3",
+    "typescript": "5.9.3"
+  }
+}

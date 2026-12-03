@@ -1,0 +1,12 @@
+{
+  "title": "It's You",
+  "artist": "Ali Gatie",
+  "handle": "",
+  "audioFile": "audio/song.mp3",
+  "offsetSec": 0,
+  "theme": "midnight-study",
+  "bpm": 95.7,
+  "showPen": false,
+  "enableSfx": false,
+  "debug": false
+}

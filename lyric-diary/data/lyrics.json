@@ -1,0 +1,781 @@
+[
+  {
+    "id": "c1-1",
+    "section": "chorus",
+    "start": 10.44,
+    "end": 15.1,
+    "text": "It's you, it's always you",
+    "words": [
+      {
+        "text": "It's",
+        "start": 10.44,
+        "end": 11.28
+      },
+      {
+        "text": "you,",
+        "start": 11.28,
+        "end": 12.06
+      },
+      {
+        "text": "it's",
+        "start": 12.22,
+        "end": 13.34
+      },
+      {
+        "text": "always",
+        "start": 13.34,
+        "end": 13.7
+      },
+      {
+        "text": "you",
+        "start": 13.7,
+        "end": 15.1
+      }
+    ]
+  },
+  {
+    "id": "c1-2",
+    "section": "chorus",
+    "start": 15.12,
+    "end": 20.92,
+    "text": "If I'm ever gonna fall in love I know it's gon' be you",
+    "words": [
+      {
+        "text": "If",
+        "start": 15.12,
+        "end": 15.92
+      },
+      {
+        "text": "I'm",
+        "start": 15.92,
+        "end": 16.26
+      },
+      {
+        "text": "ever",
+        "start": 16.26,
+        "end": 16.86
+      },
+      {
+        "text": "gonna",
+        "start": 16.86,
+        "end": 17.38
+      },
+      {
+        "text": "fall",
+        "start": 17.38,
+        "end": 17.86
+      },
+      {
+        "text": "in",
+        "start": 17.86,
+        "end": 18.22
+      },
+      {
+        "text": "love",
+        "start": 18.22,
+        "end": 18.6
+      },
+      {
+        "text": "I",
+        "start": 18.8,
+        "end": 18.86
+      },
+      {
+        "text": "know",
+        "start": 18.86,
+        "end": 19.08
+      },
+      {
+        "text": "it's",
+        "start": 19.08,
+        "end": 19.5
+      },
+      {
+        "text": "gon'",
+        "start": 19.5,
+        "end": 19.74
+      },
+      {
+        "text": "be",
+        "start": 19.74,
+        "end": 20.12
+      },
+      {
+        "text": "you",
+        "start": 20.12,
+        "end": 20.92
+      }
+    ]
+  },
+  {
+    "id": "c1-3",
+    "section": "chorus",
+    "start": 20.94,
+    "end": 25.18,
+    "text": "It's you, it's always you",
+    "words": [
+      {
+        "text": "It's",
+        "start": 20.94,
+        "end": 21.36
+      },
+      {
+        "text": "you,",
+        "start": 21.36,
+        "end": 22.68
+      },
+      {
+        "text": "it's",
+        "start": 23.16,
+        "end": 23.42
+      },
+      {
+        "text": "always",
+        "start": 23.42,
+        "end": 23.72
+      },
+      {
+        "text": "you",
+        "start": 23.72,
+        "end": 25.18
+      }
+    ]
+  },
+  {
+    "id": "c1-4",
+    "section": "chorus",
+    "start": 25.2,
+    "end": 30.72,
+    "text": "Met a lot of people, but nobody feels like you",
+    "words": [
+      {
+        "text": "Met",
+        "start": 25.2,
+        "end": 26.56
+      },
+      {
+        "text": "a",
+        "start": 26.56,
+        "end": 26.84
+      },
+      {
+        "text": "lot",
+        "start": 26.84,
+        "end": 27.2
+      },
+      {
+        "text": "of",
+        "start": 27.2,
+        "end": 27.46
+      },
+      {
+        "text": "people,",
+        "start": 27.46,
+        "end": 28.02
+      },
+      {
+        "text": "but",
+        "start": 28.02,
+        "end": 28.4
+      },
+      {
+        "text": "nobody",
+        "start": 28.4,
+        "end": 29.16
+      },
+      {
+        "text": "feels",
+        "start": 29.16,
+        "end": 29.64
+      },
+      {
+        "text": "like",
+        "start": 29.64,
+        "end": 30.38
+      },
+      {
+        "text": "you",
+        "start": 30.38,
+        "end": 30.72
+      }
+    ]
+  },
+  {
+    "id": "c1-5",
+    "section": "chorus",
+    "start": 30.74,
+    "end": 33.86,
+    "text": "So, please, don't break my heart",
+    "words": [
+      {
+        "text": "So,",
+        "start": 30.74,
+        "end": 31.3
+      },
+      {
+        "text": "please,",
+        "start": 31.3,
+        "end": 32.2
+      },
+      {
+        "text": "don't",
+        "start": 32.2,
+        "end": 32.52
+      },
+      {
+        "text": "break",
+        "start": 32.52,
+        "end": 32.84
+      },
+      {
+        "text": "my",
+        "start": 32.84,
+        "end": 33.4
+      },
+      {
+        "text": "heart",
+        "start": 33.4,
+        "end": 33.86
+      }
+    ]
+  },
+  {
+    "id": "c1-6",
+    "section": "chorus",
+    "start": 34.06,
+    "end": 36.24,
+    "text": "Don't tear me apart",
+    "words": [
+      {
+        "text": "Don't",
+        "start": 34.06,
+        "end": 34.74
+      },
+      {
+        "text": "tear",
+        "start": 34.74,
+        "end": 35.06
+      },
+      {
+        "text": "me",
+        "start": 35.06,
+        "end": 35.76
+      },
+      {
+        "text": "apart",
+        "start": 35.76,
+        "end": 36.24
+      }
+    ]
+  },
+  {
+    "id": "c1-7",
+    "section": "chorus",
+    "start": 36.26,
+    "end": 38.7,
+    "text": "I know how it starts",
+    "words": [
+      {
+        "text": "I",
+        "start": 36.26,
+        "end": 37.12
+      },
+      {
+        "text": "know",
+        "start": 37.12,
+        "end": 37.62
+      },
+      {
+        "text": "how",
+        "start": 37.62,
+        "end": 38.04
+      },
+      {
+        "text": "it",
+        "start": 38.04,
+        "end": 38.34
+      },
+      {
+        "text": "starts",
+        "start": 38.34,
+        "end": 38.7
+      }
+    ]
+  },
+  {
+    "id": "c1-8",
+    "section": "chorus",
+    "start": 38.8,
+    "end": 41.32,
+    "text": "Trust me, I've been broken before",
+    "words": [
+      {
+        "text": "Trust",
+        "start": 38.8,
+        "end": 39.12
+      },
+      {
+        "text": "me,",
+        "start": 39.12,
+        "end": 39.56
+      },
+      {
+        "text": "I've",
+        "start": 39.62,
+        "end": 40.0
+      },
+      {
+        "text": "been",
+        "start": 40.0,
+        "end": 40.08
+      },
+      {
+        "text": "broken",
+        "start": 40.08,
+        "end": 40.68
+      },
+      {
+        "text": "before",
+        "start": 40.68,
+        "end": 41.32
+      }
+    ]
+  },
+  {
+    "id": "c1-9",
+    "section": "chorus",
+    "start": 41.34,
+    "end": 43.74,
+    "text": "Don't break me again",
+    "words": [
+      {
+        "text": "Don't",
+        "start": 41.34,
+        "end": 42.22
+      },
+      {
+        "text": "break",
+        "start": 42.22,
+        "end": 42.54
+      },
+      {
+        "text": "me",
+        "start": 42.54,
+        "end": 43.12
+      },
+      {
+        "text": "again",
+        "start": 43.12,
+        "end": 43.74
+      }
+    ]
+  },
+  {
+    "id": "c1-10",
+    "section": "chorus",
+    "start": 44.04,
+    "end": 46.22,
+    "text": "I am delicate",
+    "words": [
+      {
+        "text": "I",
+        "start": 44.04,
+        "end": 44.7
+      },
+      {
+        "text": "am",
+        "start": 44.7,
+        "end": 45.1
+      },
+      {
+        "text": "delicate",
+        "start": 45.1,
+        "end": 46.22
+      }
+    ]
+  },
+  {
+    "id": "c1-11",
+    "section": "chorus",
+    "start": 46.24,
+    "end": 48.74,
+    "text": "Please, don't break my heart",
+    "words": [
+      {
+        "text": "Please,",
+        "start": 46.24,
+        "end": 47.18
+      },
+      {
+        "text": "don't",
+        "start": 47.18,
+        "end": 47.54
+      },
+      {
+        "text": "break",
+        "start": 47.54,
+        "end": 47.84
+      },
+      {
+        "text": "my",
+        "start": 47.84,
+        "end": 48.38
+      },
+      {
+        "text": "heart",
+        "start": 48.38,
+        "end": 48.74
+      }
+    ]
+  },
+  {
+    "id": "c1-12",
+    "section": "chorus",
+    "start": 48.86,
+    "end": 51.52,
+    "text": "Trust me, I've been broken before",
+    "words": [
+      {
+        "text": "Trust",
+        "start": 48.86,
+        "end": 49.12
+      },
+      {
+        "text": "me,",
+        "start": 49.12,
+        "end": 49.56
+      },
+      {
+        "text": "I've",
+        "start": 49.64,
+        "end": 49.98
+      },
+      {
+        "text": "been",
+        "start": 49.98,
+        "end": 50.06
+      },
+      {
+        "text": "broken",
+        "start": 50.06,
+        "end": 50.74
+      },
+      {
+        "text": "before",
+        "start": 50.74,
+        "end": 51.52
+      }
+    ]
+  },
+  {
+    "id": "v1-1",
+    "section": "verse",
+    "start": 51.54,
+    "end": 54.2,
+    "text": "I've been broken, yeah",
+    "words": [
+      {
+        "text": "I've",
+        "start": 51.54,
+        "end": 52.2
+      },
+      {
+        "text": "been",
+        "start": 52.2,
+        "end": 52.58
+      },
+      {
+        "text": "broken,",
+        "start": 52.58,
+        "end": 53.42
+      },
+      {
+        "text": "yeah",
+        "start": 53.46,
+        "end": 54.2
+      }
+    ]
+  },
+  {
+    "id": "v1-2",
+    "section": "verse",
+    "start": 54.22,
+    "end": 56.38,
+    "text": "I know how it feels",
+    "words": [
+      {
+        "text": "I",
+        "start": 54.22,
+        "end": 54.7
+      },
+      {
+        "text": "know",
+        "start": 54.7,
+        "end": 55.06
+      },
+      {
+        "text": "how",
+        "start": 55.06,
+        "end": 55.52
+      },
+      {
+        "text": "it",
+        "start": 55.52,
+        "end": 55.78
+      },
+      {
+        "text": "feels",
+        "start": 55.78,
+        "end": 56.38
+      }
+    ]
+  },
+  {
+    "id": "v1-3",
+    "section": "verse",
+    "start": 56.4,
+    "end": 58.22,
+    "text": "To be open",
+    "words": [
+      {
+        "text": "To",
+        "start": 56.4,
+        "end": 57.2
+      },
+      {
+        "text": "be",
+        "start": 57.2,
+        "end": 57.7
+      },
+      {
+        "text": "open",
+        "start": 57.7,
+        "end": 58.22
+      }
+    ]
+  },
+  {
+    "id": "v1-4",
+    "section": "verse",
+    "start": 58.24,
+    "end": 61.56,
+    "text": "And then find out your love isn't real",
+    "words": [
+      {
+        "text": "And",
+        "start": 58.24,
+        "end": 58.86
+      },
+      {
+        "text": "then",
+        "start": 58.86,
+        "end": 59.16
+      },
+      {
+        "text": "find",
+        "start": 59.16,
+        "end": 59.46
+      },
+      {
+        "text": "out",
+        "start": 59.46,
+        "end": 59.82
+      },
+      {
+        "text": "your",
+        "start": 59.82,
+        "end": 60.16
+      },
+      {
+        "text": "love",
+        "start": 60.16,
+        "end": 60.48
+      },
+      {
+        "text": "isn't",
+        "start": 60.48,
+        "end": 61.12
+      },
+      {
+        "text": "real",
+        "start": 61.12,
+        "end": 61.56
+      }
+    ]
+  },
+  {
+    "id": "v1-5",
+    "section": "verse",
+    "start": 61.58,
+    "end": 64.06,
+    "text": "I'm still hurtin', yeah",
+    "words": [
+      {
+        "text": "I'm",
+        "start": 61.58,
+        "end": 62.24
+      },
+      {
+        "text": "still",
+        "start": 62.24,
+        "end": 62.64
+      },
+      {
+        "text": "hurtin',",
+        "start": 62.64,
+        "end": 63.2
+      },
+      {
+        "text": "yeah",
+        "start": 63.68,
+        "end": 64.06
+      }
+    ]
+  },
+  {
+    "id": "v1-6",
+    "section": "verse",
+    "start": 64.08,
+    "end": 66.14,
+    "text": "I'm hurtin' inside",
+    "words": [
+      {
+        "text": "I'm",
+        "start": 64.08,
+        "end": 64.98
+      },
+      {
+        "text": "hurtin'",
+        "start": 64.98,
+        "end": 65.4
+      },
+      {
+        "text": "inside",
+        "start": 65.4,
+        "end": 66.14
+      }
+    ]
+  },
+  {
+    "id": "v1-7",
+    "section": "verse",
+    "start": 66.16,
+    "end": 69.02,
+    "text": "I'm so scared to fall in love",
+    "words": [
+      {
+        "text": "I'm",
+        "start": 66.16,
+        "end": 67.24
+      },
+      {
+        "text": "so",
+        "start": 67.24,
+        "end": 67.54
+      },
+      {
+        "text": "scared",
+        "start": 67.54,
+        "end": 67.82
+      },
+      {
+        "text": "to",
+        "start": 67.82,
+        "end": 68.3
+      },
+      {
+        "text": "fall",
+        "start": 68.3,
+        "end": 68.58
+      },
+      {
+        "text": "in",
+        "start": 68.58,
+        "end": 68.9
+      },
+      {
+        "text": "love",
+        "start": 68.9,
+        "end": 69.02
+      }
+    ]
+  },
+  {
+    "id": "v1-8",
+    "section": "verse",
+    "start": 69.04,
+    "end": 71.1,
+    "text": "But if it's you then I'll try",
+    "words": [
+      {
+        "text": "But",
+        "start": 69.04,
+        "end": 69.46
+      },
+      {
+        "text": "if",
+        "start": 69.46,
+        "end": 69.82
+      },
+      {
+        "text": "it's",
+        "start": 69.82,
+        "end": 70.1
+      },
+      {
+        "text": "you",
+        "start": 70.1,
+        "end": 70.42
+      },
+      {
+        "text": "then",
+        "start": 70.42,
+        "end": 70.76
+      },
+      {
+        "text": "I'll",
+        "start": 70.76,
+        "end": 71.08
+      },
+      {
+        "text": "try",
+        "start": 71.08,
+        "end": 71.1
+      }
+    ]
+  },
+  {
+    "id": "c2-1",
+    "section": "chorus",
+    "start": 71.12,
+    "end": 74.96,
+    "text": "It's you, it's always you",
+    "words": [
+      {
+        "text": "It's",
+        "start": 71.12,
+        "end": 71.32
+      },
+      {
+        "text": "you,",
+        "start": 71.32,
+        "end": 71.98
+      },
+      {
+        "text": "it's",
+        "start": 72.9,
+        "end": 73.42
+      },
+      {
+        "text": "always",
+        "start": 73.42,
+        "end": 73.76
+      },
+      {
+        "text": "you",
+        "start": 73.76,
+        "end": 74.96
+      }
+    ]
+  }
+]
