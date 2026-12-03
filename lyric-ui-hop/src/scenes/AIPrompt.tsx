@@ -225,3 +225,4 @@ export const AIPrompt: React.FC<AIPromptProps> = ({ moment, song }) => {
     </AbsoluteFill>
   );
 };
+

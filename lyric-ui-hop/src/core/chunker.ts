@@ -90,3 +90,4 @@ export function buildChunks(lines: LyricLine[], scene: SceneKind): Chunk[] {
     };
   });
 }
+

@@ -92,3 +92,4 @@ export const CleanType: React.FC<CleanTypeProps> = ({ moment, song }) => {
     </AbsoluteFill>
   );
 };
+

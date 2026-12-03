@@ -76,3 +76,4 @@ export const LogoSting: React.FC<LogoStingProps> = ({
     </AbsoluteFill>
   );
 };
+

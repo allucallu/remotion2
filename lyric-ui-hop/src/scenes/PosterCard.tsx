@@ -194,3 +194,4 @@ export const PosterCard: React.FC<PosterCardProps> = ({ moment, song }) => {
     </AbsoluteFill>
   );
 };
+

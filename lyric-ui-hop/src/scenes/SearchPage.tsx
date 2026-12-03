@@ -188,3 +188,4 @@ export const SearchPage: React.FC<SearchPageProps> = ({ moment, song }) => {
     </AbsoluteFill>
   );
 };
+
