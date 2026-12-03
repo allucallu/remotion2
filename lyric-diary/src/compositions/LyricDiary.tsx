@@ -15,7 +15,9 @@ import { Doodle, SquiggleUnderline } from "../components/Doodle";
 import { FilmGrain } from "../components/FilmGrain";
 import { getWordFrameRange, HandwrittenLine } from "../components/HandwrittenLine";
 import { Highlighter } from "../components/Highlighter";
+import { JournalDetails } from "../components/JournalDetails";
 import { LightFx } from "../components/LightFx";
+import { PageSketch, type SketchVariant } from "../components/PageSketch";
 import { Paper } from "../components/Paper";
 import { Pen } from "../components/Pen";
 import { ScribbleOut } from "../components/ScribbleOut";
@@ -70,6 +72,36 @@ const ScenePage: React.FC<{
       })
     : 0;
 
+  // Per-page thematic journal enrichment (strictly below all lyrics)
+  const pageThemes: Array<{
+    time: string;
+    mood: string;
+    sketch: SketchVariant;
+    sketchX: number;
+    note?: string;
+    coffee?: boolean;
+  }> = [
+    { time: "11:14 PM", mood: "thinking of you", sketch: "moon-night", sketchX: 580, note: "23:14 — still awake" },
+    { time: "11:17 PM", mood: "fragile", sketch: "mended-heart", sketchX: 600, coffee: true },
+    { time: "11:20 PM", mood: "delicate", sketch: "heartbeat", sketchX: 240, note: "p.s. please be gentle" },
+    { time: "11:24 PM", mood: "honest", sketch: "cassette", sketchX: 520, note: "note: don't fall too fast", coffee: true },
+    { time: "11:28 PM", mood: "hopeful", sketch: "flower-stem", sketchX: 610 },
+    { time: "11:32 PM", mood: "always you", sketch: "mini-polaroid", sketchX: 156 },
+  ];
+  const meta = pageThemes[scene.index % pageThemes.length];
+
+  const maxTextBottomY = scene.layout.lines.reduce(
+    (acc, ll) => Math.max(acc, ll.bbox.y + ll.bbox.h),
+    420
+  );
+  const sketchTopY = Math.min(1060, Math.max(760, maxTextBottomY + 54));
+  const lastLineEndF =
+    scene.lines.length > 0
+      ? Math.round((scene.lines[scene.lines.length - 1].start + song.offsetSec) * fps)
+      : scene.startFrame + 30;
+  const sketchStartFrame =
+    scene.index === 0 ? 45 : Math.max(scene.startFrame + 16, lastLineEndF - 18);
+
   return (
     <Paper
       template={previewTemplate ?? scene.template}
@@ -77,6 +109,26 @@ const ScenePage: React.FC<{
       pageId={scene.id}
       ruleSpacing={scene.layout.ruleSpacing}
     >
+      {/* Journal header, page number, subtle coffee ring & whisper margin note */}
+      <JournalDetails
+        pageNumber={scene.index + 1}
+        timeStampLabel={meta.time}
+        moodLabel={meta.mood}
+        marginNote={meta.note}
+        marginNoteY={Math.min(1190, sketchTopY + 135)}
+        showCoffeeStain={meta.coffee}
+        startFrame={scene.startFrame}
+        theme={theme}
+      />
+
+      {/* Thematic hand-drawn sketch filling lower open paper space */}
+      <PageSketch
+        variant={meta.sketch}
+        x={meta.sketchX}
+        y={sketchTopY}
+        startFrame={sketchStartFrame}
+        theme={theme}
+      />
       {/* Intro title sticker label (0.0s - 4.0s, centered safely inside 1.24x settle zoom) */}
       {scene.index === 0 && titleLabelOpacity > 0.01 && (
         <div
