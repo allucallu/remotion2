@@ -110,26 +110,23 @@ export const UITransition: React.FC<UITransitionProps> = ({
     );
   }
 
-  // 3. sliceGlitch: High-speed horizontal whip-pan with skew + subtle glitch (like contoh.mp4 00:12 -> 00:13)
+  // 3. sliceGlitch: High-speed seamless horizontal whip-pan with matching skew + velocity blur (zero black seam)
   if (kind === "sliceGlitch") {
     const blur = peakVel * 11;
-    const skewA = -peakVel * 7;
-    const skewB = peakVel * 7;
+    const skew = -peakVel * 5;
     return (
       <AbsoluteFill style={{ overflow: "hidden" }}>
         <AbsoluteFill
           style={{
-            transform: `translateX(${(-t * stage.W * 1.05).toFixed(1)}px) skewX(${skewA.toFixed(2)}deg)`,
+            transform: `translateX(${(-t * stage.W).toFixed(1)}px) skewX(${skew.toFixed(2)}deg) scaleX(1.06)`,
             filter: blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none",
           }}
         >
-          <SliceGlitchOverlay intensity={peakVel * 0.35} seed={`${seed}-a`}>
-            {outgoing}
-          </SliceGlitchOverlay>
+          {outgoing}
         </AbsoluteFill>
         <AbsoluteFill
           style={{
-            transform: `translateX(${((1 - t) * stage.W * 1.05).toFixed(1)}px) skewX(${skewB.toFixed(2)}deg)`,
+            transform: `translateX(${((1 - t) * stage.W).toFixed(1)}px) skewX(${skew.toFixed(2)}deg) scaleX(1.06)`,
             filter: blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "none",
           }}
         >
