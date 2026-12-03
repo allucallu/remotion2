@@ -1,0 +1,17 @@
+{
+  "title": "It's You",
+  "artist": "Ali Gatie",
+  "handle": "",
+  "audioFile": "audio/song.mp3",
+  "offsetSec": 0,
+  "format": "9:16",
+  "trackTitle": "It's You",
+  "trackArtist": "Ali Gatie",
+  "bpm": 95.7,
+  "seed": 42,
+  "intro": true,
+  "outro": true,
+  "enableSfx": false,
+  "debug": false,
+  "motionBlur": false
+}
