@@ -41,7 +41,12 @@ export const Interlude: React.FC<InterludeProps> = ({ moment, song, beats }) => 
   const bass = bassArr.length > 0 ? bassArr[clampIdx(globalFrame, bassArr.length)] : 0.4;
 
   const progress = Math.min(1, localFrame / totalDur);
-  const teaser = moment.teaserText || moment.lines[0]?.text || song.title;
+  // Never spoil sung lyrics during instrumental intro — show track title/status instead
+  const isIntroInterlude = moment.id.includes("intro");
+  const cardHeading = isIntroInterlude ? "INSTRUMENTAL INTRO" : "UP NEXT";
+  const teaser = isIntroInterlude
+    ? `${song.trackTitle ?? song.title} — ${song.trackArtist ?? song.artist}`
+    : moment.teaserText || moment.lines[0]?.text || song.title;
 
   const entrySpring = spring({
     frame: localFrame,
@@ -253,7 +258,7 @@ export const Interlude: React.FC<InterludeProps> = ({ moment, song, beats }) => 
                 letterSpacing: "0.14em",
               }}
             >
-              <span>UP NEXT</span>
+              <span>{cardHeading}</span>
               <span>{Math.round(progress * 100)}%</span>
             </div>
 
@@ -266,7 +271,7 @@ export const Interlude: React.FC<InterludeProps> = ({ moment, song, beats }) => 
                 letterSpacing: "-0.025em",
               }}
             >
-              “{teaser}”
+              {isIntroInterlude ? teaser : `“${teaser}”`}
             </div>
 
             {/* Smooth countdown progress line */}

@@ -42,13 +42,13 @@ export const PosterCard: React.FC<PosterCardProps> = ({ moment, song }) => {
     .replace(/[^a-zA-Z0-9']/g, "")
     .toUpperCase();
 
-  // Pick a dynamic headline size in [124..160] based on total word count & longest word
+  // Pick a dynamic headline size in [124..210] so both short 2-word hooks and 6-word lines fill the card boldly
   const longestLen = rawWords.reduce((m, w) => Math.max(m, w.length), 4);
   const totalChars = rawWords.join(" ").length;
-  const maxByWidth = Math.floor((stage.W * 0.78) / Math.max(4, longestLen * 0.52));
-  const targetByLength = totalChars <= 16 ? 156 : totalChars <= 26 ? 140 : 124;
-  const baseFontSize = Math.max(minLyricPx, Math.min(160, Math.min(maxByWidth, targetByLength)));
-  const accentFontSize = Math.min(Math.round(baseFontSize * 1.2), Math.round(minLyricPx * 1.55));
+  const maxByWidth = Math.floor((stage.W * 0.78) / Math.max(3.6, longestLen * 0.50));
+  const targetByLength = totalChars <= 10 ? 205 : totalChars <= 16 ? 168 : totalChars <= 26 ? 142 : 124;
+  const baseFontSize = Math.max(minLyricPx, Math.min(210, Math.min(maxByWidth, targetByLength)));
+  const accentFontSize = Math.min(Math.round(baseFontSize * 1.2), Math.round(baseFontSize * 1.28));
 
   // Find index of keyword match in full lyric (fallback to last impactful word)
   let kwIdx = rawWords.findIndex(

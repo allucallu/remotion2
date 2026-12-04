@@ -271,7 +271,11 @@ export const LyricUIHop: React.FC<LyricUIHopProps> = ({
 
         {/* PRD-REV2 Part E Global Ambient Layers: Dust (24), BeatVignette (0.25-0.40), Grain */}
         <Dust tone={activeMoment?.tone ?? "dark"} disabled={isLogoSting} />
-        <BeatVignette beatStrength={vignetteStrength} disabled={isLogoSting} />
+        <BeatVignette
+          beatStrength={vignetteStrength}
+          tone={activeMoment?.tone ?? "dark"}
+          disabled={isLogoSting}
+        />
         <Grain />
       </AbsoluteFill>
     </StageProvider>

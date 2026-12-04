@@ -52,21 +52,22 @@ export const KineticType: React.FC<KineticTypeProps> = ({ moment, song }) => {
     easing: E.soft,
   });
 
-  // Group into 2-4 kinetic rows to fill 9:16 vertical rhythm cleanly
+  // Group into 2-4 kinetic rows to fill 9:16 vertical rhythm cleanly (3 words/row if >=6 words)
+  const maxPerRow = allWords.length >= 6 ? 3 : 2;
   const rows: typeof allWords[] = [];
   let buf: typeof allWords = [];
   for (const w of allWords) {
     const clean = w.text.replace(/[^a-zA-Z0-9']/g, "").toUpperCase();
     const isKey = clean === kwUpper;
-    if (isKey && buf.length > 0) {
+    if (isKey && buf.length > 0 && allWords.length < 6) {
       rows.push(buf);
       rows.push([w]);
       buf = [];
-    } else if (isKey) {
+    } else if (isKey && allWords.length < 6) {
       rows.push([w]);
     } else {
       buf.push(w);
-      if (buf.length >= 2) {
+      if (buf.length >= maxPerRow) {
         rows.push(buf);
         buf = [];
       }

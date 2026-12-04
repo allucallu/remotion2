@@ -31,6 +31,8 @@ export const SearchPage: React.FC<SearchPageProps> = ({ moment, song }) => {
   const resultTitlePx = scaledPx(spec.decorativeMetaMax ?? 54, stage.W);
 
   const allWords = moment.lines.flatMap((l) => resolveWords(l));
+  const fullQueryText = moment.lines.map((l) => l.text).join(" ");
+  const fittedQueryPx = fullQueryText.length > 17 ? scaledPx(76, stage.W) : queryPx;
 
   const cardPop = spring({
     frame: Math.max(0, localFrame - 10),
@@ -144,9 +146,9 @@ export const SearchPage: React.FC<SearchPageProps> = ({ moment, song }) => {
               backgroundColor: THEME.lightBg,
               border: `3px solid ${THEME.uiBlueStart}`,
               boxShadow: "0 20px 50px rgba(31, 139, 255, 0.14)",
-              fontSize: queryPx,
+              fontSize: fittedQueryPx,
               fontWeight: 700,
-              lineHeight: 1.12,
+              lineHeight: 1.14,
               letterSpacing: "-0.025em",
               color: THEME.textOnLight,
               display: "flex",
@@ -294,7 +296,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({ moment, song }) => {
                   lineHeight: 1.35,
                 }}
               >
-                “{moment.lines.map((l) => l.text).join(" ")}” · {song.artist}
+                Official Audio · {song.trackArtist ?? song.artist} · 96 BPM · Instant Match
               </div>
             </div>
           </div>

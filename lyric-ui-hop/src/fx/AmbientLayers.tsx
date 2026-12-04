@@ -24,17 +24,24 @@ export function glowTextShadow(tone: "teal" | "yellow" | "cyan" | "red"): string
  */
 export const BeatVignette: React.FC<{
   beatStrength: number; // 0..1
+  tone?: "dark" | "light" | "mid";
   disabled?: boolean;
-}> = ({ beatStrength, disabled = false }) => {
+}> = ({ beatStrength, tone = "dark", disabled = false }) => {
   if (disabled) return null;
   const clamped = Math.max(0, Math.min(1, beatStrength));
-  const opacity = 0.25 + 0.15 * clamped;
+  // Keep light UI scenes crisp and clean (no muddy dark gray corners); full cinematic vignette on dark scenes
+  const opacity =
+    tone === "light"
+      ? 0.03 + 0.04 * clamped
+      : tone === "mid"
+      ? 0.14 + 0.1 * clamped
+      : 0.25 + 0.15 * clamped;
   return (
     <AbsoluteFill
       style={{
         pointerEvents: "none",
         background:
-          "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 52%, rgba(6,8,14,0.85) 100%)",
+          "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 54%, rgba(6,8,14,0.85) 100%)",
         opacity: Number(opacity.toFixed(3)),
       }}
     />

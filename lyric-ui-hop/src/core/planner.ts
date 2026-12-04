@@ -341,7 +341,8 @@ export function planMoments(
     prevScene = "LogoSting";
     updateToneRun("light");
 
-    const trPlayer = buildTransitionIn("lightLeakSweep", 28, 12, beats, fps, "in");
+    // Short crisp opening LogoSting (~0.93s) so PlayerNowPlaying enters right away
+    const trPlayer = buildTransitionIn("lightLeakSweep", 22, 8, beats, fps, "in");
     recordTrans(trPlayer.kind);
     moments[moments.length - 1].endFrame = trPlayer.startFrame + trPlayer.durationFrames;
 
@@ -354,7 +355,7 @@ export function planMoments(
       section: "intro",
       lines: [],
       chunks: [],
-      teaserText: lyrics[0]?.text ?? "",
+      teaserText: "",
       startFrame: playerStart,
       endFrame: playerEnd,
       transitionIn: trPlayer,
@@ -383,7 +384,7 @@ export function planMoments(
           section: "interlude",
           lines: [],
           chunks: [],
-          teaserText: lyrics[0]?.text ?? song.title,
+          teaserText: `${song.trackTitle ?? song.title} — ${song.trackArtist ?? song.artist}`,
           startFrame: tr1.startFrame,
           endFrame: interEnd,
           transitionIn: tr1,
@@ -709,10 +710,11 @@ export function planMoments(
       }
       prevM.endFrame = trK.startFrame + trK.durationFrames;
 
-      const hookText = lyrics[lyrics.length - 1]?.text ?? song.title;
+      // Closing KineticType displays song title + artist during instrumental outro (no duplicate sung lyric)
+      const outroCreditText = `${song.trackTitle ?? song.title} ${song.trackArtist ?? song.artist}`;
       const synLine = makeSyntheticLine(
         "outro-kinetic",
-        hookText,
+        outroCreditText,
         "outro",
         (trK.impactFrame + 4) / fps - song.offsetSec,
         (outroStart - 8) / fps - song.offsetSec
@@ -724,7 +726,7 @@ export function planMoments(
         section: "outro",
         lines: [synLine],
         chunks: buildChunks([synLine], "KineticType"),
-        keyWord: pickKeyWord(hookText),
+        keyWord: (song.trackTitle ?? song.title).split(" ").pop() ?? "YOU",
         colorway: nextColorway(),
         startFrame: trK.startFrame,
         endFrame: outroStart + 16,

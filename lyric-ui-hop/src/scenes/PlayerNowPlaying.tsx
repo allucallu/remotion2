@@ -36,13 +36,11 @@ export const PlayerNowPlaying: React.FC<PlayerNowPlayingProps> = ({
 
   const spec = HIERARCHY.PlayerNowPlaying;
   const titlePx = scaledPx(spec.lyric, stage.W);
-  const teaserPx = scaledPx(spec.lyricInactive ?? 72, stage.W);
   const metaPx = scaledPx(spec.meta[0], stage.W);
   const labelPx = scaledPx(spec.meta[1], stage.W);
 
   const title = song.trackTitle ?? song.title;
   const artist = song.trackArtist ?? song.artist;
-  const teaser = moment.teaserText || moment.lines[0]?.text || "It's you, it's always you";
 
   const energy = beats.energy?.[Math.min(globalFrame, (beats.energy?.length ?? 1) - 1)] ?? 0.45;
   const bass = beats.bass?.[Math.min(globalFrame, (beats.bass?.length ?? 1) - 1)] ?? 0.35;
@@ -92,9 +90,9 @@ export const PlayerNowPlaying: React.FC<PlayerNowPlayingProps> = ({
   const typedTitle = title.slice(0, charsShown);
   const caretOn = localFrame < 28 || Math.floor(localFrame / 14) % 2 === 0;
 
-  // First lyric teaser slides in right after title finishes typing
-  const teaserSpring = spring({
-    frame: Math.max(0, localFrame - 22),
+  // Controls card fades in smoothly right after title types
+  const controlsSpring = spring({
+    frame: Math.max(0, localFrame - 18),
     fps,
     config: SPRING.settle,
   });
@@ -306,29 +304,45 @@ export const PlayerNowPlaying: React.FC<PlayerNowPlayingProps> = ({
               </div>
             </div>
 
-            {/* First-lyric teaser (72px muted gray, below progress per B.1) */}
+            {/* Playback controls + instrumental intro badge (no premature lyric spoiler before vocals) */}
             <div
               style={{
                 width: coverWidth,
-                padding: "22px 28px",
-                borderRadius: 24,
+                padding: "24px 32px",
+                borderRadius: 28,
                 backgroundColor: "rgba(255,255,255,0.06)",
                 border: "1px solid rgba(255,255,255,0.10)",
-                opacity: teaserSpring,
-                transform: `translateY(${((1 - teaserSpring) * 24).toFixed(1)}px)`,
+                opacity: controlsSpring,
+                transform: `translateY(${((1 - controlsSpring) * 20).toFixed(1)}px)`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
               }}
             >
+              <svg width={44} height={44} viewBox="0 0 24 24" fill={THEME.textOnDark} opacity={0.85}>
+                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+              </svg>
               <div
                 style={{
-                  fontSize: teaserPx,
-                  fontWeight: 700,
-                  color: "rgba(220, 225, 236, 0.72)",
-                  lineHeight: 1.12,
-                  letterSpacing: "-0.02em",
+                  width: 96,
+                  height: 96,
+                  borderRadius: "50%",
+                  border: `4px solid ${THEME.textOnDark}`,
+                  backgroundColor: "rgba(30, 215, 96, 0.14)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  transform: `scale(${(1 + bass * 0.06).toFixed(3)})`,
                 }}
               >
-                {teaser}
+                <svg width={40} height={40} viewBox="0 0 24 24" fill={THEME.textOnDark}>
+                  <rect x={6} y={5} width={4} height={14} rx={1.5} />
+                  <rect x={14} y={5} width={4} height={14} rx={1.5} />
+                </svg>
               </div>
+              <svg width={44} height={44} viewBox="0 0 24 24" fill={THEME.textOnDark} opacity={0.85}>
+                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+              </svg>
             </div>
           </div>
         </AbsoluteFill>
