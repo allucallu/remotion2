@@ -40,10 +40,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Static checks (TypeScript + Data Validation)
+      - name: Static checks (TypeScript + Data + REV2 Audits)
         run: |
           npx tsc --noEmit
           npm run validate-data
+          npm run check-hierarchy
+          npm run check-rhythm
+          npm run check-transitions
 
       - name: Render stills
         if: ${{ github.event.inputs.mode == 'still' }}

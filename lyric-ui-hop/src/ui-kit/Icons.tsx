@@ -50,14 +50,19 @@ export const FolderIcon: React.FC<{ size?: number }> = ({ size = 210 }) => (
 /**
  * Generic 3-dot window header bar (light or dark).
  */
-export const WindowChrome: React.FC<{ title: string; tone?: "light" | "dark" }> = ({
+export const WindowChrome: React.FC<{
+  title: string;
+  tone?: "light" | "dark";
+  titleSize?: number;
+}> = ({
   title,
   tone = "light",
+  titleSize = 32,
 }) => (
   <div
     style={{
-      height: 64,
-      padding: "0 24px",
+      height: 76,
+      padding: "0 32px",
       display: "flex",
       alignItems: "center",
       justifyContent: "space-between",
@@ -67,20 +72,20 @@ export const WindowChrome: React.FC<{ title: string; tone?: "light" | "dark" }> 
           : "1px solid rgba(255,255,255,0.08)",
     }}
   >
-    <div style={{ display: "flex", gap: 12 }}>
-      <span style={{ width: 16, height: 16, borderRadius: "50%", backgroundColor: "#ff5f56" }} />
-      <span style={{ width: 16, height: 16, borderRadius: "50%", backgroundColor: "#ffbd2e" }} />
-      <span style={{ width: 16, height: 16, borderRadius: "50%", backgroundColor: "#27c93f" }} />
+    <div style={{ display: "flex", gap: 14 }}>
+      <span style={{ width: 18, height: 18, borderRadius: "50%", backgroundColor: "#ff5f56" }} />
+      <span style={{ width: 18, height: 18, borderRadius: "50%", backgroundColor: "#ffbd2e" }} />
+      <span style={{ width: 18, height: 18, borderRadius: "50%", backgroundColor: "#27c93f" }} />
     </div>
     <span
       style={{
-        fontSize: 22,
+        fontSize: titleSize,
         fontWeight: 600,
         color: tone === "light" ? THEME.textOnLightMuted : THEME.textOnDarkMuted,
       }}
     >
       {title}
     </span>
-    <div style={{ width: 72 }} />
+    <div style={{ width: 82 }} />
   </div>
 );

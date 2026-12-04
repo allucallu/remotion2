@@ -6,7 +6,10 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit",
-    "validate-data": "tsx scripts/validate-data.ts"
+    "validate-data": "tsx scripts/validate-data.ts",
+    "check-hierarchy": "tsx scripts/check-hierarchy.ts",
+    "check-rhythm": "tsx scripts/check-rhythm.ts",
+    "check-transitions": "tsx scripts/check-transitions.ts"
   },
   "dependencies": {
     "@remotion/cli": "4.0.465",

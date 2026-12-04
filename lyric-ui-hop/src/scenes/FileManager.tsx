@@ -1,9 +1,10 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SceneCamera } from "../components/SceneCamera";
-import { LEAD_FRAMES, RADIUS, SHADOWS, TYPO } from "../core/constants";
-import { E, SPRING } from "../core/easing";
+import { LEAD_FRAMES } from "../core/constants";
+import { SPRING } from "../core/easing";
 import { FONTS } from "../core/fonts";
+import { HIERARCHY, scaledPx } from "../core/hierarchy";
 import { useStage } from "../core/stage";
 import { THEME } from "../core/theme";
 import { secToFrame } from "../core/timing";
@@ -17,14 +18,21 @@ interface FileManagerProps {
 }
 
 /**
- * PRD 8.5: Light generic File Manager ("Berkas") — 1 word = 1 blue folder (max 5),
- * active folder label typed in real time, horizontal spring pan, inactive folders blurred & scaled down.
+ * PRD-REV2 Part B.3: Full-bleed File Manager window (no floating card, tilt <= 1.5deg),
+ * 340px blue folder icon, 96px Inter 800 pill label (#e6f0ff, radius 28),
+ * neighbor folders at scale 0.8 with 72px label.
  */
 export const FileManager: React.FC<FileManagerProps> = ({ moment, song }) => {
   const localFrame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const stage = useStage();
   const globalFrame = moment.startFrame + localFrame;
+
+  const spec = HIERARCHY.FileManager;
+  const labelPx = scaledPx(spec.lyric, stage.W);
+  const neighborPx = scaledPx(spec.lyricInactive ?? 72, stage.W);
+  const titlePx = scaledPx(spec.meta[0], stage.W);
+  const footerPx = scaledPx(spec.meta[1], stage.W);
 
   const folders = moment.chunks.slice(0, 5);
   const activeIdx = Math.max(
@@ -35,7 +43,7 @@ export const FileManager: React.FC<FileManagerProps> = ({ moment, song }) => {
     }, 0)
   );
 
-  const spacing = 480;
+  const spacing = 560;
   const targetPanX = -activeIdx * spacing;
   const panSpring = spring({
     frame: Math.max(0, localFrame - 2),
@@ -43,30 +51,50 @@ export const FileManager: React.FC<FileManagerProps> = ({ moment, song }) => {
     config: SPRING.settle,
   });
   const panX = targetPanX * panSpring;
-  const ry = Math.sin(localFrame * 0.04) * 3;
+  // Max 3D tilt <= 2deg (PRD-REV2 O3)
+  const ry = Math.sin(localFrame * 0.04) * 1.4;
+
+  const fullLinePreview = moment.lines.map((l) => l.text).join(" ");
 
   return (
-    <AbsoluteFill style={{ backgroundColor: THEME.lightBg, fontFamily: FONTS.ui }}>
-      <SceneCamera ry={ry} zoom={1.01}>
+    <AbsoluteFill style={{ backgroundColor: "#ffffff", fontFamily: FONTS.ui }}>
+      <SceneCamera ry={ry} zoom={1.0}>
+        {/* Full-bleed app chrome (edge-to-edge width) */}
         <div
           style={{
             position: "absolute",
-            left: stage.safe.x - 24,
-            top: stage.safe.y - 20,
-            width: stage.safe.w + 48,
-            height: stage.safe.h + 40,
-            borderRadius: RADIUS.window,
+            left: 0,
+            top: 120,
+            width: stage.W,
+            height: stage.safe.y + stage.safe.h - 40,
             backgroundColor: "#ffffff",
-            boxShadow: SHADOWS.lightUi,
-            border: "1px solid rgba(22,23,26,0.08)",
-            overflow: "hidden",
             display: "flex",
             flexDirection: "column",
           }}
         >
-          <WindowChrome title="Files · Documents" tone="light" />
+          <div style={{ backgroundColor: THEME.lightBg }}>
+            <WindowChrome title="Files · Documents" tone="light" titleSize={titlePx} />
+          </div>
 
-          {/* Folder carousel */}
+          {/* Breadcrumb path bar */}
+          <div
+            style={{
+              padding: "20px 48px",
+              borderBottom: "1px solid rgba(22,23,26,0.08)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              fontSize: footerPx,
+              fontWeight: 600,
+              color: THEME.textOnLightMuted,
+              backgroundColor: "#fafaf8",
+            }}
+          >
+            <span>Documents / {song.title}</span>
+            <span>{activeIdx + 1} of {folders.length}</span>
+          </div>
+
+          {/* Centered folder carousel stage */}
           <div
             style={{
               flex: 1,
@@ -74,14 +102,15 @@ export const FileManager: React.FC<FileManagerProps> = ({ moment, song }) => {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
+              overflow: "hidden",
             }}
           >
             {folders.map((ch, idx) => {
               const isActive = idx === activeIdx;
               const offsetX = idx * spacing + panX;
-              const scale = isActive ? 1.05 : 0.78;
-              const blurPx = isActive ? 0 : 4;
-              const opacity = isActive ? 1 : 0.55;
+              const scale = isActive ? 1.0 : 0.8;
+              const blurPx = isActive ? 0 : 2.5;
+              const opacity = isActive ? 1 : 0.58;
 
               const pop = spring({
                 frame: Math.max(
@@ -97,28 +126,36 @@ export const FileManager: React.FC<FileManagerProps> = ({ moment, song }) => {
                   key={idx}
                   style={{
                     position: "absolute",
-                    transform: `translateX(${offsetX.toFixed(1)}px) scale(${(scale * (0.9 + 0.1 * pop)).toFixed(3)})`,
+                    transform: `translateX(${offsetX.toFixed(1)}px) scale(${(scale * (0.92 + 0.08 * pop)).toFixed(3)})`,
                     opacity,
                     filter: blurPx > 0 ? `blur(${blurPx}px)` : "none",
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
-                    gap: 24,
-                    width: 400,
+                    gap: 32,
+                    width: 680,
                   }}
                 >
-                  <FolderIcon size={240} />
+                  <FolderIcon size={340} />
                   <div
                     style={{
-                      padding: "10px 24px",
-                      borderRadius: 16,
-                      backgroundColor: isActive ? "rgba(31, 139, 255, 0.14)" : "transparent",
-                      border: isActive ? "2px solid rgba(31, 139, 255, 0.55)" : "2px solid transparent",
-                      fontSize: TYPO.folderLabel,
-                      fontWeight: 600,
+                      padding: isActive ? "22px 44px" : "14px 28px",
+                      borderRadius: 28,
+                      backgroundColor: isActive ? THEME.folderPillBg : "rgba(22,23,26,0.05)",
+                      border: isActive
+                        ? `3px solid ${THEME.uiBlueStart}`
+                        : "2px solid transparent",
+                      fontSize: isActive ? labelPx : neighborPx,
+                      fontWeight: 800,
                       color: THEME.textOnLight,
                       textAlign: "center",
-                      minHeight: 68,
+                      lineHeight: 1.08,
+                      letterSpacing: "-0.02em",
+                      minHeight: isActive ? 124 : 90,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      boxShadow: isActive ? "0 18px 40px rgba(31,139,255,0.18)" : "none",
                     }}
                   >
                     {isActive ? (
@@ -137,25 +174,28 @@ export const FileManager: React.FC<FileManagerProps> = ({ moment, song }) => {
             })}
           </div>
 
-          {/* Subtle footer breadcrumb */}
+          {/* Full-bleed bottom footer strip inside safe bottom */}
           <div
             style={{
-              height: 56,
-              padding: "0 28px",
-              borderTop: "1px solid rgba(22,23,26,0.06)",
+              height: 84,
+              padding: "0 48px",
+              borderTop: "1px solid rgba(22,23,26,0.08)",
+              backgroundColor: THEME.lightBg,
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              fontSize: 20,
+              fontSize: footerPx,
+              fontWeight: 600,
               color: THEME.textOnLightMuted,
             }}
           >
-            <span>{folders.length} items</span>
-            <span>{song.title}</span>
+            <span>{folders.length} items selected</span>
+            <span style={{ maxWidth: "60%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {fullLinePreview}
+            </span>
           </div>
         </div>
       </SceneCamera>
     </AbsoluteFill>
   );
 };
-

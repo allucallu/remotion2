@@ -197,3 +197,11 @@ Keep it short; no large code blocks in reports.
 - Scenes alternate dark/light; no repeated scene or transition back-to-back; pace 1.5–3.5 s per scene.
 - No third-party branding in `src/` or `public/` (except the owner's `public/brand/`).
 - Final render succeeded on GitHub Actions: < 50 MB, duration = audio ± 0.1 s, two renders identical.
+
+## 14. Revisi v2 (Addendum `PRD-REV2.md`)
+
+`PRD-REV2.md` di root proyek menimpa aturan lama untuk hierarki teks, okupansi 9:16, ritme, dan sistem transisi:
+- **Hierarki teks (`core/hierarchy.ts`, cek `scripts/check-hierarchy.ts`)**: `lyric >= 76 px` (H1), `meta <= 0.45 * lyric` dan `>= 26 px` (H2, hasil `SearchPage` ≤ 0.65×), `accent <= 1.6 * lyric` dan seluruh kalimat lirik tetap tampil `>= 0.6 * accent` (H3), elemen non-lirik tidak boleh lebih besar dari `lyric` (H4), label lirik `>= 0.9 * lyric` (H5).
+- **Okupansi 9:16 (`scripts/check-frames.py`)**: bbox tinggi `>= 55%` tinggi `safe`, lebar `>= 80%` untuk scene tipografi (O1), pusat vertikal dalam `±10%` tinggi `safe` (O2), jendela UI full-bleed atau `>= 90%` lebar dengan kemiringan maksimal 2° (O3).
+- **Ritme (`scripts/check-static.py`)**: tanpa segmen mati `>= 2.0 dtk` (< 0.8% diff) (P1), durasi scene maks. `4.0 dtk` (`PlayerNowPlaying` & `ExtrudeStack` maks. `3.0 dtk`) (P2), sisipkan `Interlude` untuk jeda instrumental `>= 2.5 dtk` (P3), ganti *colorway* A/B/C tanpa ulang (P5), penutup pakai `KineticType` → `LogoSting` (P6).
+- **Transisi Epic (Bagian D)**: wajib 3 fase (*anticipation* 3–4f → *action* 8–12f `E.expoIn` → *impact* 6–10f overshoot + 2f hit-stop + 2f flash + shake teredam), minimal 3 kategori bahan (`motion + optical + light/particles/shake`), `impactFrame = snapToBeat(...)`, ≥ 7 jenis dari katalog 12 transisi, tanpa jenis sama dalam 3 transisi terakhir, transisi berat (`textMaskReveal`, `glassShatter`, `liquidWipe`) maks. 1× per jenis.

@@ -1,9 +1,10 @@
 import React from "react";
 import { AbsoluteFill, interpolate, interpolateColors, useCurrentFrame, useVideoConfig } from "remotion";
 import { SceneCamera } from "../components/SceneCamera";
-import { LEAD_FRAMES, TYPO } from "../core/constants";
+import { LEAD_FRAMES } from "../core/constants";
 import { E } from "../core/easing";
 import { FONTS } from "../core/fonts";
+import { HIERARCHY, scaledPx } from "../core/hierarchy";
 import { useStage } from "../core/stage";
 import { THEME } from "../core/theme";
 import { resolveWords, secToFrame } from "../core/timing";
@@ -53,7 +54,7 @@ export const CleanType: React.FC<CleanTypeProps> = ({ moment, song }) => {
               justifyContent: "center",
               columnGap: 20,
               rowGap: 14,
-              fontSize: TYPO.cleanType,
+              fontSize: scaledPx(HIERARCHY.CleanType.lyric, stage.W),
               fontWeight: 600,
               lineHeight: 1.18,
               letterSpacing: "-0.02em",

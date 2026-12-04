@@ -1,9 +1,10 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SceneCamera } from "../components/SceneCamera";
-import { RADIUS, SHADOWS, TYPO } from "../core/constants";
+import { RADIUS, SHADOWS } from "../core/constants";
 import { E, SPRING } from "../core/easing";
 import { FONTS } from "../core/fonts";
+import { HIERARCHY, scaledPx } from "../core/hierarchy";
 import { useStage } from "../core/stage";
 import { THEME } from "../core/theme";
 import { resolveWords, secToFrame } from "../core/timing";
@@ -24,14 +25,20 @@ const GENERIC_CHIPS = [
 ];
 
 /**
- * PRD 8.6: Light generic AI Assistant prompt box ("Asisten") — drifting suggestion chips,
- * typed lyric prompt, cursor clicks coral send button -> morphs into CTA pill with climax word.
+ * PRD-REV2 Part B.4: Full-screen light AI Assistant prompt — 92%W input card (~36% safe.h),
+ * centered vertically (~46% safe), 84px typed lyric, 2x2 chips at 30px above card,
+ * coral CTA pill with 84px label (H5). Max 3D tilt <= 2deg (O3).
  */
 export const AIPrompt: React.FC<AIPromptProps> = ({ moment, song }) => {
   const localFrame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const stage = useStage();
-  const globalFrame = moment.startFrame + localFrame;
+
+  const spec = HIERARCHY.AIPrompt;
+  const typedPx = scaledPx(spec.lyric, stage.W);
+  const ctaPx = scaledPx(spec.lyricLabel ?? spec.lyric, stage.W);
+  const headingPx = scaledPx(spec.meta[0], stage.W);
+  const chipPx = scaledPx(spec.meta[1], stage.W);
 
   const allWords = moment.lines.flatMap((l) => resolveWords(l));
   const lastWord = allWords[allWords.length - 1];
@@ -52,54 +59,59 @@ export const AIPrompt: React.FC<AIPromptProps> = ({ moment, song }) => {
   });
   const isMorphed = localFrame >= clickLocal;
 
-  const chipSlide = isMorphed ? morphP * 260 : 0;
+  const chipSlide = isMorphed ? morphP * 240 : 0;
   const chipOpacity = isMorphed ? Math.max(0, 1 - morphP * 1.4) : 1;
 
-  // Like contoh.mp4 (00:10 -> 00:11): zoom smoothly onto the coral CTA pill when clicked
-  const ctaZoom = isMorphed ? morphP * 0.28 : 0;
-  const ctaPanX = isMorphed ? -morphP * 90 : 0;
-  const ctaPanY = isMorphed ? -morphP * 60 : 0;
-
+  const ctaZoom = isMorphed ? morphP * 0.14 : 0;
   const zoom =
-    interpolate(localFrame, [0, 90], [1.0, 1.04], {
+    interpolate(localFrame, [0, 90], [1.0, 1.03], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
       easing: E.soft,
     }) + ctaZoom;
 
-  const btnX = stage.safe.x + stage.safe.w - 72;
-  const btnY = stage.safe.y + stage.safe.h * 0.62;
+  const cardWidth = Math.round(stage.W * 0.92);
+  const cardLeft = Math.round((stage.W - cardWidth) / 2);
+  const cardMinH = Math.round(stage.safe.h * 0.42);
+
+  const btnX = cardLeft + cardWidth - 96;
+  const btnY = stage.safe.y + stage.safe.h * 0.68;
 
   return (
     <AbsoluteFill style={{ backgroundColor: THEME.lightBg, fontFamily: FONTS.ui }}>
-      <SceneCamera rx={2} ry={-2} zoom={zoom} tx={ctaPanX} ty={ctaPanY}>
+      <SceneCamera rx={1.5} ry={-1.5} zoom={zoom}>
         <div
           style={{
             position: "absolute",
-            left: stage.safe.x,
-            top: stage.safe.y,
-            width: stage.safe.w,
+            left: cardLeft,
+            top: stage.safe.y - 10,
+            width: cardWidth,
             height: stage.safe.h,
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
-            gap: 36,
+            gap: 32,
           }}
         >
-          {/* Generic assistant heading */}
+          {/* Generic Assistant heading (34px meta) */}
           <div
             style={{
               textAlign: "center",
-              fontSize: 38,
+              fontSize: headingPx,
               fontWeight: 700,
               color: THEME.textOnLight,
               letterSpacing: "-0.02em",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 14,
             }}
           >
-            Assistant
+            <span style={{ color: THEME.coral }}>✦</span>
+            <span>Assistant</span>
           </div>
 
-          {/* 2-column drifting generic suggestion chips */}
+          {/* 2x2 suggestion chips (30px) */}
           <div
             style={{
               display: "grid",
@@ -109,18 +121,18 @@ export const AIPrompt: React.FC<AIPromptProps> = ({ moment, song }) => {
             }}
           >
             {GENERIC_CHIPS.map((label, i) => {
-              const drift = Math.sin(localFrame * 0.06 + i * 1.4) * 6;
+              const drift = Math.sin(localFrame * 0.06 + i * 1.4) * 5;
               const slideX = (i % 2 === 0 ? -1 : 1) * chipSlide;
               return (
                 <div
                   key={label}
                   style={{
-                    padding: "20px 24px",
+                    padding: "24px 28px",
                     borderRadius: RADIUS.button,
                     backgroundColor: "#ffffff",
                     border: `2px solid ${THEME.chipBorder}`,
-                    fontSize: 26,
-                    fontWeight: 500,
+                    fontSize: chipPx,
+                    fontWeight: 600,
                     color: THEME.textOnLightMuted,
                     transform: `translate(${slideX.toFixed(1)}px, ${drift.toFixed(1)}px)`,
                   }}
@@ -131,28 +143,29 @@ export const AIPrompt: React.FC<AIPromptProps> = ({ moment, song }) => {
             })}
           </div>
 
-          {/* Large rounded prompt input card */}
+          {/* 92%W rounded prompt input card (~42% safe.h) */}
           <div
             style={{
               backgroundColor: "#ffffff",
               borderRadius: RADIUS.card,
               border: `2px solid ${THEME.chipBorder}`,
               boxShadow: SHADOWS.lightUi,
-              padding: "36px 36px 28px 36px",
+              padding: "44px 44px 36px 44px",
               display: "flex",
               flexDirection: "column",
-              gap: 36,
-              minHeight: 320,
+              gap: 40,
+              minHeight: cardMinH,
               justifyContent: "space-between",
             }}
           >
+            {/* 84px typed lyric */}
             <div
               style={{
-                fontSize: TYPO.promptTyped,
-                fontWeight: 500,
+                fontSize: typedPx,
+                fontWeight: 700,
                 color: THEME.textOnLight,
-                lineHeight: 1.25,
-                letterSpacing: "-0.01em",
+                lineHeight: 1.15,
+                letterSpacing: "-0.025em",
               }}
             >
               <TypedText
@@ -163,52 +176,57 @@ export const AIPrompt: React.FC<AIPromptProps> = ({ moment, song }) => {
               />
             </div>
 
-            {/* Bottom controls + morphing coral CTA button */}
+            {/* Bottom bar + coral CTA pill with 84px label (H5) */}
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                gap: 20,
               }}
             >
-              <div style={{ display: "flex", gap: 14 }}>
+              {!isMorphed && (
                 <div
                   style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 18,
+                    width: 76,
+                    height: 76,
+                    borderRadius: 24,
                     border: `2px solid ${THEME.chipBorder}`,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: 32,
+                    fontSize: 42,
                     color: THEME.textOnLightMuted,
+                    flexShrink: 0,
                   }}
                 >
                   +
                 </div>
-              </div>
+              )}
 
               <div
                 style={{
-                  height: 68,
-                  width: isMorphed ? 160 + morphP * 320 : 68,
-                  borderRadius: 22,
+                  marginLeft: "auto",
+                  height: isMorphed ? 124 : 84,
+                  minWidth: isMorphed ? Math.round(cardWidth * 0.78) : 84,
+                  borderRadius: 32,
                   backgroundColor: THEME.coral,
                   color: "#ffffff",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  gap: 14,
-                  fontSize: 30,
-                  fontWeight: 700,
-                  padding: isMorphed ? "0 28px" : 0,
+                  gap: 20,
+                  fontSize: isMorphed ? ctaPx : 44,
+                  fontWeight: 800,
+                  padding: isMorphed ? "0 36px" : 0,
+                  letterSpacing: "-0.02em",
                   transform:
                     localFrame >= clickLocal && localFrame < clickLocal + 4
-                      ? "scale(0.92)"
+                      ? "scale(0.94)"
                       : "scale(1)",
                   overflow: "hidden",
                   whiteSpace: "nowrap",
+                  boxShadow: "0 16px 36px rgba(217, 105, 79, 0.32)",
                 }}
               >
                 {isMorphed && <span>{ctaLabel}</span>}
@@ -220,8 +238,8 @@ export const AIPrompt: React.FC<AIPromptProps> = ({ moment, song }) => {
       </SceneCamera>
 
       <Cursor
-        fromX={stage.safe.x + 180}
-        fromY={stage.safe.y + stage.safe.h - 120}
+        fromX={cardLeft + 180}
+        fromY={stage.safe.y + stage.safe.h - 40}
         toX={btnX}
         toY={btnY}
         moveStartFrame={Math.max(4, clickLocal - 14)}
@@ -231,4 +249,3 @@ export const AIPrompt: React.FC<AIPromptProps> = ({ moment, song }) => {
     </AbsoluteFill>
   );
 };
-

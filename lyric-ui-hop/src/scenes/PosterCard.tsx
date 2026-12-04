@@ -1,11 +1,11 @@
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SceneCamera } from "../components/SceneCamera";
-import { TYPO } from "../core/constants";
-import { E } from "../core/easing";
+import { E, SPRING } from "../core/easing";
 import { FONTS } from "../core/fonts";
+import { HIERARCHY, scaledPx } from "../core/hierarchy";
 import { useStage } from "../core/stage";
-import { THEME } from "../core/theme";
+import { COLORWAYS, THEME } from "../core/theme";
 import type { Moment, SongMeta } from "../core/types";
 
 interface PosterCardProps {
@@ -14,184 +14,211 @@ interface PosterCardProps {
 }
 
 /**
- * PRD 8.8: Mid-tone editorial PosterCard — white card with giant Anton keyword + Space Mono meta,
- * bottom posterBlue condensed lyric block, 3D rotateY(-14°->0°) + RGB entry split.
+ * PRD-REV2 Part B.6: Editorial PosterCard — 90%W x ~62% safe.h card using Colorway A/B/C.
+ * Headline = ENTIRE lyric in Anton (124-160px, max 4 lines, fit-to-width).
+ * Inline keyword gets posterBlue highlight block + 1.2x scale + white text.
+ * Bottom block = meta only (artist • title • "NO. XX", 34px).
  */
 export const PosterCard: React.FC<PosterCardProps> = ({ moment, song }) => {
   const localFrame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const stage = useStage();
 
-  const keyWord = (moment.keyWord ?? moment.lines[0]?.text.split(" ")[0] ?? "YOU").toUpperCase();
-  const fullLine = moment.lines.map((l) => l.text).join(" ").toUpperCase();
+  const spec = HIERARCHY.PosterCard;
+  const minLyricPx = scaledPx(spec.lyric, stage.W);
+  const metaMainPx = scaledPx(spec.meta[0], stage.W);
+  const metaSubPx = scaledPx(spec.meta[1], stage.W);
 
-  // Fit font size dynamically so keyword stays strictly inside stage.safe
-  const fontSize = Math.min(
-    TYPO.posterWord,
-    Math.max(110, Math.floor((stage.safe.w - 80) / Math.max(3.2, keyWord.length * 0.56)))
+  const cw = COLORWAYS[moment.colorway ?? "A"];
+
+  const rawWords = moment.lines
+    .map((l) => l.text)
+    .join(" ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  const keyWordClean = (moment.keyWord ?? rawWords[rawWords.length - 1] ?? "YOU")
+    .replace(/[^a-zA-Z0-9']/g, "")
+    .toUpperCase();
+
+  // Pick a dynamic headline size in [124..160] based on total word count & longest word
+  const longestLen = rawWords.reduce((m, w) => Math.max(m, w.length), 4);
+  const totalChars = rawWords.join(" ").length;
+  const maxByWidth = Math.floor((stage.W * 0.78) / Math.max(4, longestLen * 0.52));
+  const targetByLength = totalChars <= 16 ? 156 : totalChars <= 26 ? 140 : 124;
+  const baseFontSize = Math.max(minLyricPx, Math.min(160, Math.min(maxByWidth, targetByLength)));
+  const accentFontSize = Math.min(Math.round(baseFontSize * 1.2), Math.round(minLyricPx * 1.55));
+
+  // Find index of keyword match in full lyric (fallback to last impactful word)
+  let kwIdx = rawWords.findIndex(
+    (w) => w.replace(/[^a-zA-Z0-9']/g, "").toUpperCase() === keyWordClean
   );
+  if (kwIdx < 0 && rawWords.length > 0) {
+    kwIdx = rawWords.length - 1;
+  }
 
-  const entryRotY = interpolate(localFrame, [0, 12], [-14, 0], {
+  const cardWidth = Math.round(stage.W * 0.9);
+  const cardLeft = Math.round((stage.W - cardWidth) / 2);
+  const cardMinHeight = Math.round(stage.safe.h * 0.64);
+
+  const entryRotY = interpolate(localFrame, [0, 10], [-2.0, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: E.settle,
   });
-  const rgbShift = interpolate(localFrame, [0, 10], [8, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: E.settle,
-  });
-  const idleZoom = interpolate(localFrame, [10, 90], [1.0, 1.05], {
+  const idleZoom = interpolate(localFrame, [0, 90], [1.0, 1.04], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: E.soft,
   });
 
+  const kwPop = spring({
+    frame: Math.max(0, localFrame - 5),
+    fps,
+    config: SPRING.pop,
+  });
+
+  const momentNumMatch = moment.id.match(/\d+/);
+  const momentNo = momentNumMatch ? momentNumMatch[0].padStart(2, "0") : "01";
+
   return (
-    <AbsoluteFill style={{ backgroundColor: THEME.slateBg, fontFamily: FONTS.ui }}>
+    <AbsoluteFill style={{ backgroundColor: cw.bg, fontFamily: FONTS.ui }}>
       <SceneCamera ry={entryRotY} zoom={idleZoom}>
         <div
           style={{
             position: "absolute",
-            left: stage.safe.x,
-            top: stage.safe.y + 40,
-            width: stage.safe.w,
-            height: stage.safe.h - 80,
+            left: cardLeft,
+            top: stage.safe.y,
+            width: cardWidth,
+            height: stage.safe.h,
             display: "flex",
             flexDirection: "column",
-            gap: 28,
             justifyContent: "center",
+            gap: 24,
           }}
         >
-          {/* Top White Poster Card */}
+          {/* Main Editorial Card (~90%W x 64% safe.h) */}
           <div
             style={{
-              backgroundColor: "#ffffff",
-              borderRadius: 14,
-              padding: "44px 44px 48px 44px",
-              boxShadow: "0 24px 60px rgba(15,20,35,0.28)",
+              backgroundColor: cw.cardBg,
+              borderRadius: 24,
+              padding: "46px 46px 52px 46px",
+              minHeight: cardMinHeight,
+              boxShadow: "0 28px 70px rgba(10, 14, 28, 0.30)",
               display: "flex",
               flexDirection: "column",
-              gap: 18,
-              position: "relative",
+              justifyContent: "space-between",
+              gap: 32,
               overflow: "hidden",
             }}
           >
+            {/* Top micro-meta row (30px) */}
             <div
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                alignItems: "flex-start",
+                alignItems: "center",
+                fontFamily: FONTS.mono,
+                fontSize: metaSubPx,
+                color: cw.cardMuted,
+                letterSpacing: "0.08em",
               }}
             >
-              <span
-                style={{
-                  fontSize: 32,
-                  fontWeight: 600,
-                  color: THEME.textOnLightMuted,
-                }}
-              >
-                {song.artist}
-              </span>
-              <span
-                style={{
-                  fontFamily: FONTS.mono,
-                  fontSize: 18,
-                  color: THEME.textOnLightMuted,
-                  textAlign: "right",
-                  lineHeight: 1.4,
-                }}
-              >
-                TRACK 01
-                <br />
-                95.7 BPM
-              </span>
+              <span>{moment.section.toUpperCase()}</span>
+              <span>95.7 BPM</span>
             </div>
 
-            {/* Giant condensed keyword with subtle RGB entry split */}
-            <div style={{ position: "relative" }}>
-              {rgbShift > 0.3 && (
-                <>
-                  <div
+            {/* Full-lyric Anton headline with inline posterBlue keyword accent */}
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "baseline",
+                columnGap: 20,
+                rowGap: 14,
+                flex: 1,
+                alignContent: "center",
+              }}
+            >
+              {rawWords.map((w, idx) => {
+                const isKey = idx === kwIdx;
+                const upper = w.toUpperCase();
+                if (isKey) {
+                  return (
+                    <span
+                      key={idx}
+                      style={{
+                        display: "inline-block",
+                        fontFamily: FONTS.poster,
+                        fontSize: accentFontSize,
+                        lineHeight: 0.96,
+                        letterSpacing: "-0.015em",
+                        color: "#ffffff",
+                        backgroundColor: THEME.posterBlue,
+                        padding: "6px 20px 10px 20px",
+                        borderRadius: 12,
+                        transform: `scale(${(0.88 + 0.12 * kwPop).toFixed(3)}) rotate(-1.5deg)`,
+                        boxShadow: "0 12px 30px rgba(91, 134, 240, 0.36)",
+                      }}
+                    >
+                      {upper}
+                    </span>
+                  );
+                }
+                return (
+                  <span
+                    key={idx}
                     style={{
-                      position: "absolute",
-                      inset: 0,
                       fontFamily: FONTS.poster,
-                      fontSize,
-                      lineHeight: 0.94,
-                      letterSpacing: "-0.02em",
-                      color: "rgba(255, 45, 85, 0.45)",
-                      transform: `translateX(${rgbShift.toFixed(1)}px)`,
+                      fontSize: baseFontSize,
+                      lineHeight: 0.98,
+                      letterSpacing: "-0.015em",
+                      color: cw.cardText,
                     }}
                   >
-                    {keyWord}
-                  </div>
-                  <div
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      fontFamily: FONTS.poster,
-                      fontSize,
-                      lineHeight: 0.94,
-                      letterSpacing: "-0.02em",
-                      color: "rgba(0, 195, 255, 0.45)",
-                      transform: `translateX(${(-rgbShift).toFixed(1)}px)`,
-                    }}
-                  >
-                    {keyWord}
-                  </div>
-                </>
-              )}
-              <div
-                style={{
-                  fontFamily: FONTS.poster,
-                  fontSize,
-                  lineHeight: 0.94,
-                  letterSpacing: "-0.02em",
-                  color: THEME.textOnLight,
-                }}
-              >
-                {keyWord}
-              </div>
+                    {upper}
+                  </span>
+                );
+              })}
             </div>
+
+            {/* Subtle divider accent bar */}
+            <div
+              style={{
+                height: 6,
+                width: "100%",
+                borderRadius: 99,
+                backgroundColor: THEME.posterBlue,
+                opacity: 0.85,
+              }}
+            />
           </div>
 
-          {/* Bottom PosterBlue Condensed Lyric Block */}
+          {/* Bottom meta-only strip (34px: artist • title • NO. XX) */}
           <div
             style={{
-              backgroundColor: THEME.posterBlue,
-              borderRadius: 10,
-              padding: "32px 40px",
-              boxShadow: "0 18px 40px rgba(15,20,35,0.22)",
+              backgroundColor: cw.cardBg,
+              borderRadius: 18,
+              padding: "24px 40px",
+              boxShadow: "0 18px 44px rgba(10, 14, 28, 0.22)",
               display: "flex",
-              flexDirection: "column",
-              gap: 12,
+              alignItems: "center",
+              justifyContent: "space-between",
+              fontFamily: FONTS.mono,
+              fontSize: metaMainPx,
+              fontWeight: 700,
+              color: cw.cardText,
+              letterSpacing: "0.04em",
             }}
           >
-            <div
-              style={{
-                fontFamily: FONTS.poster,
-                fontSize: 70,
-                lineHeight: 1.06,
-                color: "#ffffff",
-                letterSpacing: "0.01em",
-              }}
-            >
-              {fullLine}
-            </div>
-            <div
-              style={{
-                fontFamily: FONTS.mono,
-                fontSize: 18,
-                color: "rgba(255,255,255,0.78)",
-                letterSpacing: "0.1em",
-              }}
-            >
-              {song.title.toUpperCase()} · {moment.section.toUpperCase()}
-            </div>
+            <span>
+              {song.artist.toUpperCase()} • {song.title.toUpperCase()}
+            </span>
+            <span style={{ color: THEME.posterBlue }}>NO. {momentNo}</span>
           </div>
         </div>
       </SceneCamera>
     </AbsoluteFill>
   );
 };
-

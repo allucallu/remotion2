@@ -17,21 +17,32 @@ export type SceneKind =
   | "SearchPage"
   | "PosterCard"
   | "Extrude3D"
+  | "ExtrudeStack"
   | "CleanType"
   | "WordWall"
+  | "KineticType"
+  | "Interlude"
   | "LockScreen"
   | "Notes"
   | "Terminal";
 
+export type ColorwayId = "A" | "B" | "C";
+
 export type TransitionKind =
-  | "whiteFlash"
-  | "diveZoom"
-  | "slideShove"
-  | "windowPop"
-  | "buttonFlood"
-  | "sliceGlitch"
-  | "blurCross"
-  | "pixelStretch";
+  | "zoomThroughRadial"
+  | "whipPan"
+  | "lightLeakSweep"
+  | "shockwaveFlash"
+  | "vortexSpin"
+  | "cubeFlip3D"
+  | "matchCutMorph"
+  | "textMaskReveal"
+  | "glassShatter"
+  | "liquidWipe"
+  | "bandsGlitch"
+  | "hitStopImpact";
+
+export type TransitionDir = "left" | "right" | "up" | "down" | "in" | "out";
 
 export type StageFormat = "9:16" | "1:1" | "4:5";
 export type ToneKind = "dark" | "light" | "mid";
@@ -76,9 +87,12 @@ export interface SongMeta {
 
 export interface BeatsData {
   bpm: number;
+  fps?: number;
+  duration?: number;
   beats: number[];
   downbeats: number[];
-  energy?: { t: number; v: number }[];
+  energy?: number[];
+  bass?: number[];
 }
 
 export interface KeywordRule {
@@ -104,9 +118,18 @@ export interface Moment {
   startFrame: number;
   endFrame: number;
   keyWord?: string;
+  colorway?: ColorwayId;
+  teaserText?: string;
+  contextLines?: LyricLine[];
   transitionIn: {
     kind: TransitionKind;
     startFrame: number;
+    impactFrame: number;
     durationFrames: number;
+    anticFrames: number;
+    actionFrames: number;
+    impactFrames: number;
+    dir: TransitionDir;
+    shakeAmp: number;
   } | null;
 }
