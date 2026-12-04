@@ -34,16 +34,11 @@
     "dev": "remotion studio src/index.ts",
     "build": "remotion bundle src/index.ts",
     "compositions": "remotion compositions src/index.ts",
-    "render": "remotion render MV out/mv.mp4 --codec=h264",
     "upgrade": "remotion upgrade",
     "typecheck": "tsc",
-    "metadata:generate": "node scripts/stock-metadata.mjs generate",
-    "metadata:check": "node scripts/stock-metadata.mjs check",
-    "metadata:manifest": "node scripts/stock-metadata.mjs manifest",
-    "metadata:verify-rendered": "node scripts/stock-metadata.mjs verify-rendered",
     "lint": "eslint src && tsc",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \".github/workflows/*.yml\" README.md remotion.config.ts eslint.config.mjs tsconfig.json package.json",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \".github/workflows/*.yml\" README.md remotion.config.ts eslint.config.mjs tsconfig.json package.json"
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" README.md remotion.config.ts eslint.config.mjs tsconfig.json package.json",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" README.md remotion.config.ts eslint.config.mjs tsconfig.json package.json"
   },
   "sideEffects": [
     "*.css"
