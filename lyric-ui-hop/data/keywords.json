@@ -1,7 +1,0 @@
-[
-  { "scene": "SearchPage", "keywords": ["cari", "tanya", "temukan", "hilang", "ingat", "lupa", "find", "nobody", "people", "feels", "?"] },
-  { "scene": "Messages", "keywords": ["pesan", "bilang", "kata", "bicara", "telepon", "balas", "sepi", "trust", "please", "open"] },
-  { "scene": "FileManager", "keywords": ["simpan", "kenangan", "folder", "arsip", "beda", "berbeda", "before", "starts", "history"] },
-  { "scene": "AIPrompt", "keywords": ["mohon", "harap", "tolong", "ingin", "mau", "andai", "try", "scared", "delicate", "fall"] },
-  { "scene": "WordWall", "keywords": ["terus", "selalu", "lagi", "berulang", "gema", "always", "again", "broken", "hurtin"] }
-]
