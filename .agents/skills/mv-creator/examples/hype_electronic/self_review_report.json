@@ -1,0 +1,30 @@
+{
+  "video": "D:\\PROJI\\New folder\\Remotion\\validation\\song2_hype\\neon_frequency_mv.mp4",
+  "resolution": "432x768",
+  "fps": 24.0,
+  "duration_sec": 29.88,
+  "mean_motion_diff_pct": 4.279,
+  "mean_luma": 40.8,
+  "near_blank_samples": 1,
+  "static_segments": [],
+  "anti_template_audit": {
+    "total_scenes": 11,
+    "total_transitions": 10,
+    "unique_transitions": 7,
+    "consecutive_duplicate_transitions": 0,
+    "unique_typography_presets": 6,
+    "typography_presets_used": [
+      "diagonal_split_poster_type",
+      "fisheye_arc_glow",
+      "ide_code_caret",
+      "neon_code_reflection",
+      "orbital_frame_path",
+      "wall_projected_3d_condensed"
+    ],
+    "has_intro_hook_no_premature_lyrics": false,
+    "climax_scenes_count": 3
+  },
+  "review_contact_sheet": "D:\\PROJI\\New folder\\Remotion\\validation\\song2_hype\\review_contact_sheet.png",
+  "passed": true,
+  "issues": []
+}

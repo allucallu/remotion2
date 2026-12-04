@@ -1,0 +1,24 @@
+{
+  "version": "1.0.0",
+  "total_effects": 18,
+  "effects": [
+    { "id": "bg_mesh_gradient", "layer": 1, "description": "Animated multi-radial ambient mesh gradient reacting softly to beat energy", "mood_tags": ["all"], "energy": [1, 5] },
+    { "id": "starfield_void", "layer": 1, "description": "Drifting multi-depth cosmic starfield & glowing orb (Rioo S06)", "mood_tags": ["ethereal", "dreamy", "emotional", "dark"], "energy": [1, 3] },
+    { "id": "polaroid_floating_bg", "layer": 2, "description": "3D floating translucent polaroid frames drifting in depth (Rioo S01/S10)", "mood_tags": ["ethereal", "nostalgic", "emotional", "dreamy"], "energy": [1, 3] },
+    { "id": "rain_streaks", "layer": 2, "description": "Diagonal animated rain streaks + soft mist (Dqkoo)", "mood_tags": ["melancholic", "sad", "rain", "poetic", "rnb"], "energy": [1, 3] },
+    { "id": "floating_particles", "layer": 3, "description": "Deterministic bokeh & micro dust particles with parallax drift", "mood_tags": ["all"], "energy": [1, 5] },
+    { "id": "volumetric_rays", "layer": 2, "description": "Slowly sweeping diagonal volumetric god-rays pulsing with bass (Rioo S09)", "mood_tags": ["ethereal", "cinematic", "emotional", "climax"], "energy": [2, 5] },
+    { "id": "audio_pulse_ring", "layer": 2, "description": "Minimal geometric beat-reactive halo ring behind hero typography", "mood_tags": ["hype", "electronic", "pop", "modern"], "energy": [3, 5] },
+    { "id": "specular_floor_reflection", "layer": 3, "description": "Mirrored faded floor reflection directly under active lyrics (Dim/jericho)", "mood_tags": ["dark", "hype", "tech", "electronic", "rnb"], "energy": [2, 5] },
+    { "id": "highlight_bloom", "layer": 4, "description": "Soft additive luminance glow/halation around bright text & climax hits", "mood_tags": ["ethereal", "dark", "hype", "emotional"], "energy": [2, 5] },
+    { "id": "rgb_chroma_split", "layer": 4, "description": "Beat-triggered subtle red/cyan chromatic aberration fringe (Rioo/jericho)", "mood_tags": ["hype", "cyber", "dark", "moody", "electronic"], "energy": [3, 5] },
+    { "id": "light_leak_overlay", "layer": 4, "description": "Warm organic cinematic film light leak breathing at frame edge", "mood_tags": ["romantic", "nostalgic", "warm", "rnb", "indie"], "energy": [1, 3] },
+    { "id": "crt_scanlines", "layer": 4, "description": "Fine horizontal CRT/cyber scanline texture overlay", "mood_tags": ["cyber", "tech", "dark", "lo-fi", "rap"], "energy": [3, 5] },
+    { "id": "halftone_dots", "layer": 2, "description": "Editorial comic/mid-century subtle radial halftone dot pattern (tiktok/M_E_A_R_S)", "mood_tags": ["editorial", "pop", "upbeat", "indie"], "energy": [2, 4] },
+    { "id": "torn_paper_border", "layer": 5, "description": "Tactile white torn-paper scrapbook frame edge (raphihi)", "mood_tags": ["indie", "scrapbook", "nostalgic", "acoustic"], "energy": [1, 3] },
+    { "id": "fisheye_lens_vignette", "layer": 5, "description": "Wide-angle optical barrel edge darkening & glass rim glow (home_xansyntax)", "mood_tags": ["moody", "modern", "hype", "indie-pop"], "energy": [2, 5] },
+    { "id": "film_grain", "layer": 5, "description": "Deterministic animated 35mm film grain noise (per-frame SVG turbulence)", "mood_tags": ["all"], "energy": [1, 5] },
+    { "id": "dynamic_vignette", "layer": 5, "description": "Beat-responsive soft radial corner darkening framing center lyrics", "mood_tags": ["all"], "energy": [1, 5] },
+    { "id": "color_grade_lut", "layer": 4, "description": "Cinematic color-grade wash (teal-orange / velvet-noir / high-contrast mono)", "mood_tags": ["all"], "energy": [1, 5] }
+  ]
+}
