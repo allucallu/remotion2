@@ -1,0 +1,1563 @@
+{
+ "version": 1,
+ "profiles": {
+  "genres": [
+   "pop",
+   "kpop",
+   "hiphop",
+   "rnb",
+   "edm",
+   "synthwave",
+   "rock",
+   "metal",
+   "indie",
+   "acoustic",
+   "ballad",
+   "jazz",
+   "lofi",
+   "classical",
+   "dangdut"
+  ],
+  "moods": [
+   "sad",
+   "romantic",
+   "happy",
+   "energetic",
+   "dark",
+   "dreamy",
+   "nostalgic",
+   "angry",
+   "calm",
+   "playful",
+   "epic",
+   "tense"
+  ],
+  "aliases": {
+   "genres": {
+    "hip-hop": "hiphop",
+    "hip hop": "hiphop",
+    "rap": "hiphop",
+    "r&b": "rnb",
+    "r and b": "rnb",
+    "k-pop": "kpop",
+    "electronic": "edm",
+    "dance": "edm",
+    "house": "edm",
+    "techno": "edm",
+    "slow": "ballad",
+    "balada": "ballad",
+    "folk": "acoustic",
+    "akustik": "acoustic",
+    "lo-fi": "lofi",
+    "koplo": "dangdut",
+    "dangdut koplo": "dangdut",
+    "orchestral": "classical",
+    "klasik": "classical",
+    "alternative": "indie",
+    "punk": "rock",
+    "pop indonesia": "pop"
+   },
+   "moods": {
+    "sedih": "sad",
+    "galau": "sad",
+    "melankolis": "sad",
+    "romantis": "romantic",
+    "cinta": "romantic",
+    "bahagia": "happy",
+    "ceria": "happy",
+    "semangat": "energetic",
+    "enerjik": "energetic",
+    "gelap": "dark",
+    "mistis": "dark",
+    "mimpi": "dreamy",
+    "melayang": "dreamy",
+    "nostalgia": "nostalgic",
+    "kenangan": "nostalgic",
+    "marah": "angry",
+    "santai": "calm",
+    "tenang": "calm",
+    "chill": "calm",
+    "lucu": "playful",
+    "megah": "epic",
+    "epik": "epic",
+    "tegang": "tense"
+   }
+  }
+ },
+ "effects": [
+  {
+   "id": "pushIn",
+   "kind": "camera",
+   "layer": "base",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "*"
+   ],
+   "energy": [
+    1,
+    5
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "prechorus",
+    "chorus",
+    "bridge",
+    "outro",
+    "drop"
+   ],
+   "intensity": 1,
+   "use": "KMP.camera.pushIn({amount:.05})",
+   "note": "Dasar hampir semua adegan; naikkan amount saat energi naik."
+  },
+  {
+   "id": "pullOut",
+   "kind": "camera",
+   "layer": "base",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "sad",
+    "nostalgic",
+    "calm",
+    "dreamy",
+    "romantic"
+   ],
+   "energy": [
+    1,
+    3
+   ],
+   "roles": [
+    "bridge",
+    "outro",
+    "verse"
+   ],
+   "intensity": 1,
+   "use": "KMP.camera.pullOut({amount:.1})",
+   "note": "Melepas/membuka ruang; bagus untuk akhir adegan emosional."
+  },
+  {
+   "id": "drift",
+   "kind": "camera",
+   "layer": "base",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "*"
+   ],
+   "energy": [
+    1,
+    3
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "prechorus",
+    "chorus",
+    "bridge",
+    "outro",
+    "drop"
+   ],
+   "intensity": 1,
+   "use": "KMP.camera.drift()",
+   "note": "Lapisan hidup konstan; tumpuk dengan pushIn."
+  },
+  {
+   "id": "sway",
+   "kind": "camera",
+   "layer": "base",
+   "genres": [
+    "ballad",
+    "acoustic",
+    "jazz",
+    "lofi",
+    "indie",
+    "classical"
+   ],
+   "moods": [
+    "calm",
+    "romantic",
+    "dreamy",
+    "nostalgic",
+    "sad"
+   ],
+   "energy": [
+    1,
+    2
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "bridge",
+    "outro"
+   ],
+   "intensity": 1,
+   "use": "KMP.camera.sway({deg:.8,period:6})",
+   "note": "Ayunan pelan seperti kapal; tempo lambat."
+  },
+  {
+   "id": "handheld",
+   "kind": "camera",
+   "layer": "base",
+   "genres": [
+    "indie",
+    "rock",
+    "hiphop",
+    "acoustic",
+    "pop",
+    "dangdut"
+   ],
+   "moods": [
+    "angry",
+    "sad",
+    "nostalgic",
+    "energetic",
+    "tense"
+   ],
+   "energy": [
+    2,
+    4
+   ],
+   "roles": [
+    "verse",
+    "prechorus",
+    "chorus"
+   ],
+   "intensity": 2,
+   "use": "KMP.camera.handheld({amp:6})",
+   "note": "Terasa mentah dan manusiawi; jangan tumpuk dengan hit."
+  },
+  {
+   "id": "roll",
+   "kind": "camera",
+   "layer": "base",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "dark",
+    "angry",
+    "tense",
+    "dreamy"
+   ],
+   "energy": [
+    2,
+    4
+   ],
+   "roles": [
+    "prechorus",
+    "bridge"
+   ],
+   "intensity": 2,
+   "use": "KMP.camera.roll({deg:2})",
+   "note": "Gelisah/pusing halus; jaga ≤4° agar teks terbaca."
+  },
+  {
+   "id": "orbit",
+   "kind": "camera",
+   "layer": "base",
+   "genres": [
+    "edm",
+    "synthwave",
+    "rnb",
+    "pop",
+    "kpop"
+   ],
+   "moods": [
+    "dreamy",
+    "romantic",
+    "epic"
+   ],
+   "energy": [
+    2,
+    4
+   ],
+   "roles": [
+    "bridge",
+    "verse",
+    "chorus"
+   ],
+   "intensity": 2,
+   "use": "KMP.camera.orbit({deg:14})",
+   "note": "Memutari subjek; paling bagus untuk kartu 3D."
+  },
+  {
+   "id": "tilt",
+   "kind": "camera",
+   "layer": "base",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "epic",
+    "dreamy",
+    "calm"
+   ],
+   "energy": [
+    2,
+    4
+   ],
+   "roles": [
+    "intro",
+    "bridge"
+   ],
+   "intensity": 2,
+   "use": "KMP.camera.tilt({deg:10})",
+   "note": "Reveal vertikal; beri bleed di tepi layar."
+  },
+  {
+   "id": "dutch",
+   "kind": "camera",
+   "layer": "base",
+   "genres": [
+    "rock",
+    "hiphop",
+    "indie",
+    "metal",
+    "synthwave"
+   ],
+   "moods": [
+    "dark",
+    "angry",
+    "tense"
+   ],
+   "energy": [
+    2,
+    5
+   ],
+   "roles": [
+    "verse",
+    "bridge",
+    "prechorus"
+   ],
+   "intensity": 2,
+   "use": "KMP.camera.dutch({deg:7})",
+   "note": "Kemiringan sengaja untuk kesan tidak nyaman."
+  },
+  {
+   "id": "whipPan",
+   "kind": "camera",
+   "layer": "accent",
+   "genres": [
+    "edm",
+    "hiphop",
+    "pop",
+    "kpop",
+    "rock",
+    "dangdut"
+   ],
+   "moods": [
+    "energetic",
+    "happy",
+    "angry",
+    "playful"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "use": "KMP.camera.whipPan({dist:1080,blur:40})",
+   "note": "Selalu pasangkan dengan transisi whipPan."
+  },
+  {
+   "id": "snapZoom",
+   "kind": "camera",
+   "layer": "accent",
+   "genres": [
+    "edm",
+    "hiphop",
+    "pop",
+    "kpop",
+    "rock",
+    "metal",
+    "dangdut"
+   ],
+   "moods": [
+    "energetic",
+    "angry",
+    "epic"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "use": "KMP.camera.snapZoom({amount:.18})",
+   "note": "Maks 1 per 4 beat; pakai di awal chorus/drop."
+  },
+  {
+   "id": "beatPunch",
+   "kind": "camera",
+   "layer": "accent",
+   "genres": [
+    "edm",
+    "hiphop",
+    "pop",
+    "kpop",
+    "dangdut",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "happy",
+    "playful",
+    "angry"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "chorus",
+    "drop",
+    "verse"
+   ],
+   "intensity": 3,
+   "use": "KMP.camera.beatPunch({bpm,offset,amount:.03})",
+   "note": "Denyut skala per beat; amount >.06 membuat mual."
+  },
+  {
+   "id": "hit",
+   "kind": "camera",
+   "layer": "accent",
+   "genres": [
+    "edm",
+    "hiphop",
+    "metal",
+    "rock"
+   ],
+   "moods": [
+    "angry",
+    "dark",
+    "energetic"
+   ],
+   "energy": [
+    4,
+    5
+   ],
+   "roles": [
+    "drop",
+    "chorus"
+   ],
+   "intensity": 5,
+   "use": "KMP.camera.hit({bpm,offset,amp:14})",
+   "note": "Guncangan; hanya 8–16 bar."
+  },
+  {
+   "id": "spiral",
+   "kind": "camera",
+   "layer": "accent",
+   "genres": [
+    "edm",
+    "synthwave",
+    "kpop",
+    "pop"
+   ],
+   "moods": [
+    "epic",
+    "energetic",
+    "dreamy"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "drop",
+    "chorus",
+    "prechorus"
+   ],
+   "intensity": 4,
+   "use": "KMP.camera.spiral({deg:8,amount:.12})",
+   "note": "Rotasi + zoom bersamaan; momen puncak saja."
+  },
+  {
+   "id": "dollyZoom",
+   "kind": "camera",
+   "layer": "accent",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "sad",
+    "tense",
+    "dark",
+    "epic",
+    "romantic"
+   ],
+   "energy": [
+    1,
+    4
+   ],
+   "roles": [
+    "bridge",
+    "chorus"
+   ],
+   "intensity": 3,
+   "use": "KMP.camera.dollyZoom({from:1800,to:450})",
+   "note": "Vertigo; butuh layer translateZ. Pakai sekali per video.",
+   "once": true
+  },
+  {
+   "id": "dissolve",
+   "kind": "transition",
+   "layer": "soft",
+   "genres": [
+    "ballad",
+    "acoustic",
+    "jazz",
+    "lofi",
+    "indie",
+    "rnb",
+    "pop",
+    "classical"
+   ],
+   "moods": [
+    "sad",
+    "romantic",
+    "nostalgic",
+    "calm",
+    "dreamy"
+   ],
+   "energy": [
+    1,
+    3
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "bridge",
+    "outro",
+    "chorus"
+   ],
+   "intensity": 1,
+   "use": "applyTransition(L,'dissolve',p)",
+   "note": "Napas; pakai setelah klimaks."
+  },
+  {
+   "id": "slide",
+   "kind": "transition",
+   "layer": "soft",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "*"
+   ],
+   "energy": [
+    2,
+    4
+   ],
+   "roles": [
+    "verse",
+    "prechorus"
+   ],
+   "intensity": 2,
+   "use": "applyTransition(L,'slide',p,{dir:'left'})",
+   "note": "Pergantian rutin; ganti arah tiap pemakaian."
+  },
+  {
+   "id": "maskWipe",
+   "kind": "transition",
+   "layer": "mid",
+   "genres": [
+    "pop",
+    "indie",
+    "rnb",
+    "kpop",
+    "jazz",
+    "acoustic"
+   ],
+   "moods": [
+    "happy",
+    "romantic",
+    "playful",
+    "calm"
+   ],
+   "energy": [
+    2,
+    4
+   ],
+   "roles": [
+    "verse",
+    "prechorus",
+    "chorus"
+   ],
+   "intensity": 2,
+   "use": "applyTransition(L,'maskWipe',p,{dir:'up'})",
+   "note": "Reveal bersih ala editorial."
+  },
+  {
+   "id": "splitOpen",
+   "kind": "transition",
+   "layer": "mid",
+   "genres": [
+    "pop",
+    "rnb",
+    "jazz",
+    "kpop",
+    "indie",
+    "classical"
+   ],
+   "moods": [
+    "romantic",
+    "epic",
+    "calm",
+    "happy"
+   ],
+   "energy": [
+    2,
+    4
+   ],
+   "roles": [
+    "intro",
+    "chorus",
+    "bridge"
+   ],
+   "intensity": 2,
+   "use": "applyTransition(L,'splitOpen',p,{vertical:false})",
+   "note": "Pita terbuka dari tengah; kesan sinematik/teater."
+  },
+  {
+   "id": "circleIris",
+   "kind": "transition",
+   "layer": "mid",
+   "genres": [
+    "pop",
+    "indie",
+    "jazz",
+    "lofi",
+    "rnb",
+    "acoustic"
+   ],
+   "moods": [
+    "nostalgic",
+    "romantic",
+    "playful",
+    "calm"
+   ],
+   "energy": [
+    1,
+    4
+   ],
+   "roles": [
+    "verse",
+    "bridge",
+    "outro",
+    "chorus"
+   ],
+   "intensity": 2,
+   "use": "applyTransition(L,'circleIris',p,{cx,cy})",
+   "note": "Fokus ke titik/kata; nuansa film klasik."
+  },
+  {
+   "id": "diamondIris",
+   "kind": "transition",
+   "layer": "mid",
+   "genres": [
+    "pop",
+    "kpop",
+    "edm",
+    "synthwave",
+    "rnb",
+    "indie"
+   ],
+   "moods": [
+    "playful",
+    "epic",
+    "energetic",
+    "dreamy"
+   ],
+   "energy": [
+    2,
+    5
+   ],
+   "roles": [
+    "chorus",
+    "drop",
+    "bridge"
+   ],
+   "intensity": 3,
+   "use": "applyTransition(L,'diamondIris',p,{cx,cy})",
+   "note": "Identitas visual Swiss/berlian."
+  },
+  {
+   "id": "diagWipe",
+   "kind": "transition",
+   "layer": "mid",
+   "genres": [
+    "hiphop",
+    "rock",
+    "pop",
+    "dangdut",
+    "indie",
+    "metal"
+   ],
+   "moods": [
+    "energetic",
+    "angry",
+    "playful",
+    "happy"
+   ],
+   "energy": [
+    2,
+    5
+   ],
+   "roles": [
+    "verse",
+    "prechorus",
+    "chorus"
+   ],
+   "intensity": 3,
+   "use": "applyTransition(L,'diagWipe',p,{flip:false})",
+   "note": "Sapuan miring dinamis; balik arah dengan flip."
+  },
+  {
+   "id": "bars",
+   "kind": "transition",
+   "layer": "hard",
+   "genres": [
+    "edm",
+    "hiphop",
+    "pop",
+    "kpop",
+    "dangdut"
+   ],
+   "moods": [
+    "energetic",
+    "playful",
+    "happy"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "prechorus",
+    "chorus"
+   ],
+   "intensity": 3,
+   "use": "applyTransition(L,'bars',p,{n:8})",
+   "note": "Ritme staccato; cocok dengan hi-hat/snare."
+  },
+  {
+   "id": "whipPan",
+   "kind": "transition",
+   "layer": "hard",
+   "genres": [
+    "edm",
+    "hiphop",
+    "pop",
+    "kpop",
+    "rock",
+    "dangdut"
+   ],
+   "moods": [
+    "energetic",
+    "happy",
+    "angry",
+    "playful"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "use": "applyTransition(L,'whipPan',p,{vertical:false})",
+   "note": "Pasangkan dengan kamera whipPan."
+  },
+  {
+   "id": "zoomThrough",
+   "kind": "transition",
+   "layer": "hard",
+   "genres": [
+    "edm",
+    "pop",
+    "kpop",
+    "synthwave",
+    "rock"
+   ],
+   "moods": [
+    "epic",
+    "energetic",
+    "dreamy",
+    "dark"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "drop",
+    "chorus",
+    "prechorus"
+   ],
+   "intensity": 4,
+   "use": "applyTransition(L,'zoomThrough',p)",
+   "note": "Menembus ke adegan baru; kata kunci → adegan baru."
+  },
+  {
+   "id": "spinZoom",
+   "kind": "transition",
+   "layer": "hard",
+   "genres": [
+    "edm",
+    "kpop",
+    "synthwave",
+    "pop"
+   ],
+   "moods": [
+    "dreamy",
+    "epic",
+    "energetic",
+    "playful"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "drop",
+    "chorus",
+    "bridge"
+   ],
+   "intensity": 4,
+   "use": "applyTransition(L,'spinZoom',p)",
+   "note": "Berputar sambil zoom; puncak lagu."
+  },
+  {
+   "id": "smear",
+   "kind": "transition",
+   "layer": "hard",
+   "genres": [
+    "hiphop",
+    "rock",
+    "metal",
+    "edm"
+   ],
+   "moods": [
+    "angry",
+    "dark",
+    "energetic"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "drop",
+    "prechorus"
+   ],
+   "intensity": 4,
+   "use": "applyTransition(L,'smear',p)",
+   "note": "Regang vertikal + blur; agresif dan cepat."
+  },
+  {
+   "id": "glitch",
+   "kind": "transition",
+   "layer": "hard",
+   "genres": [
+    "edm",
+    "hiphop",
+    "synthwave",
+    "metal",
+    "kpop"
+   ],
+   "moods": [
+    "dark",
+    "angry",
+    "energetic",
+    "tense"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "drop",
+    "chorus",
+    "prechorus"
+   ],
+   "intensity": 5,
+   "use": "applyTransition(L,'glitch',p)",
+   "note": "RGB split + loncatan; jangan tumpuk dengan hit."
+  },
+  {
+   "id": "flash",
+   "kind": "transition",
+   "layer": "hard",
+   "genres": [
+    "edm",
+    "pop",
+    "kpop",
+    "rock",
+    "dangdut"
+   ],
+   "moods": [
+    "energetic",
+    "happy",
+    "epic"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "drop",
+    "chorus"
+   ],
+   "intensity": 4,
+   "use": "applyTransition(L,'flash',p,{color:'#fff'})",
+   "note": "Kilatan di hantaman beat; butuh elemen overlay."
+  },
+  {
+   "id": "rise",
+   "kind": "type-anim",
+   "layer": "reveal",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "calm",
+    "romantic",
+    "sad",
+    "nostalgic",
+    "dreamy",
+    "happy"
+   ],
+   "energy": [
+    1,
+    3
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "bridge",
+    "outro"
+   ],
+   "intensity": 1,
+   "use": "reveal(sp,t,t0,{preset:'rise',each:.03})",
+   "note": "Butuh splitChars({mask:true})."
+  },
+  {
+   "id": "blur",
+   "kind": "type-anim",
+   "layer": "reveal",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "dreamy",
+    "sad",
+    "nostalgic",
+    "romantic"
+   ],
+   "energy": [
+    1,
+    3
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "bridge",
+    "prechorus"
+   ],
+   "intensity": 1,
+   "use": "reveal(sp,t,t0,{preset:'blur'})",
+   "note": "Muncul dari kabur."
+  },
+  {
+   "id": "typewriter",
+   "kind": "type-anim",
+   "layer": "text",
+   "genres": [
+    "indie",
+    "lofi",
+    "acoustic",
+    "jazz",
+    "ballad"
+   ],
+   "moods": [
+    "nostalgic",
+    "sad",
+    "calm",
+    "romantic"
+   ],
+   "energy": [
+    1,
+    2
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "outro"
+   ],
+   "intensity": 1,
+   "use": "el.textContent=type.typewriter(text,t,t0,16)",
+   "note": "Pakai font mono atau handwritten."
+  },
+  {
+   "id": "flip",
+   "kind": "type-anim",
+   "layer": "reveal",
+   "genres": [
+    "pop",
+    "rnb",
+    "kpop",
+    "synthwave",
+    "jazz"
+   ],
+   "moods": [
+    "playful",
+    "dreamy",
+    "epic",
+    "romantic"
+   ],
+   "energy": [
+    2,
+    4
+   ],
+   "roles": [
+    "bridge",
+    "verse",
+    "chorus"
+   ],
+   "intensity": 2,
+   "use": "reveal(sp,t,t0,{preset:'flip'})",
+   "note": "Gaya 3D."
+  },
+  {
+   "id": "drop",
+   "kind": "type-anim",
+   "layer": "reveal",
+   "genres": [
+    "pop",
+    "dangdut",
+    "kpop",
+    "indie"
+   ],
+   "moods": [
+    "playful",
+    "happy"
+   ],
+   "energy": [
+    2,
+    4
+   ],
+   "roles": [
+    "verse",
+    "chorus"
+   ],
+   "intensity": 2,
+   "use": "reveal(sp,t,t0,{preset:'drop',each:.06})",
+   "note": "Jatuh dan memantul."
+  },
+  {
+   "id": "wave",
+   "kind": "type-anim",
+   "layer": "continuous",
+   "genres": [
+    "pop",
+    "dangdut",
+    "lofi",
+    "rnb",
+    "kpop"
+   ],
+   "moods": [
+    "happy",
+    "dreamy",
+    "playful",
+    "calm"
+   ],
+   "energy": [
+    1,
+    4
+   ],
+   "roles": [
+    "verse",
+    "chorus",
+    "bridge"
+   ],
+   "intensity": 2,
+   "use": "type.wave(sp,t,{amp:14})",
+   "note": "Animasi terus-menerus setelah teks muncul."
+  },
+  {
+   "id": "skew",
+   "kind": "type-anim",
+   "layer": "reveal",
+   "genres": [
+    "hiphop",
+    "rock",
+    "edm",
+    "dangdut",
+    "pop"
+   ],
+   "moods": [
+    "energetic",
+    "angry",
+    "playful"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "verse",
+    "prechorus",
+    "chorus"
+   ],
+   "intensity": 3,
+   "use": "reveal(sp,t,t0,{preset:'skew'})",
+   "note": "Meluncur miring."
+  },
+  {
+   "id": "slam",
+   "kind": "type-anim",
+   "layer": "reveal",
+   "genres": [
+    "edm",
+    "hiphop",
+    "pop",
+    "kpop",
+    "rock",
+    "metal",
+    "dangdut"
+   ],
+   "moods": [
+    "energetic",
+    "angry",
+    "epic",
+    "happy"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "chorus",
+    "drop",
+    "prechorus"
+   ],
+   "intensity": 4,
+   "use": "reveal(sp,t,t0,{preset:'slam',each:.05})",
+   "note": "Hantaman skala; jatuh di beat."
+  },
+  {
+   "id": "stretch",
+   "kind": "type-anim",
+   "layer": "reveal",
+   "genres": [
+    "hiphop",
+    "rock",
+    "edm",
+    "metal"
+   ],
+   "moods": [
+    "angry",
+    "energetic",
+    "dark"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "drop",
+    "chorus"
+   ],
+   "intensity": 4,
+   "use": "reveal(sp,t,t0,{preset:'stretch'})",
+   "note": "Regang vertikal lalu mendarat."
+  },
+  {
+   "id": "scramble",
+   "kind": "type-anim",
+   "layer": "text",
+   "genres": [
+    "edm",
+    "synthwave",
+    "hiphop",
+    "kpop"
+   ],
+   "moods": [
+    "dark",
+    "tense",
+    "energetic",
+    "dreamy"
+   ],
+   "energy": [
+    2,
+    5
+   ],
+   "roles": [
+    "prechorus",
+    "drop",
+    "chorus",
+    "bridge"
+   ],
+   "intensity": 3,
+   "use": "el.textContent=type.scramble(text,p,seed)",
+   "note": "Tema digital/cyber."
+  },
+  {
+   "id": "jitter",
+   "kind": "type-anim",
+   "layer": "continuous",
+   "genres": [
+    "metal",
+    "rock",
+    "hiphop",
+    "edm",
+    "synthwave"
+   ],
+   "moods": [
+    "dark",
+    "angry",
+    "tense"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "drop",
+    "chorus",
+    "bridge"
+   ],
+   "intensity": 4,
+   "use": "type.jitter(sp,t,{amp:4,fps:12})",
+   "note": "Getar stop-motion."
+  },
+  {
+   "id": "fillRise",
+   "kind": "type-anim",
+   "layer": "style",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "epic",
+    "romantic",
+    "sad",
+    "nostalgic"
+   ],
+   "energy": [
+    1,
+    4
+   ],
+   "roles": [
+    "bridge",
+    "chorus",
+    "outro"
+   ],
+   "intensity": 2,
+   "use": "type.fillRise(el,p,'#111')",
+   "note": "Outline terisi dari bawah; untuk kata emosional."
+  }
+ ],
+ "typographyStyles": [
+  {
+   "id": "swiss-grotesque",
+   "name": "Swiss grotesque",
+   "fonts": {
+    "display": "Archivo Black / Inter Tight 900",
+    "support": "IBM Plex Mono",
+    "accent": "IBM Plex Mono"
+   },
+   "case": "UPPER",
+   "tracking": "-0.02em",
+   "layout": "satu kata raksasa memenuhi lebar, teks pendukung kecil di atas/bawah, garis tipis, nomor adegan",
+   "palette": "latar warna datar jenuh + hitam/putih; kartu putih bayangan keras",
+   "genres": [
+    "pop",
+    "kpop",
+    "indie",
+    "edm",
+    "rnb"
+   ],
+   "moods": [
+    "playful",
+    "happy",
+    "energetic",
+    "calm"
+   ],
+   "anims": [
+    "rise",
+    "slam",
+    "wave",
+    "skew"
+   ]
+  },
+  {
+   "id": "brutalist-mono",
+   "name": "Brutalist mono",
+   "fonts": {
+    "display": "Space Mono Bold / JetBrains Mono",
+    "support": "JetBrains Mono",
+    "accent": "JetBrains Mono"
+   },
+   "case": "mix",
+   "tracking": "0",
+   "layout": "grid kasar, baris teks bertumpuk, kotak outline, cursor, kode/terminal",
+   "palette": "hitam/putih + satu warna neon",
+   "genres": [
+    "hiphop",
+    "indie",
+    "metal",
+    "edm",
+    "synthwave"
+   ],
+   "moods": [
+    "dark",
+    "angry",
+    "tense",
+    "energetic"
+   ],
+   "anims": [
+    "typewriter",
+    "scramble",
+    "jitter",
+    "stretch"
+   ]
+  },
+  {
+   "id": "elegant-serif",
+   "name": "Elegant serif",
+   "fonts": {
+    "display": "Playfair Display / DM Serif Display (italic)",
+    "support": "Inter Light",
+    "accent": "Cormorant Garamond"
+   },
+   "case": "Sentence",
+   "tracking": "0.01em",
+   "layout": "baris terpusat, banyak ruang kosong, kata kunci italic besar",
+   "palette": "krem/hitam/emas atau monokrom lembut",
+   "genres": [
+    "ballad",
+    "rnb",
+    "jazz",
+    "acoustic",
+    "classical",
+    "pop"
+   ],
+   "moods": [
+    "romantic",
+    "sad",
+    "nostalgic",
+    "calm"
+   ],
+   "anims": [
+    "rise",
+    "blur",
+    "fillRise",
+    "typewriter"
+   ]
+  },
+  {
+   "id": "condensed-poster",
+   "name": "Condensed poster",
+   "fonts": {
+    "display": "Anton / Bebas Neue",
+    "support": "Archivo Narrow",
+    "accent": "Space Mono"
+   },
+   "case": "UPPER",
+   "tracking": "0.01em",
+   "layout": "kata bertumpuk memenuhi kolom, ukuran berbeda, garis tebal",
+   "palette": "hitam + merah/kuning kontras tinggi",
+   "genres": [
+    "rock",
+    "hiphop",
+    "edm",
+    "metal",
+    "dangdut"
+   ],
+   "moods": [
+    "angry",
+    "energetic",
+    "epic",
+    "dark"
+   ],
+   "anims": [
+    "slam",
+    "stretch",
+    "skew",
+    "jitter"
+   ]
+  },
+  {
+   "id": "retro-synthwave",
+   "name": "Retro synthwave",
+   "fonts": {
+    "display": "Orbitron / Audiowide",
+    "support": "Rajdhani",
+    "accent": "VT323"
+   },
+   "case": "UPPER",
+   "tracking": "0.06em",
+   "layout": "teks outline neon, garis horizon, grid perspektif, scanline",
+   "palette": "ungu-magenta-cyan di atas hitam kebiruan",
+   "genres": [
+    "synthwave",
+    "edm",
+    "kpop",
+    "pop"
+   ],
+   "moods": [
+    "dreamy",
+    "epic",
+    "nostalgic",
+    "energetic"
+   ],
+   "anims": [
+    "fillRise",
+    "scramble",
+    "flip",
+    "wave"
+   ]
+  },
+  {
+   "id": "handwritten-diary",
+   "name": "Handwritten diary",
+   "fonts": {
+    "display": "Caveat / Reenie Beanie",
+    "support": "Caveat",
+    "accent": "Special Elite"
+   },
+   "case": "lower",
+   "tracking": "0",
+   "layout": "baris miring sedikit, coretan, tanda panah/lingkaran gambar tangan, tekstur kertas",
+   "palette": "kertas krem + tinta biru/hitam",
+   "genres": [
+    "acoustic",
+    "lofi",
+    "indie",
+    "ballad",
+    "folk"
+   ],
+   "moods": [
+    "nostalgic",
+    "calm",
+    "sad",
+    "romantic"
+   ],
+   "anims": [
+    "typewriter",
+    "blur",
+    "rise",
+    "fillRise"
+   ]
+  },
+  {
+   "id": "y2k-chrome",
+   "name": "Y2K chrome",
+   "fonts": {
+    "display": "Unbounded / Syne ExtraBold",
+    "support": "Space Grotesk",
+    "accent": "Space Mono"
+   },
+   "case": "mix",
+   "tracking": "-0.01em",
+   "layout": "teks gradien krom, bentuk bulat, stiker, bintang/sparkle",
+   "palette": "perak, pink, biru elektrik",
+   "genres": [
+    "kpop",
+    "pop",
+    "edm",
+    "rnb"
+   ],
+   "moods": [
+    "playful",
+    "happy",
+    "energetic",
+    "dreamy"
+   ],
+   "anims": [
+    "drop",
+    "wave",
+    "flip",
+    "slam"
+   ]
+  },
+  {
+   "id": "cinematic-subtitle",
+   "name": "Cinematic subtitle",
+   "fonts": {
+    "display": "Montserrat Light / Cormorant",
+    "support": "Montserrat",
+    "accent": "Montserrat"
+   },
+   "case": "UPPER kecil",
+   "tracking": "0.3em",
+   "layout": "satu baris kecil terpusat di sepertiga bawah, letterbox 2.39:1",
+   "palette": "hitam, teks putih hangat, grading teal-orange",
+   "genres": [
+    "ballad",
+    "classical",
+    "jazz",
+    "acoustic",
+    "pop"
+   ],
+   "moods": [
+    "sad",
+    "epic",
+    "calm",
+    "romantic"
+   ],
+   "anims": [
+    "blur",
+    "rise",
+    "fillRise"
+   ]
+  },
+  {
+   "id": "festive-outline",
+   "name": "Festive outline",
+   "fonts": {
+    "display": "Lilita One / Bungee",
+    "support": "Poppins SemiBold",
+    "accent": "Bungee Shade"
+   },
+   "case": "UPPER",
+   "tracking": "0",
+   "layout": "huruf tebal dengan outline dan bayangan berwarna, bintang, pita, kata bergoyang",
+   "palette": "merah-kuning-hijau cerah, kontras tinggi",
+   "genres": [
+    "dangdut",
+    "pop",
+    "kpop"
+   ],
+   "moods": [
+    "happy",
+    "playful",
+    "energetic"
+   ],
+   "anims": [
+    "drop",
+    "wave",
+    "skew",
+    "slam"
+   ]
+  }
+ ]
+}
