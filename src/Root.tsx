@@ -1,18 +1,20 @@
 import React from "react";
 import { Composition } from "remotion";
-import { DarkEditorialMV, DarkEditorialMVProps } from "./compositions/DarkEditorialMV";
-import { MV_CONFIG } from "./data/mvTimeline";
+import { CLIP_DURATION_FRAMES } from "./data/lyrics";
+import { ItsYouMV } from "./ItsYouMV";
+import { FPS, HEIGHT, WIDTH } from "./theme";
 
 export const RemotionRoot: React.FC = () => {
   return (
-    <Composition
-      id="DarkEditorialMV"
-      component={DarkEditorialMV as React.FC<any>}
-      durationInFrames={MV_CONFIG.durationSec * MV_CONFIG.fps}
-      fps={MV_CONFIG.fps}
-      width={MV_CONFIG.width}
-      height={MV_CONFIG.height}
-      defaultProps={{ enableAudio: true } as DarkEditorialMVProps}
-    />
+    <>
+      <Composition
+        id="ItsYouMV"
+        component={ItsYouMV}
+        durationInFrames={CLIP_DURATION_FRAMES}
+        fps={FPS}
+        width={WIDTH}
+        height={HEIGHT}
+      />
+    </>
   );
 };

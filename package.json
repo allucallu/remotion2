@@ -33,6 +33,7 @@
   "scripts": {
     "dev": "remotion studio src/index.ts",
     "build": "remotion bundle src/index.ts",
+    "render:mv": "remotion render src/index.ts ItsYouMV out/its-you-mv-0005-0130.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p --overwrite",
     "compositions": "remotion compositions src/index.ts",
     "upgrade": "remotion upgrade",
     "typecheck": "tsc",
