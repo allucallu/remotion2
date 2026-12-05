@@ -1273,6 +1273,762 @@
    "intensity": 2,
    "use": "type.fillRise(el,p,'#111')",
    "note": "Outline terisi dari bawah; untuk kata emosional."
+  },
+  {
+   "id": "shakeBeat",
+   "kind": "camera",
+   "layer": "accent",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "pop",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "angry",
+    "dark",
+    "epic"
+   ],
+   "energy": [
+    4,
+    5
+   ],
+   "roles": [
+    "chorus",
+    "drop"
+   ],
+   "intensity": 5,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.camera.shakeBeat({bpm, offset, amp:28, decay:10, rot:3.2})",
+   "note": "Guncangan keras tiap beat arah acak yang meluruh lebih agresif dari hit; otomatis zoom +4% agar tepi tidak bocor."
+  },
+  {
+   "id": "zoomPunch",
+   "kind": "camera",
+   "layer": "accent",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "pop",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "angry",
+    "dark",
+    "playful",
+    "epic"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.camera.zoomPunch({bpm, offset, amount:0.14, decay:9, div:1})",
+   "note": "Zoom masuk cepat di beat lalu kembali (div:0.5 untuk tiap 1/2 beat). Jangan tumpuk dengan beatPunch."
+  },
+  {
+   "id": "velocityZoom",
+   "kind": "camera",
+   "layer": "base",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "pop",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "dark",
+    "epic",
+    "playful"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "verse",
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.camera.velocityZoom({from:1, to:1.28, blur:8})",
+   "note": "Zoom mengikuti kurva velocity AM (lambat-cepat-lambat) dengan motion blur puncak yang kembali 0 di ujung shot."
+  },
+  {
+   "id": "spinSnap",
+   "kind": "camera",
+   "layer": "accent",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "pop",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "playful",
+    "epic",
+    "angry"
+   ],
+   "energy": [
+    4,
+    5
+   ],
+   "roles": [
+    "chorus",
+    "drop"
+   ],
+   "intensity": 5,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.camera.spinSnap({bpm, offset, deg:90, dur:0.26, every:4})",
+   "note": "Putaran 90/180 derajat singkat di beat lalu mengunci; pakai every:4 atau 8 agar tidak membuat pusing."
+  },
+  {
+   "id": "zoomBlurCut",
+   "kind": "transition",
+   "layer": "hard",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "pop",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "angry",
+    "dark",
+    "epic",
+    "playful"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 5,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.applyTransition(L, 'zoomBlurCut', p, {blur:28})",
+   "note": "Transisi khas Alight Motion: zoom + blur memuncak lalu hard cut di p=0.5 dan mendarat tajam (blur kembali 0)."
+  },
+  {
+   "id": "rgbSplitSlide",
+   "kind": "transition",
+   "layer": "hard",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "pop",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "dark",
+    "angry",
+    "playful"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "verse",
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.applyTransition(L, 'rgbSplitSlide', p, {dir:'left', chroma:16, blur:18})",
+   "note": "Geser cepat kurva whip dengan pemisahan merah/cyan RGB; cocok jembatan verse ke chorus atau antar baris cepat."
+  },
+  {
+   "id": "shakeCut",
+   "kind": "transition",
+   "layer": "hard",
+   "genres": [
+    "edm",
+    "hiphop",
+    "rock",
+    "kpop"
+   ],
+   "moods": [
+    "angry",
+    "dark",
+    "energetic",
+    "epic"
+   ],
+   "energy": [
+    4,
+    5
+   ],
+   "roles": [
+    "chorus",
+    "drop"
+   ],
+   "intensity": 5,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.applyTransition(L, 'shakeCut', p, {amp:56, rot:7, blur:12})",
+   "note": "Potong di tengah puncak guncangan keras + skala ekstra agar tepi layar aman; efektif di kick drop."
+  },
+  {
+   "id": "sliceShift",
+   "kind": "transition",
+   "layer": "mid",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "pop",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "dark",
+    "playful",
+    "epic"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "verse",
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.applyTransition(L, 'sliceShift', p, {n:6, shift:48})",
+   "note": "Kanvas terpotong menjadi beberapa irisan horizontal bergeser lalu menyatu; durasi ideal 0.3-0.45s."
+  },
+  {
+   "id": "invertFlash",
+   "kind": "transition",
+   "layer": "hard",
+   "genres": [
+    "edm",
+    "hiphop",
+    "rock",
+    "kpop"
+   ],
+   "moods": [
+    "angry",
+    "dark",
+    "energetic",
+    "epic"
+   ],
+   "energy": [
+    4,
+    5
+   ],
+   "roles": [
+    "chorus",
+    "drop"
+   ],
+   "intensity": 5,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.applyTransition(L, 'invertFlash', p, {color:'#fff'})",
+   "note": "Kilatan inversi warna sesaat saat potong adegan; hemat pemakaian (maks 1-2x per chorus) agar tidak menyilaukan."
+  },
+  {
+   "id": "velocityReveal",
+   "kind": "type-anim",
+   "layer": "reveal",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "pop",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "dark",
+    "epic",
+    "playful",
+    "angry"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.type.reveal(sp, t, t0, {preset:'velocityReveal', each:0.03, dur:0.45})",
+   "note": "Huruf muncul sangat cepat lalu melambat panjang ala velocity graph AM; blur otomatis kembali 0 saat mendarat."
+  },
+  {
+   "id": "flickerIn",
+   "kind": "type-anim",
+   "layer": "reveal",
+   "genres": [
+    "edm",
+    "hiphop",
+    "rock",
+    "kpop",
+    "pop"
+   ],
+   "moods": [
+    "dark",
+    "angry",
+    "energetic",
+    "epic"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.type.reveal(sp, t, t0, {preset:'flickerIn', each:0.025, dur:0.42})",
+   "note": "Kedip cepat deterministik sebelum stabil di opacity 1; cocok untuk nuansa neon/gelap/cyber AM."
+  },
+  {
+   "id": "shakeText",
+   "kind": "type-anim",
+   "layer": "continuous",
+   "genres": [
+    "edm",
+    "hiphop",
+    "rock",
+    "kpop"
+   ],
+   "moods": [
+    "angry",
+    "energetic",
+    "dark",
+    "epic"
+   ],
+   "energy": [
+    4,
+    5
+   ],
+   "roles": [
+    "chorus",
+    "drop"
+   ],
+   "intensity": 5,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.type.shakeText(sp, t, {bpm, offset, amp:10, rot:2.5})",
+   "note": "Teks bergetar sinkron beat lalu kembali diam; hindari menumpuk dengan kamera shakeBeat sekaligus."
+  },
+  {
+   "id": "rgbSplitText",
+   "kind": "type-anim",
+   "layer": "continuous",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "pop",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "dark",
+    "angry",
+    "playful",
+    "epic"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.type.rgbSplitText(el, t, {bpm, offset, amp:12})",
+   "note": "Bayangan merah/cyan melebar di beat lalu bersih kembali; ciri khas tipografi AM edit."
+  },
+  {
+   "id": "strobeWord",
+   "kind": "type-anim",
+   "layer": "continuous",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "pop"
+   ],
+   "moods": [
+    "energetic",
+    "playful",
+    "angry",
+    "epic"
+   ],
+   "energy": [
+    4,
+    5
+   ],
+   "roles": [
+    "chorus",
+    "drop"
+   ],
+   "intensity": 5,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.type.strobeWord(el, t, {bpm, offset, div:1, colors:['#fff','#00F0FF','#FF0055']})",
+   "note": "Kata kunci berkedip warna per beat; gunakan hanya pada 1 kata dominan per layar."
+  },
+  {
+   "id": "grain",
+   "kind": "overlay",
+   "layer": "post",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "*"
+   ],
+   "energy": [
+    1,
+    5
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "prechorus",
+    "chorus",
+    "drop",
+    "bridge",
+    "outro"
+   ],
+   "intensity": 2,
+   "use": "KMP.applyOverlay(ovEl, 'grain', t, {fps:24, opacity:0.08})",
+   "note": "Film grain deterministik bergerak per frame; aman untuk hampir semua genre dari balada hingga AM edit."
+  },
+  {
+   "id": "vignette",
+   "kind": "overlay",
+   "layer": "post",
+   "genres": [
+    "*"
+   ],
+   "moods": [
+    "sad",
+    "dark",
+    "romantic",
+    "nostalgic",
+    "calm",
+    "epic",
+    "tense"
+   ],
+   "energy": [
+    1,
+    4
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "prechorus",
+    "chorus",
+    "bridge",
+    "outro"
+   ],
+   "intensity": 2,
+   "use": "KMP.applyOverlay(ovEl, 'vignette', t, {strength:0.58})",
+   "note": "Penggelapan sudut radial memfokuskan mata ke tengah teks; cocok untuk balada, R&B, dan sinematik."
+  },
+  {
+   "id": "glow",
+   "kind": "overlay",
+   "layer": "post",
+   "genres": [
+    "edm",
+    "kpop",
+    "pop",
+    "synthwave",
+    "hiphop"
+   ],
+   "moods": [
+    "energetic",
+    "epic",
+    "dreamy",
+    "playful",
+    "dark"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.applyOverlay(ovEl, 'glow', t, {bpm, offset, color:'rgba(0,240,255,0.65)', opacity:0.22})",
+   "note": "Bloom/halation neon yang berdenyut di beat; efektif di latar gelap kontras tinggi."
+  },
+  {
+   "id": "chromaticAberration",
+   "kind": "overlay",
+   "layer": "post",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "dark",
+    "angry",
+    "epic"
+   ],
+   "energy": [
+    4,
+    5
+   ],
+   "roles": [
+    "chorus",
+    "drop"
+   ],
+   "intensity": 5,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.applyOverlay(stageWrap, 'chromaticAberration', t, {bpm, offset, amount:5})",
+   "note": "Chromatic aberration merah/cyan pada wrapper konten yang melebar di beat lalu kembali none."
+  },
+  {
+   "id": "scanlines",
+   "kind": "overlay",
+   "layer": "post",
+   "genres": [
+    "edm",
+    "hiphop",
+    "synthwave",
+    "rock",
+    "kpop"
+   ],
+   "moods": [
+    "dark",
+    "angry",
+    "energetic",
+    "tense"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "verse",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 3,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.applyOverlay(ovEl, 'scanlines', t, {gap:4, opacity:0.16})",
+   "note": "Garis scanline CRT/AM halus untuk tekstur digital gelap."
+  },
+  {
+   "id": "teal-orange",
+   "kind": "grade",
+   "layer": "grade",
+   "genres": [
+    "pop",
+    "rnb",
+    "ballad",
+    "indie",
+    "acoustic",
+    "classical"
+   ],
+   "moods": [
+    "romantic",
+    "sad",
+    "nostalgic",
+    "epic",
+    "happy"
+   ],
+   "energy": [
+    1,
+    4
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "prechorus",
+    "chorus",
+    "bridge",
+    "outro"
+   ],
+   "intensity": 2,
+   "use": "KMP.applyGrade(gradeEl, 'teal-orange', t)",
+   "note": "Color grading sinematik teal-orange hangat untuk pop, balada, dan R&B."
+  },
+  {
+   "id": "desaturated",
+   "kind": "grade",
+   "layer": "grade",
+   "genres": [
+    "ballad",
+    "indie",
+    "acoustic",
+    "lofi",
+    "rnb",
+    "jazz"
+   ],
+   "moods": [
+    "sad",
+    "calm",
+    "nostalgic",
+    "dreamy",
+    "dark"
+   ],
+   "energy": [
+    1,
+    3
+   ],
+   "roles": [
+    "intro",
+    "verse",
+    "bridge",
+    "outro"
+   ],
+   "intensity": 1,
+   "use": "KMP.applyGrade(gradeEl, 'desaturated', t)",
+   "note": "Warna pudar melankolis untuk balada sedih, akustik, dan suasana introspektif."
+  },
+  {
+   "id": "high-contrast",
+   "kind": "grade",
+   "layer": "grade",
+   "genres": [
+    "hiphop",
+    "rock",
+    "metal",
+    "edm",
+    "pop"
+   ],
+   "moods": [
+    "dark",
+    "angry",
+    "energetic",
+    "tense",
+    "epic"
+   ],
+   "energy": [
+    3,
+    5
+   ],
+   "roles": [
+    "verse",
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 4,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.applyGrade(gradeEl, 'high-contrast', t, {bpm, offset})",
+   "note": "Kontras tajam dengan sedikit boost kecerahan di beat; andalan AM edit gelap/hip-hop/rock."
+  },
+  {
+   "id": "neon",
+   "kind": "grade",
+   "layer": "grade",
+   "genres": [
+    "edm",
+    "kpop",
+    "synthwave",
+    "hiphop",
+    "pop"
+   ],
+   "moods": [
+    "energetic",
+    "playful",
+    "epic",
+    "dark"
+   ],
+   "energy": [
+    4,
+    5
+   ],
+   "roles": [
+    "prechorus",
+    "chorus",
+    "drop"
+   ],
+   "intensity": 5,
+   "vibes": [
+    "am-edit"
+   ],
+   "use": "KMP.applyGrade(gradeEl, 'neon', t, {bpm, offset})",
+   "note": "Saturasi & kontras neon tinggi untuk drop EDM, K-pop, dan AM edit penuh energi."
   }
  ],
  "typographyStyles": [
@@ -1556,6 +2312,44 @@
     "drop",
     "wave",
     "skew",
+    "slam"
+   ]
+  },
+  {
+   "id": "am-edit",
+   "name": "AM edit",
+   "fonts": {
+    "display": "Anton / Bebas Neue / Montserrat Black",
+    "support": "Montserrat ExtraBold",
+    "accent": "Space Mono / Courier New"
+   },
+   "case": "UPPER",
+   "tracking": "-0.02em",
+   "layout": "kata besar bertumpuk memenuhi lebar, aksen RGB split & shake sinkron beat, garis potong tajam",
+   "palette": "hitam pekat + putih kontras tinggi + satu aksen neon (cyan #00F0FF / magenta #FF0055 / lime #CCFF00)",
+   "genres": [
+    "edm",
+    "hiphop",
+    "kpop",
+    "pop",
+    "rock"
+   ],
+   "moods": [
+    "energetic",
+    "angry",
+    "dark",
+    "playful",
+    "epic"
+   ],
+   "vibes": [
+    "am-edit"
+   ],
+   "anims": [
+    "velocityReveal",
+    "flickerIn",
+    "shakeText",
+    "rgbSplitText",
+    "strobeWord",
     "slam"
    ]
   }

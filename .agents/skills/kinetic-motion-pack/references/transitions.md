@@ -20,6 +20,11 @@ Durasi umum: 0.25–0.6 s; selaras beat: 1/2 atau 1 beat.
 | `spinZoom` | berputar sambil zoom | `blur` | puncak EDM/K-pop | `spiral` |
 | `smear` | regang vertikal + blur | `blur` | agresif, metal/hip-hop | `hit` |
 | `bars` | bilah horizontal bergantian | `n 8` | pre-chorus, ritme staccato | `roll` kecil |
+| `zoomBlurCut` | zoom + blur memuncak lalu hard cut di tengah | `blur 28, dir 'out'/'in'` | AM edit, drop, chorus cepat | `zoomPunch` / `velocityZoom` |
+| `rgbSplitSlide` | geser cepat whip + pemisahan RGB merah/cyan | `dir, chroma 16, blur 18` | AM edit, hip-hop, EDM, K-pop | `whipPan` |
+| `shakeCut` | hard cut di tengah puncak guncangan keras | `amp 56, rot 7, blur 12` | AM edit, kick drop agresif | `shakeBeat` |
+| `sliceShift` | kanvas terpotong N irisan bergeser lalu menyatu | `n 6, shift 48` | AM edit, cyber, verse→chorus | `velocityZoom` |
+| `invertFlash` | kilatan inversi warna sesaat saat potong adegan | `color '#fff'` | AM edit, puncak drop | `shakeBeat` / `spinSnap` |
 
 ## Cara menyusun urutan
 1. Pilih 3–5 transisi sebagai "kosakata" video; sisanya dipakai sekali untuk momen puncak.

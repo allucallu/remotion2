@@ -15,23 +15,20 @@ export interface LyricEvent {
   words: WordEvent[];
 }
 
-export type SwissUiSceneType =
+export type DarkUiSceneType =
   | "lockscreen"
   | "chat"
   | "note"
   | "player"
-  | "macro-swiss";
+  | "macro-editorial";
 
-export type SongSectionRole = "intro" | "verse" | "prechorus" | "chorus" | "bridge";
+export type SongActRole = "intro" | "intimate" | "prechorus" | "drop" | "climax";
 
-export type SwissSurfaceId = "mustard" | "offwhite" | "ink";
-
-export interface SwissScene {
+export interface DarkEditorialScene {
   id: string;
-  sceneNumber: string; // e.g. "01"
-  role: SongSectionRole;
-  type: SwissUiSceneType;
-  surface: SwissSurfaceId;
+  sceneNumber: string;
+  role: SongActRole;
+  type: DarkUiSceneType;
   startSec: number;
   endSec: number;
   lyricIds: string[];
@@ -42,8 +39,8 @@ export interface SwissScene {
     durationSec: number;
   };
   typeAnim: TypeAnimPreset;
-  waveIdle?: boolean;
-  /** Optional UI storytelling metadata */
+  /** Subtle late-night glow accent intensity (0..1) */
+  accentGlow: number;
   sender?: string;
   clockTime?: string;
   dateLabel?: string;
@@ -51,35 +48,21 @@ export interface SwissScene {
   subLabel?: string;
 }
 
-export const SWISS_THEME = {
-  mustard: {
-    bg: "#E5A91A",
-    fg: "#0D0D0D",
-    fgMuted: "rgba(13, 13, 13, 0.65)",
-    cardBg: "#F5F5F7",
-    cardFg: "#0D0D0D",
-    cardBorder: "#0D0D0D",
-    accent: "#D92B2B",
-    rule: "rgba(13, 13, 13, 0.28)",
-  },
-  offwhite: {
-    bg: "#F5F5F7",
-    fg: "#0D0D0D",
-    fgMuted: "rgba(13, 13, 13, 0.6)",
-    cardBg: "#FFFFFF",
-    cardFg: "#0D0D0D",
-    cardBorder: "#0D0D0D",
-    accent: "#E5A91A",
-    rule: "rgba(13, 13, 13, 0.22)",
-  },
-  ink: {
-    bg: "#0D0D0D",
-    fg: "#F5F5F7",
-    fgMuted: "rgba(245, 245, 247, 0.58)",
-    cardBg: "#F5F5F7",
-    cardFg: "#0D0D0D",
-    cardBorder: "#E5A91A",
-    accent: "#E5A91A",
-    rule: "rgba(245, 245, 247, 0.22)",
-  },
+/**
+ * Option 1: Dark Editorial + 2.5D Late-Night Social UI Theme
+ * Strictly locked palette: Deep Obsidian + Luminous White + Frosted Glass + 1 emotional Crimson/Rose accent.
+ */
+export const DARK_THEME = {
+  bg: "#070709",
+  bgElevated: "#0E0E14",
+  fg: "#FFFFFF",
+  fgMuted: "rgba(255, 255, 255, 0.56)",
+  fgDim: "rgba(255, 255, 255, 0.24)",
+  accent: "#F43F5E", // emotional crimson-rose strictly for heartbreak/love keywords
+  accentGlow: "rgba(244, 63, 94, 0.32)",
+  whiteGlow: "rgba(255, 255, 255, 0.52)",
+  glassBg: "rgba(255, 255, 255, 0.075)",
+  glassBgStrong: "rgba(255, 255, 255, 0.125)",
+  glassBorder: "rgba(255, 255, 255, 0.16)",
+  rule: "rgba(255, 255, 255, 0.14)",
 } as const;

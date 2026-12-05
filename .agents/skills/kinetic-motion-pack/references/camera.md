@@ -20,6 +20,10 @@ Semua dipanggil lewat `KMP.camera.<nama>(opsi)` dan dimasukkan ke `KMP.rig([{t0,
 | `dutch` | miring sengaja | `deg 7` | tegang, gelap, rock/hip-hop | jangan di adegan teks kecil |
 | `spiral` | rotasi + zoom bersamaan | `deg 8, amount .12` | puncak EDM/K-pop | sekali per chorus |
 | `dollyZoom` | efek Vertigo | `from 1800, to 450` | satu momen emosional | lihat catatan di bawah |
+| `shakeBeat` | guncangan keras tiap beat (arah acak meluruh) | `bpm, offset, amp 28, decay 10, rot 3.2, div 1` | AM edit, drop, chorus agresif | otomatis zoom +4% agar tepi aman; jangan tumpuk dengan `shakeText` |
+| `zoomPunch` | zoom masuk cepat di beat lalu kembali | `bpm, offset, amount .14, decay 9, div 1` | AM edit, EDM, hip-hop (`div .5` tiap 1/2 beat) | jangan tumpuk dengan `beatPunch` sekaligus |
+| `velocityZoom` | zoom kurva velocity (lambat–cepat–lambat) | `from 1, to 1.28, blur 8` | AM edit, transisi energi | blur kembali 0 di ujung; pakai `fitWidth(el, 820)` agar teks tidak menyentuh tepi saat zoom puncak |
+| `spinSnap` | putaran 90°/180° singkat di beat | `bpm, offset, deg 90, dur .26, every 4` | AM edit, drop, aksen chorus | pakai `every: 4` atau `8` agar tidak membuat pusing |
 
 ## Dolly zoom (Vertigo) di DOM
 Efek asli menahan ukuran subjek sambil mengubah perspektif latar. Di DOM:

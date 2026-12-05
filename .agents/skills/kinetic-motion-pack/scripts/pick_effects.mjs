@@ -5,12 +5,14 @@
  * Contoh:
  *   node pick_effects.mjs --genre "pop indonesia" --mood galau --bpm 72 --energy 2
  *   node pick_effects.mjs --genre edm --mood energetic --bpm 128 --energy 5 --sections intro,verse,prechorus,drop,verse,drop,outro --text
+ *   node pick_effects.mjs --genre hiphop --mood dark --bpm 140 --vibe am-edit --text
  *
  * Opsi:
  *   --genre   genre utama (alias Indonesia/Inggris dikenali; boleh beberapa dipisah koma/spasi, yang pertama dianggap utama)
  *   --mood    suasana utama (sad, romantic, happy, energetic, dark, dreamy, nostalgic, angry, calm, playful, epic, tense)
  *   --bpm     tempo (opsional; dipakai untuk menaikkan/menurunkan energi bila --energy tidak diberikan)
  *   --energy  1..5 (opsional; 1 sangat tenang, 5 sangat agresif)
+ *   --vibe    paket gaya opsional (mis. am-edit; memberi bonus kuat pada efek & gaya tipografi bertag vibes cocok)
  *   --sections daftar bagian lagu dipisah koma (default: struktur pop standar). Role valid: intro, verse, prechorus, chorus, drop, bridge, outro
  *   --seed    angka untuk variasi hasil yang tetap (default: dari genre+mood+bpm)
  *   --catalog path ke catalog.json (default: ../catalog/catalog.json)
@@ -42,6 +44,19 @@ const norm = (raw, list, alias) => {
   return list.includes(s) ? s : null;
 };
 
+const VIBE_ALIASES = {
+  am: 'am-edit',
+  'am edit': 'am-edit',
+  'alight motion': 'am-edit',
+  alightmotion: 'am-edit',
+  velocity: 'am-edit',
+  'velocity edit': 'am-edit',
+  'jedag-jedug': 'am-edit',
+  jj: 'am-edit',
+};
+const rawVibe = args.vibe && args.vibe !== true ? String(args.vibe).toLowerCase().trim() : null;
+const vibe = rawVibe ? (VIBE_ALIASES[rawVibe] || rawVibe) : null;
+
 const genre = norm(args.genre, GENRES, aliases.genres) || 'pop';
 const mood = norm(args.mood, MOODS, aliases.moods) || 'happy';
 const bpm = Number(args.bpm) || null;
@@ -53,8 +68,8 @@ if (!energy) {                                          // tebak dari BPM + mood
 }
 energy = Math.min(5, Math.max(1, energy));
 
-// PRNG deterministik untuk tie-break
-const seedStr = String(args.seed ?? `${genre}|${mood}|${bpm}`);
+// PRNG deterministik untuk tie-break (tanpa --vibe seed tetap identik agar perilaku lama tidak berubah)
+const seedStr = String(args.seed ?? (vibe ? `${genre}|${mood}|${bpm}|${vibe}` : `${genre}|${mood}|${bpm}`));
 let h = 2166136261; for (const c of seedStr) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
 const rnd = () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
@@ -70,6 +85,7 @@ function score(e, ctx, used) {
   s += d === 0 ? 2 : -2 * d;
   s += e.roles.includes(ctx.role) ? 2 : -6;
   s -= Math.abs(e.intensity - ctx.energy) * 0.7;
+  if (vibe && Array.isArray(e.vibes) && e.vibes.includes(vibe)) s += 4.5;
   s -= Math.min(used.count[e.id] || 0, 3) * 1.0;
   if (used.last === e.id) s -= 8;
   if (e.once && (used.count[e.id] || 0) > 0) s -= 99;
@@ -85,7 +101,11 @@ const mark = (u, id) => { u.count[id] = (u.count[id] || 0) + 1; u.last = id; };
 
 // gaya tipografi untuk seluruh lagu
 const styleRank = cat.typographyStyles.map(st => ({
-  st, s: (st.genres.includes(genre) ? 3 : 0) + (st.moods.includes(mood) ? 2.5 : 0) + rnd() * 0.4,
+  st,
+  s: (st.genres.includes(genre) ? 3 : 0)
+    + (st.moods.includes(mood) ? 2.5 : 0)
+    + (vibe && (st.id === vibe || (Array.isArray(st.vibes) && st.vibes.includes(vibe))) ? 6 : 0)
+    + rnd() * 0.4,
 })).sort((a, b) => b.s - a.s);
 const style = styleRank[0].st, alt = styleRank[1]?.st;
 
@@ -112,13 +132,23 @@ const plan = sections.map((role, i) => {
     typeReveal: ta.e.id, typeRevealUse: ta.e.use, typeContinuous: cont?.id ?? null };
 });
 
-const out = { profile: { genre, mood, bpm, energy: +energy.toFixed(1) },
+// Pilih satu grading dan satu overlay untuk keseluruhan lagu (dijalankan setelah loop section agar PRNG lama tidak bergeser)
+const songCtx = { genre, mood, energy, role: energy >= 3.5 ? 'chorus' : 'verse' };
+const gradePick = pick('grade', null, songCtx, mkUsed())?.e ?? null;
+const overlayPick = pick('overlay', null, songCtx, mkUsed())?.e ?? null;
+
+const out = { profile: { genre, mood, bpm, energy: +energy.toFixed(1), ...(vibe ? { vibe } : {}) },
   typographyStyle: { id: style.id, name: style.name, fonts: style.fonts, case: style.case, tracking: style.tracking, layout: style.layout, palette: style.palette, alternative: alt?.id },
+  grade: gradePick ? { id: gradePick.id, use: gradePick.use, note: gradePick.note } : null,
+  overlay: overlayPick ? { id: overlayPick.id, use: overlayPick.use, note: overlayPick.note } : null,
   sections: plan,
   notes: ['Tidak ada transisi yang sama dua kali berturut-turut (sudah dihindari).', 'dollyZoom maksimal sekali per video.', 'Sinkronkan titik potong dengan beat: KMP.beats(bpm, offset).at(n).'] };
 
 if (args.text) {
-  console.log(`Profil: genre=${genre}, mood=${mood}, bpm=${bpm ?? '?'}, energi=${out.profile.energy}`);
+  console.log(`Profil: genre=${genre}, mood=${mood}, bpm=${bpm ?? '?'}, energi=${out.profile.energy}${vibe ? `, vibe=${vibe}` : ''}`);
   console.log(`Gaya tipografi: ${style.name} — font ${style.fonts.display} + ${style.fonts.support}; ${style.layout}`);
+  if (gradePick || overlayPick) {
+    console.log(`Grading & overlay: grade=${gradePick?.id ?? '-'} (${gradePick?.use ?? '-'}) | overlay=${overlayPick?.id ?? '-'} (${overlayPick?.use ?? '-'})`);
+  }
   for (const s of plan) console.log(`${String(s.index + 1).padStart(2)}. ${s.role.padEnd(9)} e=${s.energy}  kamera: ${s.camera.join('+')}  | transisi masuk: ${s.transitionIn ?? '-'}  | teks: ${s.typeReveal}${s.typeContinuous ? '+' + s.typeContinuous : ''}`);
 } else console.log(JSON.stringify(out, null, 2));

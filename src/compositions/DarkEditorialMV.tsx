@@ -1,36 +1,31 @@
 import React, { useMemo } from "react";
-import { loadFont as loadIBMPlexMono } from "@remotion/google-fonts/IBMPlexMono";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { SwissChatBubble } from "../components/swiss/SwissChatBubble";
-import { SwissFrame } from "../components/swiss/SwissFrame";
-import { SwissLockscreen } from "../components/swiss/SwissLockscreen";
-import { SwissMacroType } from "../components/swiss/SwissMacroType";
-import { SwissPlayerCard } from "../components/swiss/SwissPlayerCard";
-import { LYRIC_EVENTS, MV_CONFIG, SWISS_SCENES } from "../data/mvTimeline";
+import { DarkChatBubble } from "../components/dark/DarkChatBubble";
+import { DarkLockscreen } from "../components/dark/DarkLockscreen";
+import { DarkMacroEditorial } from "../components/dark/DarkMacroEditorial";
+import { DarkPlayerCard } from "../components/dark/DarkPlayerCard";
+import { DarkStageFrame } from "../components/dark/DarkStageFrame";
+import { DARK_SCENES, LYRIC_EVENTS, MV_CONFIG } from "../data/mvTimeline";
 import {
   cameraPoseToTransform,
   computeTransitionStyles,
   evalCameraMoves,
 } from "../lib/kmp";
-import { LyricEvent, SwissScene } from "../types/mv";
+import { DarkEditorialScene, LyricEvent } from "../types/mv";
 
-// Strictly locked to the 2 Swiss Grotesque font families from kinetic-motion-pack
-const { fontFamily: DISPLAY_FONT } = loadInter("normal", {
-  weights: ["600", "700", "900"],
-  subsets: ["latin"],
-});
-const { fontFamily: MONO_FONT } = loadIBMPlexMono("normal", {
-  weights: ["500", "600", "700"],
+// Strictly ONE font family locked across the entire Dark Editorial composition
+const { fontFamily: INTER_FONT } = loadInter("normal", {
+  weights: ["300", "400", "500", "600", "700", "800", "900"],
   subsets: ["latin"],
 });
 
-export interface SwissSocialMVProps {
+export interface DarkEditorialMVProps {
   enableAudio?: boolean;
 }
 
-const RenderSceneContent: React.FC<{
-  scene: SwissScene;
+const RenderDarkScene: React.FC<{
+  scene: DarkEditorialScene;
   lyrics: LyricEvent[];
   tSec: number;
   globalFrame: number;
@@ -47,17 +42,16 @@ const RenderSceneContent: React.FC<{
   );
 
   return (
-    <SwissFrame
-      surface={scene.surface}
+    <DarkStageFrame
       sceneNumber={scene.sceneNumber}
-      totalScenes={SWISS_SCENES.length}
+      totalScenes={DARK_SCENES.length}
       role={scene.role}
+      accentGlow={scene.accentGlow}
       tSec={tSec}
       bpm={MV_CONFIG.bpm}
       beatOffset={MV_CONFIG.beatOffsetSec}
-      monoFont={MONO_FONT}
+      fontFamily={INTER_FONT}
     >
-      {/* KMP Camera rig wrapper (preserve-3d, clean subtle movement) */}
       <div
         style={{
           width: "100%",
@@ -66,15 +60,13 @@ const RenderSceneContent: React.FC<{
         }}
       >
         {scene.type === "lockscreen" && (
-          <SwissLockscreen
+          <DarkLockscreen
             lyrics={lyrics}
             sceneStartSec={scene.startSec}
             tSec={tSec}
             fps={fps}
-            surface={scene.surface}
             typeAnim={scene.typeAnim}
-            displayFont={DISPLAY_FONT}
-            monoFont={MONO_FONT}
+            fontFamily={INTER_FONT}
             sender={scene.sender}
             clockTime={scene.clockTime}
             dateLabel={scene.dateLabel}
@@ -83,56 +75,52 @@ const RenderSceneContent: React.FC<{
         )}
 
         {(scene.type === "chat" || scene.type === "note") && (
-          <SwissChatBubble
+          <DarkChatBubble
             lyrics={lyrics}
             sceneStartSec={scene.startSec}
             tSec={tSec}
             fps={fps}
-            surface={scene.surface}
             variant={scene.type}
-            displayFont={DISPLAY_FONT}
-            monoFont={MONO_FONT}
+            fontFamily={INTER_FONT}
             sender={scene.sender}
             statusTag={scene.statusTag}
           />
         )}
 
         {scene.type === "player" && (
-          <SwissPlayerCard
+          <DarkPlayerCard
             lyrics={lyrics}
             sceneStartSec={scene.startSec}
             tSec={tSec}
             globalFrame={globalFrame}
             totalDurationFrames={totalDurationFrames}
             fps={fps}
-            surface={scene.surface}
             typeAnim={scene.typeAnim}
             trackTitle={MV_CONFIG.trackTitle}
             artist={MV_CONFIG.artist}
             statusTag={scene.statusTag}
-            displayFont={DISPLAY_FONT}
-            monoFont={MONO_FONT}
+            isClimax={scene.role === "climax" || scene.role === "drop"}
+            fontFamily={INTER_FONT}
           />
         )}
 
-        {scene.type === "macro-swiss" && (
-          <SwissMacroType
+        {scene.type === "macro-editorial" && (
+          <DarkMacroEditorial
             lyrics={lyrics}
             sceneStartSec={scene.startSec}
             tSec={tSec}
-            surface={scene.surface}
+            role={scene.role}
             typeAnim={scene.typeAnim}
-            displayFont={DISPLAY_FONT}
-            monoFont={MONO_FONT}
+            fontFamily={INTER_FONT}
             subLabel={scene.subLabel}
           />
         )}
       </div>
-    </SwissFrame>
+    </DarkStageFrame>
   );
 };
 
-export const SwissSocialMV: React.FC<SwissSocialMVProps> = ({ enableAudio = true }) => {
+export const DarkEditorialMV: React.FC<DarkEditorialMVProps> = ({ enableAudio = true }) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
   const tSec = frame / Math.max(1, fps);
@@ -143,10 +131,10 @@ export const SwissSocialMV: React.FC<SwissSocialMVProps> = ({ enableAudio = true
     return m;
   }, []);
 
-  let activeIdx = SWISS_SCENES.findIndex((s) => tSec >= s.startSec && tSec < s.endSec);
-  if (activeIdx < 0) activeIdx = SWISS_SCENES.length - 1;
-  const current = SWISS_SCENES[activeIdx];
-  const prev = activeIdx > 0 ? SWISS_SCENES[activeIdx - 1] : null;
+  let activeIdx = DARK_SCENES.findIndex((s) => tSec >= s.startSec && tSec < s.endSec);
+  if (activeIdx < 0) activeIdx = DARK_SCENES.length - 1;
+  const current = DARK_SCENES[activeIdx];
+  const prev = activeIdx > 0 ? DARK_SCENES[activeIdx - 1] : null;
 
   const tr = current.transitionIn;
   const trProgress =
@@ -154,13 +142,16 @@ export const SwissSocialMV: React.FC<SwissSocialMVProps> = ({ enableAudio = true
       ? (tSec - current.startSec) / tr.durationSec
       : null;
 
-  const getLyrics = (s: SwissScene) =>
+  const getLyrics = (s: DarkEditorialScene) =>
     s.lyricIds.map((id) => lyricsMap.get(id)).filter((x): x is LyricEvent => Boolean(x));
 
-  const grainShift = (frame % 24) * 7;
+  // Deterministic 24fps film grain shift (lightweight CSS pattern — zero SVG CPU bottleneck)
+  const grainK = Math.floor(tSec * 24);
+  const gx = (grainK * 11) % 23;
+  const gy = (grainK * 17) % 19;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0D0D0D", overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: "#070709", overflow: "hidden" }}>
       {enableAudio ? <Audio src={staticFile(MV_CONFIG.audioFile)} /> : null}
 
       {tr && prev && trProgress !== null ? (
@@ -170,13 +161,12 @@ export const SwissSocialMV: React.FC<SwissSocialMVProps> = ({ enableAudio = true
             w: width,
             h: height,
           });
-          // KMP Pitfall Guard: ALWAYS separate filter:blur wrapper from clipPath wrapper!
+          // Strictly separate blur wrapper from clipPath wrapper (common-mistakes #23)
           return (
             <AbsoluteFill>
-              {/* Outgoing Scene A */}
               <AbsoluteFill style={{ filter: st.aBlurPx > 0.3 ? `blur(${st.aBlurPx.toFixed(1)}px)` : undefined }}>
                 <AbsoluteFill style={st.aStyle}>
-                  <RenderSceneContent
+                  <RenderDarkScene
                     scene={prev}
                     lyrics={getLyrics(prev)}
                     tSec={tSec}
@@ -187,11 +177,10 @@ export const SwissSocialMV: React.FC<SwissSocialMVProps> = ({ enableAudio = true
                 </AbsoluteFill>
               </AbsoluteFill>
 
-              {/* Incoming Scene B */}
               <AbsoluteFill style={{ clipPath: st.bClipPath }}>
                 <AbsoluteFill style={{ filter: st.bBlurPx > 0.3 ? `blur(${st.bBlurPx.toFixed(1)}px)` : undefined }}>
                   <AbsoluteFill style={st.bStyle}>
-                    <RenderSceneContent
+                    <RenderDarkScene
                       scene={current}
                       lyrics={getLyrics(current)}
                       tSec={tSec}
@@ -206,7 +195,7 @@ export const SwissSocialMV: React.FC<SwissSocialMVProps> = ({ enableAudio = true
           );
         })()
       ) : (
-        <RenderSceneContent
+        <RenderDarkScene
           scene={current}
           lyrics={getLyrics(current)}
           tSec={tSec}
@@ -216,16 +205,25 @@ export const SwissSocialMV: React.FC<SwissSocialMVProps> = ({ enableAudio = true
         />
       )}
 
-      {/* Subtle Tactile Print Grain (fast deterministic CSS pattern, zero clutter) */}
+      {/* Subtle Radial Vignette Framing */}
       <AbsoluteFill
         style={{
           pointerEvents: "none",
-          opacity: 0.035,
+          background:
+            "radial-gradient(ellipse 76% 76% at 50% 50%, transparent 48%, rgba(0, 0, 0, 0.52) 100%)",
+        }}
+      />
+
+      {/* Deterministic Fine Film Grain (opacity 0.045) */}
+      <AbsoluteFill
+        style={{
+          pointerEvents: "none",
+          opacity: 0.045,
           mixBlendMode: "overlay",
           backgroundImage:
-            "repeating-radial-gradient(circle at 20% 30%, rgba(0,0,0,0.6) 0, rgba(0,0,0,0.6) 1px, transparent 1px, transparent 4px)",
-          backgroundSize: "16px 16px",
-          backgroundPosition: `${grainShift % 16}px ${(grainShift * 3) % 16}px`,
+            "repeating-radial-gradient(circle at 18% 32%, rgba(255,255,255,0.6) 0, rgba(255,255,255,0.6) 1px, transparent 1px, transparent 3px), repeating-radial-gradient(circle at 82% 68%, rgba(0,0,0,0.75) 0, rgba(0,0,0,0.75) 1px, transparent 1px, transparent 4px)",
+          backgroundSize: "19px 19px, 23px 23px",
+          backgroundPosition: `${gx}px ${gy}px, ${-gy}px ${gx}px`,
         }}
       />
     </AbsoluteFill>

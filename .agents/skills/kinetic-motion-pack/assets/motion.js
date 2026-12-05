@@ -60,6 +60,8 @@
     snap: cubicBezier(0.16, 1, 0.3, 1),    // masuk cepat, mendarat panjang
     whip: cubicBezier(0.8, 0, 0.1, 1),     // pelan-kencang-pelan (whip pan)
     punch: cubicBezier(0.05, 0.9, 0.1, 1), // hantaman singkat
+    velocity: cubicBezier(0.92, 0, 0.08, 1), // kurva velocity AM: lambat-cepat-lambat tajam
+    velReveal: cubicBezier(0.06, 0.96, 0.18, 1), // muncul sangat cepat lalu melambat panjang
   };
   const ez = e => (typeof e === 'function' ? e : E[e] || E.outCubic);
 
@@ -145,6 +147,51 @@
     dollyZoom: (o = {}) => { // butuh anak elemen dengan translateZ berbeda (lihat references/camera.md)
       const e = ez(o.ease || 'inOutCubic'), from = o.from ?? 1800, to = o.to ?? 450;
       return p => ({ persp: lerp(from, to, e(p)) });
+    },
+    /* --- AM Edit Camera Pack --- */
+    shakeBeat: (o = {}) => { // guncangan keras tiap beat dengan arah acak yang meluruh
+      const div = o.div ?? 1, b = beats((o.bpm || 120) / div, o.offset || 0);
+      const amp = o.amp ?? 28, k = o.decay ?? 10, rotMax = o.rot ?? 3.2, sd = o.seed ?? 7;
+      return (p, t) => {
+        const env = b.pulse(t, k);
+        if (env < 0.015) return {};
+        const idx = b.index(t), m = amp * env;
+        const ang = hash(idx * 17.3 + sd) * Math.PI * 2;
+        const jitX = noise1(t * 62, sd + 1) * 0.45, jitY = noise1(t * 62, sd + 5) * 0.45;
+        return {
+          x: m * (Math.cos(ang) * 0.75 + jitX),
+          y: m * (Math.sin(ang) * 0.75 + jitY),
+          rot: rotMax * env * noise1(t * 50 + idx * 3.1, sd + 9),
+          s: 1 + 0.04 * env,
+        };
+      };
+    },
+    zoomPunch: (o = {}) => { // zoom masuk cepat di beat lalu kembali (div=1 tiap beat, 0.5 tiap 1/2 beat)
+      const div = o.div ?? 1, b = beats((o.bpm || 120) / div, o.offset || 0);
+      const a = o.amount ?? 0.14, k = o.decay ?? 9, mb = o.blur ?? 0;
+      return (p, t) => {
+        const env = b.pulse(t, k);
+        return env < 0.01 ? {} : { s: 1 + a * env, blur: mb > 0 ? mb * env * env : 0 };
+      };
+    },
+    velocityZoom: (o = {}) => { // zoom mengikuti kurva velocity (lambat -> sangat cepat -> lambat)
+      const from = o.from ?? 1.0, to = o.to ?? 1.28, mb = o.blur ?? 8, e = ez(o.ease || 'velocity');
+      return p => {
+        const v = e(p);
+        const dv = Math.abs(e(clamp(p + 0.02)) - e(clamp(p - 0.02))) / 0.04;
+        const blur = p <= 0.02 || p >= 0.98 ? 0 : clamp(dv / 5.5) * mb;
+        return { s: lerp(from, to, v), blur };
+      };
+    },
+    spinSnap: (o = {}) => { // putaran 90/180 derajat singkat di beat lalu mengunci
+      const deg = o.deg ?? 90, dur = o.dur ?? 0.26, every = o.every ?? 4;
+      const b = o.bpm ? beats(o.bpm / every, o.offset || 0) : null;
+      return (p, t) => {
+        const q = b ? clamp((b.phase(t) * b.spb) / dur) : clamp(p / 0.35);
+        if (q >= 1) return {};
+        const e = E.snap(q), bell = Math.sin(Math.PI * q);
+        return { rot: deg * (e - 1), s: 1 + 0.14 * bell, blur: (o.blur ?? 10) * bell };
+      };
     },
   };
 
@@ -261,6 +308,76 @@
       return { a: { transform: `scaleY(${1 + e * 6})`, opacity: clamp(1 - e * 1.5), filter: `blur(${mb}px)` },
                b: { transform: `scaleY(${1 + (1 - e) * 6})`, opacity: clamp(e * 1.5), filter: `blur(${mb}px)` } };
     },
+
+    /* --- AM Edit Transitions Pack --- */
+    zoomBlurCut: (p, o) => { // zoom + blur memuncak lalu potong tajam di p=0.5 (khas Alight Motion)
+      const mbMax = o.blur ?? 28, swap = p >= 0.5;
+      if (!swap) {
+        const u = p * 2, e = E.inExpo(u), mb = mbMax * e;
+        return {
+          a: { transform: `scale(${(1 + e * 1.7).toFixed(4)})`, filter: mb > 0.2 ? `blur(${mb.toFixed(1)}px) brightness(${(1 + 0.25 * e).toFixed(2)})` : 'none', opacity: 1 },
+          b: { opacity: 0, visibility: 'hidden' },
+        };
+      }
+      const u = (p - 0.5) * 2, e = E.outExpo(u), mb = mbMax * (1 - e);
+      const startScale = o.dir === 'in' ? 0.58 : 1.75;
+      return {
+        a: { opacity: 0, visibility: 'hidden' },
+        b: { transform: `scale(${lerp(startScale, 1, e).toFixed(4)})`, filter: mb > 0.2 ? `blur(${mb.toFixed(1)}px)` : 'none', opacity: 1 },
+      };
+    },
+
+    rgbSplitSlide: (p, o) => { // geser cepat dengan pemisahan warna RGB merah/cyan
+      const e = E.whip(p), bell = Math.sin(Math.PI * p);
+      const [dx, dy] = dirVec(o.dir || 'left', o.w, o.h);
+      const mb = (o.blur ?? 18) * bell, ch = (o.chroma ?? 16) * bell;
+      const flt = bell > 0.03 ? `${CHROMA(ch)} blur(${mb.toFixed(1)}px)` : 'none';
+      return {
+        a: { transform: `translate(${(-dx * e).toFixed(1)}px,${(-dy * e).toFixed(1)}px)`, filter: flt, opacity: clamp(1 - e * 1.15) },
+        b: { transform: `translate(${(dx * (1 - e)).toFixed(1)}px,${(dy * (1 - e)).toFixed(1)}px)`, filter: flt, opacity: clamp(e * 1.35) },
+      };
+    },
+
+    shakeCut: (p, o) => { // potong di tengah guncangan keras
+      const amp = Math.sin(Math.PI * p), swap = p >= 0.5;
+      const mag = (o.amp ?? 56) * amp, k = Math.floor(p * (o.steps ?? 24));
+      const tx = noise1(k * 4.7, 11) * mag, ty = noise1(k * 5.3, 17) * mag;
+      const rot = noise1(k * 3.9, 23) * (o.rot ?? 7) * amp, sc = 1 + 0.14 * amp;
+      const mb = (o.blur ?? 12) * amp;
+      const st = {
+        transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`,
+        filter: mb > 0.2 ? `blur(${mb.toFixed(1)}px)` : 'none',
+      };
+      return { a: { ...st, opacity: swap ? 0 : 1 }, b: { ...st, opacity: swap ? 1 : 0 } };
+    },
+
+    sliceShift: (p, o) => { // gambar terpotong jadi N irisan horizontal yang bergeser lalu menyatu
+      const n = o.n ?? 6, sh = o.h / n, bell = Math.sin(Math.PI * p), e = E.snap(p);
+      const rects = [];
+      for (let i = 0; i < n; i++) {
+        const stag = (i / n) * 0.35;
+        const q = E.snap(clamp((p - stag) / (1 - 0.35)));
+        if (q <= 0.01) continue;
+        const w = o.w * q, x = i % 2 === 0 ? 0 : o.w - w;
+        rects.push(`M${x.toFixed(1)} ${(i * sh).toFixed(1)}h${w.toFixed(1)}v${(sh + 1).toFixed(1)}h${(-w).toFixed(1)}z`);
+      }
+      const shiftA = (o.shift ?? 48) * bell;
+      return {
+        a: { transform: `translateX(${(-shiftA).toFixed(1)}px)`, filter: bell > 0.05 ? CHROMA(8 * bell) : 'none', opacity: clamp(1 - e * 0.4) },
+        b: { clipPath: rects.length ? `path("${rects.join('')}")` : 'inset(100% 0 0 0)', transform: `translateX(${((1 - e) * 32).toFixed(1)}px)` },
+      };
+    },
+
+    invertFlash: (p, o) => { // kilatan inversi warna sesaat saat pindah adegan
+      const swap = p >= 0.5, amp = Math.pow(Math.sin(Math.PI * p), 1.4);
+      const inv = amp > 0.22 ? 1 : 0;
+      const flt = inv ? `invert(1) contrast(${(1 + 0.3 * amp).toFixed(2)}) brightness(${(1 + 0.15 * amp).toFixed(2)})` : 'none';
+      return {
+        a: { opacity: swap ? 0 : 1, filter: flt },
+        b: { opacity: swap ? 1 : 0, filter: flt },
+        overlay: { opacity: amp * 0.25, background: o.color || '#ffffff' },
+      };
+    },
   };
 
   function applyTransition(L, name, p, o = {}) {
@@ -297,6 +414,26 @@
     drop: (q) => ({ transform: `translateY(${-(1 - E.outBounce(q)) * 900}px)`, opacity: q > 0 ? 1 : 0 }),
     stretch: (q, e) => ({ transform: `scaleY(${1 + (1 - e) * 3}) translateY(${-(1 - e) * 40}%)`, filter: `blur(${(1 - e) * 10}px)`, opacity: clamp(q * 4) }),
     skew: (q, e) => ({ transform: `translateX(${(1 - e) * -60}%) skewX(${(1 - e) * -20}deg)`, opacity: clamp(q * 3) }),
+    /* --- AM Edit Text Reveal Presets --- */
+    velocityReveal: (q) => { // muncul sangat cepat lalu melambat panjang ala velocity graph AM
+      const v = E.velReveal(q), mb = q >= 0.92 ? 0 : (1 - v) * 14;
+      return {
+        transform: `translateY(${((1 - v) * 90).toFixed(1)}px) scale(${(1 + (1 - v) * 0.55).toFixed(4)})`,
+        filter: mb > 0.2 ? `blur(${mb.toFixed(1)}px)` : 'none',
+        opacity: clamp(q * 6),
+      };
+    },
+    flickerIn: (q) => { // kedip cepat deterministik sebelum stabil
+      if (q <= 0) return { opacity: 0, transform: 'none' };
+      if (q >= 0.78) return { opacity: 1, transform: 'none', filter: 'none' };
+      const step = Math.floor(q * 18);
+      const on = hash(step * 19.7 + 3.1) > (0.58 - q * 0.45);
+      return {
+        opacity: on ? 1 : 0.08,
+        transform: `scale(${(1 + (1 - q) * 0.08).toFixed(4)})`,
+        filter: on && step % 3 === 0 ? 'brightness(1.35)' : 'none',
+      };
+    },
   };
 
   // reveal(spans, t, t0, {preset, each, dur, out})
@@ -348,7 +485,128 @@
     },
     beatPulse: (el, t, bpm, offset = 0, amount = 0.04) => { el.style.transform = `scale(${1 + amount * beats(bpm, offset).pulse(t)})`; },
     marquee: (el, t, speed = 120, loopW = 1080) => { el.style.transform = `translateX(${-((t * speed) % loopW)}px)`; }, // isi elemen diduplikasi 2x
+    /* --- AM Edit Text Effects --- */
+    shakeText: (target, t, o = {}) => { // teks bergetar sinkron beat (terima array spans atau satu elemen)
+      const b = beats(o.bpm || 128, o.offset || 0), env = b.pulse(t, o.decay ?? 10);
+      const amp = (o.amp ?? 10) * env, rotMax = (o.rot ?? 2.5) * env, sd = o.seed ?? 3;
+      const list = Array.isArray(target) ? target : [target];
+      list.forEach((el, i) => {
+        if (env < 0.015) { el.style.transform = 'none'; return; }
+        const dx = noise1(t * 58 + i * 1.7, sd) * amp;
+        const dy = noise1(t * 58 + i * 2.3, sd + 5) * amp;
+        const r = noise1(t * 48 + i, sd + 11) * rotMax;
+        el.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${r.toFixed(2)}deg)`;
+      });
+    },
+    rgbSplitText: (el, t, o = {}) => { // bayangan merah/cyan melebar di beat, kembali bersih saat meluruh
+      const b = beats(o.bpm || 128, o.offset || 0), env = b.pulse(t, o.decay ?? 9);
+      const px = (o.amp ?? 12) * env;
+      const sh = px > 0.35 ? `${px.toFixed(1)}px 0 0 rgba(255,0,75,.85), ${(-px).toFixed(1)}px 0 0 rgba(0,235,255,.85)` : 'none';
+      if (el) el.style.textShadow = sh;
+      return { textShadow: sh };
+    },
+    strobeWord: (el, t, o = {}) => { // kata berkedip warna per beat (div=1 tiap beat, 0.5 tiap 1/2 beat)
+      const div = o.div ?? 1, b = beats((o.bpm || 128) / div, o.offset || 0);
+      const colors = o.colors || ['#FFFFFF', '#00F0FF', '#FF0055', '#CCFF00'];
+      const idx = Math.abs(b.index(t)) % colors.length;
+      const col = colors[idx];
+      if (el) el.style.color = col;
+      return { color: col };
+    },
   };
 
-  root.KMP = { clamp, lerp, prog, cubicBezier, ease: E, ez, noise1, hash, beats, ramp, camera, rig, applyCamera, transitions: trans, applyTransition, type: typo };
+  /* ---------- OVERLAY & COLOR GRADE (AM Edit & Cinematic Post-FX) ---------- */
+  const overlay = {
+    grain: (t, o = {}) => { // film grain deterministik bergerak per frame
+      const fps = o.fps ?? 24, k = Math.floor(t * fps), op = o.opacity ?? 0.08;
+      const ox = Math.floor(hash(k * 7.1 + 1) * 64), oy = Math.floor(hash(k * 11.3 + 2) * 64);
+      return {
+        opacity: op,
+        mixBlendMode: 'overlay',
+        backgroundImage: 'repeating-radial-gradient(circle at 18% 32%, rgba(255,255,255,.65) 0, rgba(255,255,255,.65) 1px, transparent 1px, transparent 3px), repeating-radial-gradient(circle at 82% 68%, rgba(0,0,0,.75) 0, rgba(0,0,0,.75) 1px, transparent 1px, transparent 4px)',
+        backgroundSize: '17px 17px, 21px 21px',
+        backgroundPosition: `${ox}px ${oy}px, ${-oy}px ${ox}px`,
+      };
+    },
+    glow: (t, o = {}) => { // bloom / halation lembut (opsional berdenyut di beat)
+      const pulse = o.bpm ? beats(o.bpm, o.offset || 0).pulse(t, o.decay ?? 7) : 0.4;
+      const op = clamp((o.opacity ?? 0.22) + (o.beatBoost ?? 0.22) * pulse);
+      const col = o.color || 'rgba(0,240,255,0.65)';
+      return {
+        opacity: op,
+        mixBlendMode: 'screen',
+        background: `radial-gradient(circle at 50% 48%, ${col} 0%, transparent 68%)`,
+      };
+    },
+    vignette: (t, o = {}) => { // penggelapan sudut radial
+      const pulse = o.bpm ? beats(o.bpm, o.offset || 0).pulse(t, 8) : 0;
+      const s = clamp((o.strength ?? 0.58) + 0.1 * pulse);
+      return {
+        opacity: 1,
+        mixBlendMode: 'normal',
+        background: `radial-gradient(ellipse 74% 74% at 50% 50%, transparent 46%, rgba(0,0,0,${s.toFixed(2)}) 100%)`,
+      };
+    },
+    chromaticAberration: (t, o = {}) => { // RGB split pada layer konten (kembali none bila <0.25)
+      const pulse = o.bpm ? beats(o.bpm, o.offset || 0).pulse(t, o.decay ?? 9) : 1;
+      const px = (o.amount ?? 5) * pulse;
+      return { filter: px > 0.25 ? CHROMA(Number(px.toFixed(2))) : 'none' };
+    },
+    scanlines: (t, o = {}) => { // garis scanline CRT/AM halus
+      const gap = o.gap ?? 4, op = o.opacity ?? 0.16;
+      const shift = o.scroll ? Math.floor(t * (o.speed ?? 40)) % gap : 0;
+      return {
+        opacity: op,
+        mixBlendMode: 'multiply',
+        backgroundImage: `repeating-linear-gradient(0deg, rgba(0,0,0,.85) 0px, rgba(0,0,0,.85) 1px, transparent 1px, transparent ${gap}px)`,
+        backgroundPosition: `0px ${shift}px`,
+      };
+    },
+  };
+
+  function applyOverlay(el, name, t, o = {}) {
+    if (o.off || o.intensity === 0) {
+      const clean = { opacity: 0, background: 'none', backgroundImage: 'none', filter: 'none' };
+      if (el) Object.assign(el.style, clean);
+      return clean;
+    }
+    const fn = overlay[name];
+    if (!fn) return {};
+    const st = fn(t, o);
+    if (el) Object.assign(el.style, st);
+    return st;
+  }
+
+  const GRADE_PRESETS = {
+    'teal-orange': 'contrast(1.12) saturate(1.18) sepia(0.14) hue-rotate(-8deg)',
+    desaturated: 'saturate(0.45) contrast(1.14) brightness(0.96)',
+    'high-contrast': 'contrast(1.36) saturate(1.12) brightness(0.98)',
+    neon: 'contrast(1.24) saturate(1.55) brightness(1.04)',
+    none: 'none',
+  };
+
+  const grade = {
+    presets: GRADE_PRESETS,
+    colorGrade: (preset = 'high-contrast', t = 0, o = {}) => {
+      if (o.off || preset === 'none') return { filter: 'none' };
+      const base = GRADE_PRESETS[preset] || GRADE_PRESETS['high-contrast'];
+      const beatBoost = o.bpm ? 0.08 * beats(o.bpm, o.offset || 0).pulse(t, 8) : 0;
+      return { filter: beatBoost > 0.01 ? `${base} brightness(${(1 + beatBoost).toFixed(3)})` : base };
+    },
+  };
+
+  function applyGrade(el, preset, t = 0, o = {}) {
+    const st = grade.colorGrade(preset, t, o);
+    if (el) el.style.filter = st.filter;
+    return st;
+  }
+
+  root.KMP = {
+    clamp, lerp, prog, cubicBezier, ease: E, ez, noise1, hash, beats, ramp,
+    camera, rig, applyCamera,
+    transitions: trans, applyTransition,
+    type: typo,
+    overlay, applyOverlay,
+    grade, applyGrade,
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

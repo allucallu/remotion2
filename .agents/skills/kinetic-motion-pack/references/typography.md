@@ -23,6 +23,8 @@ Panggil `const sp = KMP.type.splitChars(el, {mask:true})` sekali saat setup, lal
 | `drop` | jatuh dan memantul | .06 | kata playful |
 | `stretch` | regang vertikal lalu mendarat | .04 | hip-hop, rock, drop |
 | `skew` | meluncur miring dari kiri | .03 | energik, sporty |
+| `velocityReveal` | muncul sangat cepat lalu melambat panjang ala velocity graph | .03 | AM edit, EDM, hip-hop, chorus |
+| `flickerIn` | kedip cepat deterministik sebelum stabil | .025 | AM edit, gelap, cyber, intro/chorus |
 
 ## Efek lain
 | Fungsi | Efek | Catatan |
@@ -37,6 +39,9 @@ Panggil `const sp = KMP.type.splitChars(el, {mask:true})` sekali saat setup, lal
 | `wave(spans,t,{amp,freq,phase})` | gelombang terus-menerus | panggil setiap frame setelah teks muncul |
 | `jitter(spans,t,{amp,fps})` | getar stop-motion/glitch | untuk lagu gelap/agresif |
 | `marquee(el,t,speed,loopW)` | teks berjalan | isi elemen diduplikasi dua kali |
+| `shakeText(spansOrEl,t,{bpm,amp,rot})` | teks bergetar sinkron beat | kembali `transform:none` saat meluruh; jangan tumpuk dengan `shakeBeat` |
+| `rgbSplitText(el,t,{bpm,amp})` | bayangan merah/cyan melebar di beat | otomatis kembali `textShadow:none` saat meluruh |
+| `strobeWord(el,t,{bpm,div,colors})` | kata berkedip warna per beat | pakai pada 1 kata kunci dominan saja |
 
 ## Layout yang memanfaatkan ruang vertikal
 - Tumpuk 2–3 ukuran kata dalam satu kolom (besar–kecil–besar) alih-alih satu kata di tengah.
@@ -45,10 +50,11 @@ Panggil `const sp = KMP.type.splitChars(el, {mask:true})` sekali saat setup, lal
 
 ## Pasangan font yang aman
 - Grotesque tebal (Inter Tight / Archivo Black / Anton) + mono (JetBrains Mono / IBM Plex Mono)
+- AM edit condensed tebal (Anton / Bebas Neue / Montserrat Black; fallback lokal: Impact / Arial Black) + Montserrat ExtraBold + Space Mono / Courier New
 - Serif tinggi-kontras (Playfair / DM Serif) + grotesque ringan untuk nuansa elegan
 Muat font lokal (`@font-face` dengan `data:` atau file proyek); renderer headless sering tidak punya font sistem yang sama.
 
 ## Gaya tipografi (paket gaya)
 Gaya lengkap (font, huruf besar/kecil, layout, palet, animasi favorit) ada di `catalog/catalog.json` → `typographyStyles`:
-swiss-grotesque, brutalist-mono, elegant-serif, condensed-poster, retro-synthwave, handwritten-diary, y2k-chrome, cinematic-subtitle, festive-outline.
+swiss-grotesque, brutalist-mono, elegant-serif, condensed-poster, retro-synthwave, handwritten-diary, y2k-chrome, cinematic-subtitle, festive-outline, am-edit.
 Pilih satu gaya untuk seluruh lagu (konsistensi), variasikan lewat animasi per bagian.

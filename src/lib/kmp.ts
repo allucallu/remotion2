@@ -183,7 +183,9 @@ export type AllowedTransitionId =
   | "zoomThrough"
   | "maskWipe"
   | "splitOpen"
-  | "slide";
+  | "slide"
+  | "dissolve"
+  | "circleIris";
 
 export interface TransitionLayerStyles {
   /** Applied to wrapper around outgoing scene A (blur kept separate from clipPath!) */
@@ -302,6 +304,28 @@ export function computeTransitionStyles(
     };
   }
 
+  if (kind === "dissolve") {
+    const e = EASE.inOutCubic(p);
+    return {
+      aBlurPx: 0,
+      aStyle: { opacity: clamp(1 - e) },
+      bBlurPx: 0,
+      bStyle: { opacity: clamp(e) },
+    };
+  }
+
+  if (kind === "circleIris") {
+    const e = EASE.inOutExpo(p);
+    const maxR = Math.hypot(w / 2, h / 2);
+    return {
+      aBlurPx: 0,
+      aStyle: { transform: `scale(${(1 - e * 0.03).toFixed(4)})` },
+      bBlurPx: 0,
+      bClipPath: `circle(${(maxR * e).toFixed(1)}px at 50% 50%)`,
+      bStyle: {},
+    };
+  }
+
   // slide with subtle parallax
   const e = EASE.snap(p);
   const isVert = dir === "up" || dir === "down";
@@ -324,7 +348,7 @@ export function computeTransitionStyles(
   };
 }
 
-export type TypeAnimPreset = "rise" | "slam" | "blur" | "skew" | "stretch" | "flip" | "typewriter" | "fillRise";
+export type TypeAnimPreset = "rise" | "slam" | "blur" | "skew" | "stretch" | "flip" | "typewriter" | "fillRise" | "velocityReveal";
 
 export function evalCharAnimStyle(preset: TypeAnimPreset, qRaw: number): React.CSSProperties {
   const q = clamp(qRaw);
@@ -333,6 +357,15 @@ export function evalCharAnimStyle(preset: TypeAnimPreset, qRaw: number): React.C
   }
   const e = EASE.snap(q);
   switch (preset) {
+    case "velocityReveal": {
+      const v = EASE.snap(Math.pow(q, 0.72));
+      const mb = q >= 0.92 ? 0 : (1 - v) * 12;
+      return {
+        transform: `translateY(${((1 - v) * 76).toFixed(1)}px) scale(${(1 + (1 - v) * 0.32).toFixed(4)})`,
+        filter: mb > 0.2 ? `blur(${mb.toFixed(1)}px)` : undefined,
+        opacity: clamp(q * 5),
+      };
+    }
     case "slam": {
       const eb = EASE.outBack(q);
       return {
