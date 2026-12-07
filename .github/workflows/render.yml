@@ -1,8 +1,17 @@
-name: Render Its You MV (00:05-01:30)
+name: Render Doodle MV (00:05-01:35)
 
 on:
   workflow_dispatch:
     inputs:
+      composition:
+        description: "Composition to render"
+        required: true
+        default: "MV"
+        type: choice
+        options:
+          - MV
+          - Test15s
+          - CharacterSheet
       crf:
         description: "H.264 CRF quality (lower = sharper, 16-20 recommended)"
         required: false
@@ -13,12 +22,17 @@ on:
         required: false
         default: "75%"
         type: string
+      enable_boil:
+        description: "Enable hand-drawn <Boil> SVG filter"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
 
 jobs:
-  render-mv:
+  render:
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -35,6 +49,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify audio asset exists
+        run: |
+          if [ ! -f "public/song.mp3" ]; then
+            echo "ERROR: public/song.mp3 not found. Make sure public/song.mp3 is committed and pushed."
+            exit 1
+          fi
+
       - name: Cache Remotion Chrome Headless Shell
         uses: actions/cache@v4
         with:
@@ -47,20 +68,27 @@ jobs:
       - name: Run lint & TypeScript check
         run: npm run lint
 
-      - name: Render ItsYouMV (00:05–01:30, 1080x1920, 30fps)
+      - name: Render ${{ inputs.composition }} (1080x1920, 30fps)
+        env:
+          COMP_ID: ${{ inputs.composition }}
+          CRF_VAL: ${{ inputs.crf || '17' }}
+          CONCURRENCY_VAL: ${{ inputs.concurrency || '75%' }}
+          ENABLE_BOIL: ${{ inputs.enable_boil }}
         run: |
           mkdir -p out
-          npx remotion render src/index.ts ItsYouMV out/its-you-mv-0005-0130.mp4 \
+          OUT_FILE="out/doodle-mv-${COMP_ID}.mp4"
+          npx remotion render src/index.ts "${COMP_ID}" "${OUT_FILE}" \
             --codec=h264 \
-            --crf=${{ inputs.crf || '17' }} \
+            --crf="${CRF_VAL}" \
             --pixel-format=yuv420p \
-            --concurrency=${{ inputs.concurrency || '75%' }} \
+            --concurrency="${CONCURRENCY_VAL}" \
+            --props="{\"enableBoil\":${ENABLE_BOIL}}" \
             --overwrite
 
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: its-you-mv-0005-0130
-          path: out/its-you-mv-0005-0130.mp4
+          name: doodle-mv-${{ inputs.composition }}
+          path: out/doodle-mv-${{ inputs.composition }}.mp4
           retention-days: 14
           if-no-files-found: error
