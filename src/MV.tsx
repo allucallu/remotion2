@@ -5,6 +5,7 @@ import { useSteppedFrame } from "./character/useSteppedFrame";
 import { Boil } from "./components/Boil";
 import { Controls, type ButtonPressEvent } from "./components/Controls";
 import { Doodles } from "./components/Doodles";
+import { Lyrics } from "./components/Lyrics";
 import { PlayerFrame } from "./components/PlayerFrame";
 import { ProgressBar } from "./components/ProgressBar";
 import { VolumeSlider } from "./components/VolumeSlider";
@@ -94,6 +95,9 @@ export const MV: React.FC<MVProps> = ({
           enableBoil={enableBoil}
           getDensityAtTime={getDoodleDensityAtTime}
         />
+
+        {/* Upper-screen hand-drawn synced lyrics filling the negative space */}
+        <Lyrics enableBoil={enableBoil} />
 
         {/* Foreground hand-drawn character (8 fps stepped, joint-interpolated poses, wrapped in <Boil>) */}
         <div

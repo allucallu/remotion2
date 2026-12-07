@@ -306,14 +306,14 @@ const createDoodleSpec = (
     kindOverride ??
     (isCompanion ? COMPANION_KINDS[kindIndex] : DOODLE_KINDS[kindIndex]);
 
-  // Favor the upper-left artistic cluster from referensi.png (~65%), with balanced upper-right accents (~35%)
-  const useUpperRight = random(`${seedKey}-zone`) > 0.65;
-  const xPercent = useUpperRight
-    ? 58 + random(`${seedKey}-x`) * 28
-    : 14 + random(`${seedKey}-x`) * 36;
-  const yPercent = useUpperRight
-    ? 14 + random(`${seedKey}-y`) * 26
-    : 18 + random(`${seedKey}-y`) * 42;
+  // Frame the mid-left and mid-right space between the top lyrics and bottom hero character
+  const useRightSide = random(`${seedKey}-zone`) > 0.62;
+  const xPercent = useRightSide
+    ? 68 + random(`${seedKey}-x`) * 22
+    : 12 + random(`${seedKey}-x`) * 26;
+  const yPercent = useRightSide
+    ? 34 + random(`${seedKey}-y`) * 24
+    : 34 + random(`${seedKey}-y`) * 34;
 
   const strengthScale =
     strength === "strong" ? 1.38 : strength === "normal" ? 1.08 : 0.82;
@@ -407,7 +407,14 @@ export const Doodles: React.FC<DoodlesProps> = ({
   });
 
   return (
-    <Boil enabled={enableBoil}>
+    <Boil
+      enabled={enableBoil}
+      style={{
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+      }}
+    >
       <div
         style={{
           position: "relative",
