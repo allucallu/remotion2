@@ -3,8 +3,9 @@ import { Easing, interpolate, useVideoConfig } from "remotion";
 import { CHARACTER_ANIMATION_FPS, CHARACTER_STYLE } from "../config";
 import {
   CHARACTER_PARTS,
-  HEAD_CROSSHAIR_PATHS,
+  HEADPHONE_PATHS,
   RIG_PIVOTS,
+  getHeadCrosshairPaths,
   type PartKey,
 } from "./parts";
 import {
@@ -32,6 +33,10 @@ export interface CharacterProps {
   walkCyclesPerSecond?: number;
   /** Facing direction (default "left" matching referensi.png) */
   facing?: "left" | "right";
+  /** Subtle crosshair gaze shift (y < 0 looks up at lyrics/stars, y > 0 looks down) */
+  gazeOffset?: { x: number; y: number };
+  /** Show minimalist hand-drawn headphones anchored to the head */
+  showHeadphones?: boolean;
   /** Uniform scale multiplier (1 = ~300px standing height, ~35% of screenHeight) */
   scale?: number;
   /** Quantized animation fps (default 8 fps) */
@@ -52,6 +57,8 @@ const VIEWBOX_H = 390;
 interface RigPassProps {
   pose: CharacterPose;
   mode: "halo" | "body";
+  gazeOffset?: { x: number; y: number };
+  showHeadphones?: boolean;
 }
 
 const renderPartFill = (key: PartKey, mode: "halo" | "body") => {
@@ -126,11 +133,20 @@ const LimbPair: React.FC<{
   );
 };
 
-const CharacterRigPass: React.FC<RigPassProps> = ({ pose, mode }) => {
+const CharacterRigPass: React.FC<RigPassProps> = ({
+  pose,
+  mode,
+  gazeOffset,
+  showHeadphones = false,
+}) => {
   const rootTransform = `translate(${pose.rootX}, ${pose.rootY}) rotate(${pose.rootRotate})`;
   const torsoTransform = `rotate(${pose.torso})`;
   const neckTransform = `translate(${RIG_PIVOTS.neckOnTorso.x}, ${RIG_PIVOTS.neckOnTorso.y}) rotate(${pose.neck})`;
   const headTransform = `translate(${RIG_PIVOTS.headOnNeck.x}, ${RIG_PIVOTS.headOnNeck.y}) rotate(${pose.head})`;
+  const crosshairPaths = getHeadCrosshairPaths(
+    gazeOffset?.x ?? 0,
+    gazeOffset?.y ?? 0,
+  );
 
   return (
     <g transform={rootTransform}>
@@ -186,15 +202,51 @@ const CharacterRigPass: React.FC<RigPassProps> = ({ pose, mode }) => {
         mode={mode}
       />
 
-      {/* 5. Head (round mannequin silhouette + curved crosshair, no face) */}
+      {/* 5. Head (round mannequin silhouette + curved crosshair, no face, optional headphones) */}
       <g transform={torsoTransform}>
         <g transform={neckTransform}>
           <g transform={headTransform}>
+            {showHeadphones && mode === "halo" ? (
+              <>
+                <path
+                  d={HEADPHONE_PATHS.band}
+                  fill="none"
+                  stroke={CHARACTER_STYLE.haloColor}
+                  strokeWidth={CHARACTER_STYLE.haloStrokeWidth * 0.75}
+                  strokeLinecap="round"
+                />
+                <path
+                  d={HEADPHONE_PATHS.cupFarFill}
+                  fill={CHARACTER_STYLE.haloColor}
+                  stroke={CHARACTER_STYLE.haloColor}
+                  strokeWidth={CHARACTER_STYLE.haloStrokeWidth * 0.7}
+                  strokeLinejoin="round"
+                />
+                <path
+                  d={HEADPHONE_PATHS.cupNearFill}
+                  fill={CHARACTER_STYLE.haloColor}
+                  stroke={CHARACTER_STYLE.haloColor}
+                  strokeWidth={CHARACTER_STYLE.haloStrokeWidth * 0.7}
+                  strokeLinejoin="round"
+                />
+              </>
+            ) : null}
+
+            {showHeadphones && mode === "body" ? (
+              <path
+                d={HEADPHONE_PATHS.cupFarFill}
+                fill="#E8E8E8"
+                stroke={CHARACTER_STYLE.outlineColor}
+                strokeWidth={CHARACTER_STYLE.outlineWidth}
+                strokeLinejoin="round"
+              />
+            ) : null}
+
             {renderPartFill("head", mode)}
             {mode === "body" ? (
               <>
                 {renderPartOutline("head")}
-                {HEAD_CROSSHAIR_PATHS.map((d, idx) => (
+                {crosshairPaths.map((d, idx) => (
                   <path
                     key={`crosshair-${idx}`}
                     d={d}
@@ -204,6 +256,24 @@ const CharacterRigPass: React.FC<RigPassProps> = ({ pose, mode }) => {
                     strokeLinecap="round"
                   />
                 ))}
+                {showHeadphones ? (
+                  <>
+                    <path
+                      d={HEADPHONE_PATHS.band}
+                      fill="none"
+                      stroke={CHARACTER_STYLE.outlineColor}
+                      strokeWidth={4.4}
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d={HEADPHONE_PATHS.cupNearFill}
+                      fill="#E8E8E8"
+                      stroke={CHARACTER_STYLE.outlineColor}
+                      strokeWidth={CHARACTER_STYLE.outlineWidth}
+                      strokeLinejoin="round"
+                    />
+                  </>
+                ) : null}
               </>
             ) : null}
           </g>
@@ -235,6 +305,8 @@ export const Character: React.FC<CharacterProps> = ({
   enableIdle = true,
   walkCyclesPerSecond = 0.85,
   facing = "left",
+  gazeOffset,
+  showHeadphones = false,
   scale = 1,
   steppedFps = CHARACTER_ANIMATION_FPS,
   frame: frameOverride,
@@ -302,11 +374,21 @@ export const Character: React.FC<CharacterProps> = ({
       <g transform={`scale(${flipScaleX}, 1)`}>
         {/* Layer 1 (Bottom): Unified soft gray silhouette halo (#999, stroke 15, opacity 0.8) */}
         <g opacity={CHARACTER_STYLE.haloOpacity}>
-          <CharacterRigPass pose={activePose} mode="halo" />
+          <CharacterRigPass
+            pose={activePose}
+            mode="halo"
+            gazeOffset={gazeOffset}
+            showHeadphones={showHeadphones}
+          />
         </g>
 
         {/* Layer 2 & 3 (Top): Light gray body fill + hand-drawn thin black outlines */}
-        <CharacterRigPass pose={activePose} mode="body" />
+        <CharacterRigPass
+          pose={activePose}
+          mode="body"
+          gazeOffset={gazeOffset}
+          showHeadphones={showHeadphones}
+        />
       </g>
     </svg>
   );

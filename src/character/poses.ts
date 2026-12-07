@@ -28,6 +28,11 @@ export interface CharacterPose {
 
 export type StaticPoseName =
   | "sitting"
+  | "sittingRelaxed"
+  | "sittingListening"
+  | "sittingHandOnHeart"
+  | "sittingCurled"
+  | "sittingReaching"
   | "standing"
   | "walkingA"
   | "walkingB"
@@ -55,6 +60,96 @@ export const POSES: Record<StaticPoseName, CharacterPose> = {
     lowerLegL: -104,
     upperLegR: 122,
     lowerLegR: -112,
+  },
+
+  // Relaxed seated pose on screen ledge (near hand braced behind like referensi.png)
+  sittingRelaxed: {
+    rootX: 0,
+    rootY: 36,
+    rootRotate: 0,
+    torso: 11,
+    neck: -3,
+    head: -4,
+    upperArmL: 26,
+    lowerArmL: 18,
+    upperArmR: -19,
+    lowerArmR: 12,
+    upperLegL: 102,
+    lowerLegL: -88,
+    upperLegR: 112,
+    lowerLegR: -98,
+  },
+
+  // Seated soaking in the chorus: near hand gently touching headphone/ear, head tilted up
+  sittingListening: {
+    rootX: 0,
+    rootY: 36,
+    rootRotate: 0,
+    torso: 5,
+    neck: 3,
+    head: 11,
+    upperArmL: 28,
+    lowerArmL: 22,
+    upperArmR: -92,
+    lowerArmR: -124,
+    upperLegL: 106,
+    lowerLegL: -94,
+    upperLegR: 116,
+    lowerLegR: -104,
+  },
+
+  // Seated with near hand resting softly over chest/heart, gazing warmly upward
+  sittingHandOnHeart: {
+    rootX: 0,
+    rootY: 36,
+    rootRotate: 0,
+    torso: 3,
+    neck: 4,
+    head: 13,
+    upperArmL: 24,
+    lowerArmL: 20,
+    upperArmR: -8,
+    lowerArmR: 136,
+    upperLegL: 106,
+    lowerLegL: -94,
+    upperLegR: 116,
+    lowerLegR: -102,
+  },
+
+  // Vulnerable curled-up pose: hugging knees tightly with head bowed low ("delicate / broken")
+  sittingCurled: {
+    rootX: 0,
+    rootY: 36,
+    rootRotate: 0,
+    torso: -9,
+    neck: -9,
+    head: -22,
+    upperArmL: 26,
+    lowerArmL: 44,
+    upperArmR: 56,
+    lowerArmR: 46,
+    upperLegL: 124,
+    lowerLegL: -116,
+    upperLegR: 132,
+    lowerLegR: -124,
+  },
+
+  // Hopeful seated pose: uncurling and gently reaching left arm upward ("if it's you then I'll try")
+  sittingReaching: {
+    rootX: 0,
+    rootY: 36,
+    rootRotate: 0,
+    torso: 2,
+    neck: 4,
+    head: 16,
+    upperArmL: 116,
+    lowerArmL: 16,
+    upperArmR: -16,
+    lowerArmR: 14,
+    upperLegL: 104,
+    lowerLegL: -92,
+    upperLegR: 114,
+    lowerLegR: -100,
   },
 
   // Slightly awkward, charming relaxed standing pose
@@ -307,12 +402,66 @@ export const applyIdleLoop = (
     case "sitting":
       return {
         ...base,
-        rootY: base.rootY + breath * 1.6,
+        rootY: base.rootY + breath * 1.4,
+        torso: base.torso + breath * 1.5,
+        head: base.head + nod * 3.5,
+        lowerLegL: base.lowerLegL + sway * 5.5,
+        lowerLegR: base.lowerLegR - sway * 4.5,
+        upperArmR: base.upperArmR + breath * 1.2,
+      };
+
+    case "sittingRelaxed":
+      return {
+        ...base,
+        rootY: base.rootY + breath * 1.2,
+        torso: base.torso + breath * 1.2,
+        head: base.head + nod * 3.0,
+        // Soft, unhurried dangling foot sway
+        lowerLegL: base.lowerLegL + Math.sin(t * Math.PI * 1.4) * 5.5,
+        lowerLegR: base.lowerLegR - Math.sin(t * Math.PI * 1.4) * 4.5,
+      };
+
+    case "sittingListening":
+      return {
+        ...base,
+        rootY: base.rootY + breath * 1.2,
+        torso: base.torso + nod * 1.8,
+        head: base.head + Math.sin(t * Math.PI * 1.6) * 4.2,
+        upperArmR: base.upperArmR + nod * 1.8,
+        lowerLegL: base.lowerLegL + Math.sin(t * Math.PI * 1.6) * 4.5,
+        lowerLegR: base.lowerLegR - Math.sin(t * Math.PI * 1.6) * 3.8,
+      };
+
+    case "sittingHandOnHeart":
+      return {
+        ...base,
+        rootY: base.rootY + breath * 1.5,
         torso: base.torso + breath * 1.8,
-        head: base.head + nod * 4.5,
-        lowerLegL: base.lowerLegL + sway * 7,
-        lowerLegR: base.lowerLegR - sway * 6,
-        upperArmR: base.upperArmR + breath * 1.5,
+        head: base.head + nod * 3.2,
+        lowerArmR: base.lowerArmR + breath * 2.0,
+        lowerLegL: base.lowerLegL + Math.sin(t * Math.PI * 1.3) * 3.5,
+        lowerLegR: base.lowerLegR - Math.sin(t * Math.PI * 1.3) * 3.0,
+      };
+
+    case "sittingCurled":
+      // Almost completely still during vulnerable/delicate lines — only quiet slow breathing
+      return {
+        ...base,
+        rootY: base.rootY + breath * 0.9,
+        torso: base.torso + breath * 1.2,
+        head: base.head + breath * 1.5,
+      };
+
+    case "sittingReaching":
+      return {
+        ...base,
+        rootY: base.rootY + breath * 1.2,
+        torso: base.torso + breath * 1.4,
+        head: base.head + nod * 2.5,
+        // Gentle yearning stretch upward toward the floating star
+        upperArmL: base.upperArmL + Math.sin(t * Math.PI * 1.2) * 4.5,
+        lowerArmL: base.lowerArmL + Math.sin(t * Math.PI * 1.2) * 3.5,
+        lowerLegL: base.lowerLegL + Math.sin(t * Math.PI * 1.1) * 2.5,
       };
 
     case "standing":

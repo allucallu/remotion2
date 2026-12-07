@@ -8,9 +8,11 @@ import { Doodles } from "./components/Doodles";
 import { Lyrics } from "./components/Lyrics";
 import { PlayerFrame } from "./components/PlayerFrame";
 import { ProgressBar } from "./components/ProgressBar";
+import { StoryPropsLayer } from "./components/StoryProps";
 import { VolumeSlider } from "./components/VolumeSlider";
 import { AUDIO_FILE, PLAYER_LAYOUT, SONG_START_SECONDS } from "./config";
 import {
+  STORY_CUES,
   getAllUiPressEvents,
   getDoodleDensityAtTime,
   getSceneStateAtFrame,
@@ -90,6 +92,9 @@ export const MV: React.FC<MVProps> = ({
           </>
         }
       >
+        {/* Background storytelling symbols (cracked heart, pencil rain, hope star, mended heart) */}
+        <StoryPropsLayer cues={STORY_CUES} enableBoil={enableBoil} />
+
         {/* Background doodles layer driven by beats.json & scenes.ts density, wrapped in <Boil> */}
         <Doodles
           enableBoil={enableBoil}
@@ -115,6 +120,8 @@ export const MV: React.FC<MVProps> = ({
               fromPose={charSceneState.previousScene?.pose}
               transitionProgress={charSceneState.transitionProgress}
               facing={charSceneState.facing}
+              gazeOffset={charSceneState.gazeOffset}
+              showHeadphones={charSceneState.showHeadphones}
               scale={charScale}
               enableIdle
             />

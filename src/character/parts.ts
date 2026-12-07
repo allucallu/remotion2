@@ -240,3 +240,33 @@ export const HEAD_CROSSHAIR_PATHS: readonly string[] = [
   // Horizontal eyeline curving slightly across the face sphere
   "M -35.5 -32 C -14 -27.5, 12 -28.5, 35.5 -35.5",
 ];
+
+/**
+ * Generates subtly shifted head crosshair curves so the faceless mannequin
+ * can visibly look upward (lyrics/stars) or downward (curled/delicate).
+ */
+export const getHeadCrosshairPaths = (
+  gazeX = 0,
+  gazeY = 0,
+): readonly string[] => {
+  const gx = Math.max(-8, Math.min(8, gazeX));
+  const gy = Math.max(-10, Math.min(10, gazeY));
+  return [
+    `M ${-5 + gx * 0.4} -70.5 C ${-12 + gx} -46, ${-12 + gx} -22, ${-4 + gx * 0.4} 1.5`,
+    `M -35.5 ${-32 + gy * 0.65} C -14 ${-27.5 + gy}, 12 ${-28.5 + gy}, 35.5 ${-35.5 + gy * 0.65}`,
+  ];
+};
+
+/**
+ * Minimalist hand-drawn monochrome doodle headphones anchored to the head bone.
+ */
+export const HEADPHONE_PATHS = {
+  /** Over-the-head band curving loosely around top of skull */
+  band: "M -34 -37 C -36 -74, 34 -76, 36 -37",
+  /** Near ear-cup (right side of head, visible in 3/4 view) */
+  cupNearFill:
+    "M 26 -46 C 34 -47, 42 -40, 41 -30 C 40 -21, 33 -16, 25 -18 C 21 -25, 21 -38, 26 -46 Z",
+  /** Far ear-cup peeking softly on the left edge */
+  cupFarFill:
+    "M -36 -43 C -42 -41, -43 -27, -36 -22 C -32 -27, -32 -37, -36 -43 Z",
+} as const;

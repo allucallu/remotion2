@@ -1,6 +1,7 @@
 import { Easing, interpolate } from "remotion";
 import type { PoseName } from "../character/poses";
 import type { ButtonPressEvent, ControlButtonType } from "../components/Controls";
+import type { StoryCue } from "../components/StoryProps";
 
 export interface SceneUiMoment {
   /** Timestamp in seconds relative to MV start (0..90s) */
@@ -21,168 +22,231 @@ export interface SceneDefinition {
   endSec: number;
   /** Target character pose for this section */
   pose: PoseName;
-  /** Horizontal anchor inside content screen (0..100%) at section start */
+  /** Horizontal anchor inside content screen (0..100%) */
   characterX: number;
-  /** Optional ending horizontal anchor (used for walking across screen) */
+  /** Optional ending horizontal anchor */
   characterEndX?: number;
   /** Vertical pelvis root anchor in px inside the 870px content screen */
   characterY: number;
   /** Character facing direction */
   facing: "left" | "right";
-  /** Uniform character scale (1 = ~35% content screen height) */
+  /** Uniform character scale */
   characterScale?: number;
-  /** Doodle density multiplier for beats.json (0 = off, 1 = normal, 1.8 = lush) */
+  /** Head crosshair gaze shift (y < 0 gazes up at lyrics/stars, y > 0 looks down) */
+  gazeX?: number;
+  gazeY?: number;
+  /** Show minimalist hand-drawn headphones on the character's head */
+  showHeadphones?: boolean;
+  /** Doodle density multiplier for beats.json */
   doodleDensity: number;
   /** Base volume slider level (0..1) */
   volumeBase: number;
-  /** Joint-rotation & position transition duration from previous scene (seconds) */
+  /** Joint-rotation & gaze transition duration from previous scene (seconds) */
   transitionSec?: number;
   /** Scheduled UI button press moments inside this section */
   uiMoments?: readonly SceneUiMoment[];
 }
 
 /**
- * Editable MV storyboard timeline for Ali Gatie - "It's You" (clip 00:05 - 01:35 => MV 0s - 90s).
- * Placeholder choreography aligned to vocal phrases in calon/whisper-raw2.json — ready to revise.
+ * Lo-Fi Seated Storytelling Arc (Opsi 1 + Opsi 3) for Ali Gatie - "It's You" (00:05 - 01:35).
+ * The character stays grounded on the bottom-right screen ledge like referensi.png,
+ * expressing every lyric through calm posture shifts, gaze direction, and minimalist symbols.
  */
+const SEATED_X = 70;
+const SEATED_Y = 792;
+const HERO_SCALE = 1.52;
+
 export const SCENES: readonly SceneDefinition[] = [
   {
     id: "intro",
-    label: "INTRO",
+    label: "INTRO (Calm ledge sit, headphones on)",
     startSec: 0,
     endSec: 5.45,
-    pose: "sitting",
-    characterX: 70,
-    // At scale 1.52, pelvis at y=792 places seated hips directly on the 870px screen bottom border
-    characterY: 792,
+    pose: "sittingRelaxed",
+    characterX: SEATED_X,
+    characterY: SEATED_Y,
     facing: "left",
-    characterScale: 1.52,
-    doodleDensity: 0.75,
+    characterScale: HERO_SCALE,
+    gazeX: -2,
+    gazeY: -1,
+    showHeadphones: true,
+    doodleDensity: 0.65,
     volumeBase: 0.42,
     transitionSec: 0,
     uiMoments: [{ time: 0.3, button: "playPause" }],
   },
   {
     id: "chorus-1a",
-    label: "CHORUS 1A (It's you, it's always you)",
+    label: "CHORUS 1A (It's you, it's always you — listening, gazing up)",
     startSec: 5.45,
     endSec: 15.5,
-    pose: "listening",
-    characterX: 54,
-    // At scale 1.52, pelvis at y=668 places standing feet right on the 870px screen floor
-    characterY: 668,
+    pose: "sittingListening",
+    characterX: SEATED_X,
+    characterY: SEATED_Y,
     facing: "left",
-    characterScale: 1.52,
-    doodleDensity: 1.35,
+    characterScale: HERO_SCALE,
+    gazeX: -3,
+    gazeY: -7,
+    showHeadphones: true,
+    doodleDensity: 1.25,
     volumeBase: 0.56,
-    transitionSec: 0.55,
-    uiMoments: [{ time: 5.45, button: "forward" }],
+    transitionSec: 0.75,
   },
   {
     id: "chorus-1b",
-    label: "CHORUS 1B (Nobody feels like you)",
+    label: "CHORUS 1B (Nobody feels like you — hand softly over heart)",
     startSec: 15.5,
     endSec: 25.6,
-    pose: "waving",
-    characterX: 52,
-    characterY: 668,
+    pose: "sittingHandOnHeart",
+    characterX: SEATED_X,
+    characterY: SEATED_Y,
     facing: "left",
-    characterScale: 1.52,
-    doodleDensity: 1.45,
-    volumeBase: 0.62,
-    transitionSec: 0.5,
+    characterScale: HERO_SCALE,
+    gazeX: -2,
+    gazeY: -6,
+    showHeadphones: true,
+    doodleDensity: 1.2,
+    volumeBase: 0.6,
+    transitionSec: 0.85,
   },
   {
     id: "hook-1a",
-    label: "HOOK 1A (Please don't break my heart)",
+    label: "HOOK 1A (Please don't break my heart — curling up, heart cracks)",
     startSec: 25.6,
     endSec: 36.3,
-    pose: "walking",
-    characterX: 74,
-    characterEndX: 28,
-    characterY: 668,
+    pose: "sittingCurled",
+    characterX: SEATED_X,
+    characterY: SEATED_Y,
     facing: "left",
-    characterScale: 1.52,
-    doodleDensity: 1.0,
-    volumeBase: 0.52,
-    transitionSec: 0.5,
-    uiMoments: [{ time: 25.6, button: "forward" }],
+    characterScale: HERO_SCALE,
+    gazeX: -1,
+    gazeY: 7,
+    showHeadphones: false,
+    doodleDensity: 0.45,
+    volumeBase: 0.48,
+    transitionSec: 0.9,
   },
   {
     id: "hook-1b",
-    label: "HOOK 1B (Don't break me again, I am delicate)",
+    label: "HOOK 1B (I am delicate — quiet stillness + pause beat)",
     startSec: 36.3,
     endSec: 46.5,
-    pose: "sitting",
-    characterX: 70,
-    characterY: 792,
+    pose: "sittingCurled",
+    characterX: SEATED_X,
+    characterY: SEATED_Y,
     facing: "left",
-    characterScale: 1.52,
-    doodleDensity: 0.8,
-    volumeBase: 0.44,
+    characterScale: HERO_SCALE,
+    gazeX: -1,
+    gazeY: 8,
+    showHeadphones: false,
+    doodleDensity: 0.35,
+    volumeBase: 0.4,
     transitionSec: 0.6,
-    // Dramatic brief pause beat right before Verse 1 enters
+    // Subtle dramatic pause beat right before Verse 1 enters
     uiMoments: [{ time: 45.4, button: "playPause", pauseDurationSeconds: 0.8 }],
   },
   {
     id: "verse-1a",
-    label: "VERSE 1A (I've been broken, yeah)",
+    label: "VERSE 1A (I've been broken / still hurtin' inside — quiet pencil rain)",
     startSec: 46.5,
-    endSec: 56.6,
-    pose: "lying",
-    characterX: 50,
-    characterY: 744,
+    endSec: 61.5,
+    pose: "sittingRelaxed",
+    characterX: SEATED_X,
+    characterY: SEATED_Y,
     facing: "left",
-    characterScale: 1.52,
-    doodleDensity: 0.65,
-    volumeBase: 0.36,
-    transitionSec: 0.7,
+    characterScale: HERO_SCALE,
+    gazeX: -2,
+    gazeY: 5,
+    showHeadphones: false,
+    doodleDensity: 0.25,
+    volumeBase: 0.34,
+    transitionSec: 1.0,
   },
   {
     id: "verse-1b",
-    label: "VERSE 1B (But if it's you then I'll try)",
-    startSec: 56.6,
+    label: "VERSE 1B (But if it's you then I'll try — reaching gently toward hope star)",
+    startSec: 61.5,
     endSec: 66.15,
-    pose: "standing",
-    characterX: 48,
-    characterY: 668,
-    facing: "right",
-    characterScale: 1.52,
-    doodleDensity: 0.95,
+    pose: "sittingReaching",
+    characterX: SEATED_X,
+    characterY: SEATED_Y,
+    facing: "left",
+    characterScale: HERO_SCALE,
+    gazeX: -4,
+    gazeY: -8,
+    showHeadphones: false,
+    doodleDensity: 0.65,
     volumeBase: 0.5,
-    transitionSec: 0.6,
-    // Rewind tap as musical transition cue into Chorus 2
+    transitionSec: 0.9,
+    // Subtle rewind tap cue leading back into Chorus 2
     uiMoments: [{ time: 65.65, button: "rewind" }],
   },
   {
     id: "chorus-2a",
-    label: "CHORUS 2A (Peak — It's you, it's always you)",
+    label: "CHORUS 2A (It's you, it's always you — mended heart, hand on chest)",
     startSec: 66.15,
     endSec: 78.7,
-    pose: "jumping",
-    characterX: 50,
-    characterY: 656,
+    pose: "sittingHandOnHeart",
+    characterX: SEATED_X,
+    characterY: SEATED_Y,
     facing: "left",
-    characterScale: 1.46,
-    doodleDensity: 1.8,
-    volumeBase: 0.72,
-    transitionSec: 0.45,
+    characterScale: HERO_SCALE,
+    gazeX: -3,
+    gazeY: -7,
+    showHeadphones: true,
+    doodleDensity: 1.45,
+    volumeBase: 0.68,
+    transitionSec: 0.8,
   },
   {
     id: "chorus-2b-outro",
-    label: "CHORUS 2B / OUTRO (Full-circle return)",
+    label: "CHORUS 2B / OUTRO (Full-circle calm return + pause at end)",
     startSec: 78.7,
     endSec: 90,
-    pose: "sitting",
-    characterX: 70,
-    characterY: 792,
+    pose: "sittingRelaxed",
+    characterX: SEATED_X,
+    characterY: SEATED_Y,
     facing: "left",
-    characterScale: 1.52,
-    doodleDensity: 1.05,
-    volumeBase: 0.46,
-    transitionSec: 0.65,
-    // Pause icon press as the 90-second clip finishes
+    characterScale: HERO_SCALE,
+    gazeX: -2,
+    gazeY: -2,
+    showHeadphones: true,
+    doodleDensity: 0.85,
+    volumeBase: 0.44,
+    transitionSec: 1.0,
     uiMoments: [{ time: 89.1, button: "playPause", pauseDurationSeconds: 1.2 }],
+  },
+];
+
+/**
+ * Minimalist monochrome storytelling cues synced directly to key lyrics (Opsi 3).
+ */
+export const STORY_CUES: readonly StoryCue[] = [
+  {
+    id: "broken-heart",
+    kind: "brokenHeart",
+    startSec: 25.8,
+    endSec: 46.3,
+    // Zigzag fracture draws right on "don't break my heart"
+    accentSec: 27.5,
+  },
+  {
+    id: "verse-rain",
+    kind: "rainLines",
+    startSec: 46.6,
+    endSec: 61.8,
+  },
+  {
+    id: "hope-star",
+    kind: "hopeStar",
+    startSec: 61.6,
+    endSec: 66.2,
+  },
+  {
+    id: "mended-heart",
+    kind: "mendedHeart",
+    startSec: 66.3,
+    endSec: 78.9,
   },
 ];
 
@@ -191,12 +255,12 @@ export interface ResolvedSceneState {
   previousScene: SceneDefinition | null;
   /** Eased 0..1 transition progress from previousScene to scene */
   transitionProgress: number;
-  /** Horizontal position in % of content screen width */
   characterX: number;
-  /** Vertical pelvis root position in px inside content screen */
   characterY: number;
   characterScale: number;
   facing: "left" | "right";
+  gazeOffset: { x: number; y: number };
+  showHeadphones: boolean;
   volumeBase: number;
   /** False during scheduled pause holds; true otherwise */
   isPlaying: boolean;
@@ -232,7 +296,6 @@ export const getAllUiPressEvents = (fps: number): ButtonPressEvent[] => {
         button: moment.button,
         pressFrame: Math.round(moment.time * fps),
       });
-      // When a pause hold ends within the MV, trigger a second press to resume playback
       if (moment.pauseDurationSeconds && moment.time + moment.pauseDurationSeconds < 89.8) {
         events.push({
           button: moment.button,
@@ -273,7 +336,7 @@ export const getSceneStateAtFrame = (
   const scene = SCENES[index];
   const previousScene = index > 0 ? SCENES[index - 1] : null;
 
-  const transitionSec = scene.transitionSec ?? 0.5;
+  const transitionSec = scene.transitionSec ?? 0.75;
   const elapsedInScene = Math.max(0, timeSeconds - scene.startSec);
 
   const transitionProgress =
@@ -285,7 +348,6 @@ export const getSceneStateAtFrame = (
         })
       : 1;
 
-  // Target horizontal position (supports walking travel across scene duration)
   const sceneDuration = Math.max(0.01, scene.endSec - scene.startSec);
   const targetX =
     scene.characterEndX !== undefined
@@ -300,44 +362,58 @@ export const getSceneStateAtFrame = (
         )
       : scene.characterX;
 
-  const targetScale = scene.characterScale ?? 1;
+  const targetScale = scene.characterScale ?? HERO_SCALE;
+  const targetGazeX = scene.gazeX ?? 0;
+  const targetGazeY = scene.gazeY ?? 0;
 
-  const characterX =
-    previousScene && transitionProgress < 1
-      ? interpolate(transitionProgress, [0, 1], [getSceneEndingX(previousScene), targetX], {
+  const isTransitioning = previousScene !== null && transitionProgress < 1;
+
+  const characterX = isTransitioning
+    ? interpolate(transitionProgress, [0, 1], [getSceneEndingX(previousScene), targetX], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : targetX;
+
+  const characterY = isTransitioning
+    ? interpolate(transitionProgress, [0, 1], [previousScene.characterY, scene.characterY], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : scene.characterY;
+
+  const characterScale = isTransitioning
+    ? interpolate(
+        transitionProgress,
+        [0, 1],
+        [previousScene.characterScale ?? HERO_SCALE, targetScale],
+        {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
-        })
-      : targetX;
+        },
+      )
+    : targetScale;
 
-  const characterY =
-    previousScene && transitionProgress < 1
-      ? interpolate(transitionProgress, [0, 1], [previousScene.characterY, scene.characterY], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        })
-      : scene.characterY;
+  const gazeX = isTransitioning
+    ? interpolate(transitionProgress, [0, 1], [previousScene.gazeX ?? 0, targetGazeX], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : targetGazeX;
 
-  const characterScale =
-    previousScene && transitionProgress < 1
-      ? interpolate(
-          transitionProgress,
-          [0, 1],
-          [previousScene.characterScale ?? 1, targetScale],
-          {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          },
-        )
-      : targetScale;
+  const gazeY = isTransitioning
+    ? interpolate(transitionProgress, [0, 1], [previousScene.gazeY ?? 0, targetGazeY], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : targetGazeY;
 
-  const volumeBase =
-    previousScene && transitionProgress < 1
-      ? interpolate(transitionProgress, [0, 1], [previousScene.volumeBase, scene.volumeBase], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        })
-      : scene.volumeBase;
+  const volumeBase = isTransitioning
+    ? interpolate(transitionProgress, [0, 1], [previousScene.volumeBase, scene.volumeBase], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : scene.volumeBase;
 
   return {
     scene,
@@ -347,6 +423,8 @@ export const getSceneStateAtFrame = (
     characterY,
     characterScale,
     facing: scene.facing,
+    gazeOffset: { x: gazeX, y: gazeY },
+    showHeadphones: scene.showHeadphones ?? false,
     volumeBase,
     isPlaying: !isPausedAtTime(timeSeconds),
   };
