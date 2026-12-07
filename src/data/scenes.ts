@@ -16,6 +16,8 @@ export interface SceneDefinition {
   id: string;
   /** Human-readable section name (INTRO, VERSE, CHORUS, etc.) */
   label: string;
+  /** Short monochrome tag for the top-left sketchbook micro-header */
+  sectionTag: string;
   /** Section start time in seconds (inclusive, 0..90s) */
   startSec: number;
   /** Section end time in seconds (exclusive, 0..90s) */
@@ -35,8 +37,10 @@ export interface SceneDefinition {
   /** Head crosshair gaze shift (y < 0 gazes up at lyrics/stars, y > 0 looks down) */
   gazeX?: number;
   gazeY?: number;
-  /** Show minimalist hand-drawn headphones on the character's head */
+  /** Show minimalist hand-drawn headphones on the character's head (always true — character identity) */
   showHeadphones?: boolean;
+  /** Subtle pulsing sound-wave arcs beside the headphone cup during chorus peaks */
+  showHeadphoneWaves?: boolean;
   /** Doodle density multiplier for beats.json */
   doodleDensity: number;
   /** Base volume slider level (0..1) */
@@ -49,17 +53,18 @@ export interface SceneDefinition {
 
 /**
  * Lo-Fi Seated Storytelling Arc (Opsi 1 + Opsi 3) for Ali Gatie - "It's You" (00:05 - 01:35).
- * The character stays grounded on the bottom-right screen ledge like referensi.png,
- * expressing every lyric through calm posture shifts, gaze direction, and minimalist symbols.
+ * The character leans snugly against the bottom-right corner of the content screen frame
+ * wearing its signature headphones permanently, reacting subtly to every lyric and mood.
  */
-const SEATED_X = 70;
-const SEATED_Y = 792;
-const HERO_SCALE = 1.52;
+const SEATED_X = 85;
+const SEATED_Y = 791;
+const HERO_SCALE = 1.54;
 
 export const SCENES: readonly SceneDefinition[] = [
   {
     id: "intro",
-    label: "INTRO (Calm ledge sit, headphones on)",
+    label: "INTRO (Leaning calmly against right frame corner)",
+    sectionTag: "01 // INTRO",
     startSec: 0,
     endSec: 5.45,
     pose: "sittingRelaxed",
@@ -70,6 +75,7 @@ export const SCENES: readonly SceneDefinition[] = [
     gazeX: -2,
     gazeY: -1,
     showHeadphones: true,
+    showHeadphoneWaves: false,
     doodleDensity: 0.65,
     volumeBase: 0.42,
     transitionSec: 0,
@@ -78,6 +84,7 @@ export const SCENES: readonly SceneDefinition[] = [
   {
     id: "chorus-1a",
     label: "CHORUS 1A (It's you, it's always you — listening, gazing up)",
+    sectionTag: "02 // CHORUS",
     startSec: 5.45,
     endSec: 15.5,
     pose: "sittingListening",
@@ -88,6 +95,7 @@ export const SCENES: readonly SceneDefinition[] = [
     gazeX: -3,
     gazeY: -7,
     showHeadphones: true,
+    showHeadphoneWaves: true,
     doodleDensity: 1.25,
     volumeBase: 0.56,
     transitionSec: 0.75,
@@ -95,6 +103,7 @@ export const SCENES: readonly SceneDefinition[] = [
   {
     id: "chorus-1b",
     label: "CHORUS 1B (Nobody feels like you — hand softly over heart)",
+    sectionTag: "02 // CHORUS",
     startSec: 15.5,
     endSec: 25.6,
     pose: "sittingHandOnHeart",
@@ -105,6 +114,7 @@ export const SCENES: readonly SceneDefinition[] = [
     gazeX: -2,
     gazeY: -6,
     showHeadphones: true,
+    showHeadphoneWaves: true,
     doodleDensity: 1.2,
     volumeBase: 0.6,
     transitionSec: 0.85,
@@ -112,6 +122,7 @@ export const SCENES: readonly SceneDefinition[] = [
   {
     id: "hook-1a",
     label: "HOOK 1A (Please don't break my heart — curling up, heart cracks)",
+    sectionTag: "03 // HOOK",
     startSec: 25.6,
     endSec: 36.3,
     pose: "sittingCurled",
@@ -121,7 +132,8 @@ export const SCENES: readonly SceneDefinition[] = [
     characterScale: HERO_SCALE,
     gazeX: -1,
     gazeY: 7,
-    showHeadphones: false,
+    showHeadphones: true,
+    showHeadphoneWaves: false,
     doodleDensity: 0.45,
     volumeBase: 0.48,
     transitionSec: 0.9,
@@ -129,6 +141,7 @@ export const SCENES: readonly SceneDefinition[] = [
   {
     id: "hook-1b",
     label: "HOOK 1B (I am delicate — quiet stillness + pause beat)",
+    sectionTag: "03 // HOOK",
     startSec: 36.3,
     endSec: 46.5,
     pose: "sittingCurled",
@@ -138,7 +151,8 @@ export const SCENES: readonly SceneDefinition[] = [
     characterScale: HERO_SCALE,
     gazeX: -1,
     gazeY: 8,
-    showHeadphones: false,
+    showHeadphones: true,
+    showHeadphoneWaves: false,
     doodleDensity: 0.35,
     volumeBase: 0.4,
     transitionSec: 0.6,
@@ -148,6 +162,7 @@ export const SCENES: readonly SceneDefinition[] = [
   {
     id: "verse-1a",
     label: "VERSE 1A (I've been broken / still hurtin' inside — quiet pencil rain)",
+    sectionTag: "04 // VERSE",
     startSec: 46.5,
     endSec: 61.5,
     pose: "sittingRelaxed",
@@ -157,7 +172,8 @@ export const SCENES: readonly SceneDefinition[] = [
     characterScale: HERO_SCALE,
     gazeX: -2,
     gazeY: 5,
-    showHeadphones: false,
+    showHeadphones: true,
+    showHeadphoneWaves: false,
     doodleDensity: 0.25,
     volumeBase: 0.34,
     transitionSec: 1.0,
@@ -165,6 +181,7 @@ export const SCENES: readonly SceneDefinition[] = [
   {
     id: "verse-1b",
     label: "VERSE 1B (But if it's you then I'll try — reaching gently toward hope star)",
+    sectionTag: "04 // VERSE",
     startSec: 61.5,
     endSec: 66.15,
     pose: "sittingReaching",
@@ -174,7 +191,8 @@ export const SCENES: readonly SceneDefinition[] = [
     characterScale: HERO_SCALE,
     gazeX: -4,
     gazeY: -8,
-    showHeadphones: false,
+    showHeadphones: true,
+    showHeadphoneWaves: false,
     doodleDensity: 0.65,
     volumeBase: 0.5,
     transitionSec: 0.9,
@@ -184,6 +202,7 @@ export const SCENES: readonly SceneDefinition[] = [
   {
     id: "chorus-2a",
     label: "CHORUS 2A (It's you, it's always you — mended heart, hand on chest)",
+    sectionTag: "05 // CHORUS",
     startSec: 66.15,
     endSec: 78.7,
     pose: "sittingHandOnHeart",
@@ -194,6 +213,7 @@ export const SCENES: readonly SceneDefinition[] = [
     gazeX: -3,
     gazeY: -7,
     showHeadphones: true,
+    showHeadphoneWaves: true,
     doodleDensity: 1.45,
     volumeBase: 0.68,
     transitionSec: 0.8,
@@ -201,6 +221,7 @@ export const SCENES: readonly SceneDefinition[] = [
   {
     id: "chorus-2b-outro",
     label: "CHORUS 2B / OUTRO (Full-circle calm return + pause at end)",
+    sectionTag: "06 // OUTRO",
     startSec: 78.7,
     endSec: 90,
     pose: "sittingRelaxed",
@@ -211,6 +232,7 @@ export const SCENES: readonly SceneDefinition[] = [
     gazeX: -2,
     gazeY: -2,
     showHeadphones: true,
+    showHeadphoneWaves: false,
     doodleDensity: 0.85,
     volumeBase: 0.44,
     transitionSec: 1.0,
@@ -261,6 +283,8 @@ export interface ResolvedSceneState {
   facing: "left" | "right";
   gazeOffset: { x: number; y: number };
   showHeadphones: boolean;
+  showHeadphoneWaves: boolean;
+  sectionTag: string;
   volumeBase: number;
   /** False during scheduled pause holds; true otherwise */
   isPlaying: boolean;
@@ -424,7 +448,9 @@ export const getSceneStateAtFrame = (
     characterScale,
     facing: scene.facing,
     gazeOffset: { x: gazeX, y: gazeY },
-    showHeadphones: scene.showHeadphones ?? false,
+    showHeadphones: scene.showHeadphones ?? true,
+    showHeadphoneWaves: scene.showHeadphoneWaves ?? false,
+    sectionTag: scene.sectionTag,
     volumeBase,
     isPlaying: !isPausedAtTime(timeSeconds),
   };

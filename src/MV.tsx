@@ -8,7 +8,7 @@ import { Doodles } from "./components/Doodles";
 import { Lyrics } from "./components/Lyrics";
 import { PlayerFrame } from "./components/PlayerFrame";
 import { ProgressBar } from "./components/ProgressBar";
-import { StoryPropsLayer } from "./components/StoryProps";
+import { ScreenAtmosphere, StoryPropsLayer } from "./components/StoryProps";
 import { VolumeSlider } from "./components/VolumeSlider";
 import { AUDIO_FILE, PLAYER_LAYOUT, SONG_START_SECONDS } from "./config";
 import {
@@ -92,6 +92,13 @@ export const MV: React.FC<MVProps> = ({
           </>
         }
       >
+        {/* Subtle monochrome sketchbook atmosphere, section micro-bar & leaning contact shadow */}
+        <ScreenAtmosphere
+          sectionTag={uiSceneState.sectionTag}
+          isPlaying={effectiveIsPlaying}
+          enableBoil={enableBoil}
+        />
+
         {/* Background storytelling symbols (cracked heart, pencil rain, hope star, mended heart) */}
         <StoryPropsLayer cues={STORY_CUES} enableBoil={enableBoil} />
 
@@ -104,7 +111,7 @@ export const MV: React.FC<MVProps> = ({
         {/* Upper-screen hand-drawn synced lyrics filling the negative space */}
         <Lyrics enableBoil={enableBoil} />
 
-        {/* Foreground hand-drawn character (8 fps stepped, joint-interpolated poses, wrapped in <Boil>) */}
+        {/* Foreground hand-drawn character (8 fps stepped, leaning against right frame corner, permanent headphones) */}
         <div
           style={{
             position: "absolute",
@@ -122,6 +129,9 @@ export const MV: React.FC<MVProps> = ({
               facing={charSceneState.facing}
               gazeOffset={charSceneState.gazeOffset}
               showHeadphones={charSceneState.showHeadphones}
+              showHeadphoneWaves={
+                charSceneState.showHeadphoneWaves && effectiveIsPlaying
+              }
               scale={charScale}
               enableIdle
             />

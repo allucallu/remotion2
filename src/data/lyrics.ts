@@ -9,8 +9,10 @@ export interface LyricWord {
   start: number;
   /** Word end time in seconds relative to MV start */
   end: number;
-  /** Highlight key emotional words with a hand-drawn ink underline */
+  /** Highlight key emotional words with expressive Caveat brush weight */
   emphasis?: boolean;
+  /** Hand-drawn ink accent style for emphasized words (defaults to "underline") */
+  highlight?: "underline" | "circle";
 }
 
 export interface LyricLine {
@@ -21,6 +23,8 @@ export interface LyricLine {
   end: number;
   /** Optional small subtitle / header above the line (e.g. song title during intro) */
   kicker?: string;
+  /** Optional micro-caption below intro title */
+  subcaption?: string;
   /** Words in reading order */
   words: readonly LyricWord[];
 }
@@ -32,9 +36,10 @@ export const LYRIC_LINES: readonly LyricLine[] = [
     start: 0.5,
     end: 5.2,
     kicker: "ALI GATIE",
+    subcaption: "00:05  —  01:35  •  SIDE A",
     words: [
       { text: "It's", start: 0.7, end: 1.4 },
-      { text: "You", start: 1.2, end: 5.0, emphasis: true },
+      { text: "You", start: 1.2, end: 5.0, emphasis: true, highlight: "underline" },
     ],
   },
 
@@ -112,7 +117,7 @@ export const LYRIC_LINES: readonly LyricLine[] = [
       { text: "don't", start: 27.2, end: 27.52 },
       { text: "break", start: 27.52, end: 27.84 },
       { text: "my", start: 27.84, end: 28.4 },
-      { text: "heart,", start: 28.4, end: 28.86, emphasis: true },
+      { text: "heart,", start: 28.4, end: 28.86, emphasis: true, highlight: "circle" },
       { text: "don't", start: 29.06, end: 29.74 },
       { text: "tear", start: 29.74, end: 30.06 },
       { text: "me", start: 30.06, end: 30.76 },
@@ -148,7 +153,7 @@ export const LYRIC_LINES: readonly LyricLine[] = [
       { text: "again,", start: 38.12, end: 38.74 },
       { text: "I", start: 39.04, end: 39.7 },
       { text: "am", start: 39.7, end: 40.1 },
-      { text: "delicate", start: 40.1, end: 41.24, emphasis: true },
+      { text: "delicate", start: 40.1, end: 41.24, emphasis: true, highlight: "circle" },
     ],
   },
   {
@@ -237,7 +242,7 @@ export const LYRIC_LINES: readonly LyricLine[] = [
       { text: "you", start: 65.1, end: 65.42, emphasis: true },
       { text: "then", start: 65.42, end: 65.76 },
       { text: "I'll", start: 65.76, end: 66.08 },
-      { text: "try", start: 66.08, end: 66.12, emphasis: true },
+      { text: "try", start: 66.08, end: 66.12, emphasis: true, highlight: "circle" },
     ],
   },
 

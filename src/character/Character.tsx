@@ -35,8 +35,10 @@ export interface CharacterProps {
   facing?: "left" | "right";
   /** Subtle crosshair gaze shift (y < 0 looks up at lyrics/stars, y > 0 looks down) */
   gazeOffset?: { x: number; y: number };
-  /** Show minimalist hand-drawn headphones anchored to the head */
+  /** Show minimalist hand-drawn headphones anchored to the head (default true — character identity) */
   showHeadphones?: boolean;
+  /** Subtle pulsing sound-wave arcs beside the headphone earcup during musical peaks */
+  showHeadphoneWaves?: boolean;
   /** Uniform scale multiplier (1 = ~300px standing height, ~35% of screenHeight) */
   scale?: number;
   /** Quantized animation fps (default 8 fps) */
@@ -59,6 +61,7 @@ interface RigPassProps {
   mode: "halo" | "body";
   gazeOffset?: { x: number; y: number };
   showHeadphones?: boolean;
+  showHeadphoneWaves?: boolean;
 }
 
 const renderPartFill = (key: PartKey, mode: "halo" | "body") => {
@@ -137,7 +140,8 @@ const CharacterRigPass: React.FC<RigPassProps> = ({
   pose,
   mode,
   gazeOffset,
-  showHeadphones = false,
+  showHeadphones = true,
+  showHeadphoneWaves = false,
 }) => {
   const rootTransform = `translate(${pose.rootX}, ${pose.rootY}) rotate(${pose.rootRotate})`;
   const torsoTransform = `rotate(${pose.torso})`;
@@ -202,31 +206,31 @@ const CharacterRigPass: React.FC<RigPassProps> = ({
         mode={mode}
       />
 
-      {/* 5. Head (round mannequin silhouette + curved crosshair, no face, optional headphones) */}
+      {/* 5. Head (round mannequin silhouette + curved crosshair, no face, permanent signature headphones) */}
       <g transform={torsoTransform}>
         <g transform={neckTransform}>
           <g transform={headTransform}>
             {showHeadphones && mode === "halo" ? (
               <>
                 <path
-                  d={HEADPHONE_PATHS.band}
+                  d={HEADPHONE_PATHS.bandOuter}
                   fill="none"
                   stroke={CHARACTER_STYLE.haloColor}
-                  strokeWidth={CHARACTER_STYLE.haloStrokeWidth * 0.75}
+                  strokeWidth={CHARACTER_STYLE.haloStrokeWidth * 0.85}
                   strokeLinecap="round"
                 />
                 <path
                   d={HEADPHONE_PATHS.cupFarFill}
                   fill={CHARACTER_STYLE.haloColor}
                   stroke={CHARACTER_STYLE.haloColor}
-                  strokeWidth={CHARACTER_STYLE.haloStrokeWidth * 0.7}
+                  strokeWidth={CHARACTER_STYLE.haloStrokeWidth * 0.72}
                   strokeLinejoin="round"
                 />
                 <path
                   d={HEADPHONE_PATHS.cupNearFill}
                   fill={CHARACTER_STYLE.haloColor}
                   stroke={CHARACTER_STYLE.haloColor}
-                  strokeWidth={CHARACTER_STYLE.haloStrokeWidth * 0.7}
+                  strokeWidth={CHARACTER_STYLE.haloStrokeWidth * 0.72}
                   strokeLinejoin="round"
                 />
               </>
@@ -235,7 +239,7 @@ const CharacterRigPass: React.FC<RigPassProps> = ({
             {showHeadphones && mode === "body" ? (
               <path
                 d={HEADPHONE_PATHS.cupFarFill}
-                fill="#E8E8E8"
+                fill="#404040"
                 stroke={CHARACTER_STYLE.outlineColor}
                 strokeWidth={CHARACTER_STYLE.outlineWidth}
                 strokeLinejoin="round"
@@ -258,20 +262,62 @@ const CharacterRigPass: React.FC<RigPassProps> = ({
                 ))}
                 {showHeadphones ? (
                   <>
+                    {/* Dangling headphone wire behind near cup */}
                     <path
-                      d={HEADPHONE_PATHS.band}
+                      d={HEADPHONE_PATHS.cord}
                       fill="none"
                       stroke={CHARACTER_STYLE.outlineColor}
-                      strokeWidth={4.4}
+                      strokeWidth={2.2}
+                      strokeLinecap="round"
+                    />
+                    {/* Chunky padded headband */}
+                    <path
+                      d={HEADPHONE_PATHS.bandOuter}
+                      fill="none"
+                      stroke={CHARACTER_STYLE.outlineColor}
+                      strokeWidth={5.2}
                       strokeLinecap="round"
                     />
                     <path
+                      d={HEADPHONE_PATHS.bandInner}
+                      fill="none"
+                      stroke="#FFFFFF"
+                      strokeWidth={2.2}
+                      strokeLinecap="round"
+                    />
+                    {/* Iconic dark-accented monochrome near earcup */}
+                    <path
                       d={HEADPHONE_PATHS.cupNearFill}
-                      fill="#E8E8E8"
+                      fill="#383838"
                       stroke={CHARACTER_STYLE.outlineColor}
                       strokeWidth={CHARACTER_STYLE.outlineWidth}
                       strokeLinejoin="round"
                     />
+                    <path
+                      d={HEADPHONE_PATHS.cupNearDetail}
+                      fill="none"
+                      stroke="#E0E0E0"
+                      strokeWidth={2.2}
+                      strokeLinecap="round"
+                    />
+                    {showHeadphoneWaves ? (
+                      <>
+                        <path
+                          d={HEADPHONE_PATHS.waveInner}
+                          fill="none"
+                          stroke={CHARACTER_STYLE.outlineColor}
+                          strokeWidth={2.4}
+                          strokeLinecap="round"
+                        />
+                        <path
+                          d={HEADPHONE_PATHS.waveOuter}
+                          fill="none"
+                          stroke="#666666"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                        />
+                      </>
+                    ) : null}
                   </>
                 ) : null}
               </>
@@ -306,7 +352,8 @@ export const Character: React.FC<CharacterProps> = ({
   walkCyclesPerSecond = 0.85,
   facing = "left",
   gazeOffset,
-  showHeadphones = false,
+  showHeadphones = true,
+  showHeadphoneWaves = false,
   scale = 1,
   steppedFps = CHARACTER_ANIMATION_FPS,
   frame: frameOverride,
@@ -379,6 +426,7 @@ export const Character: React.FC<CharacterProps> = ({
             mode="halo"
             gazeOffset={gazeOffset}
             showHeadphones={showHeadphones}
+            showHeadphoneWaves={showHeadphoneWaves}
           />
         </g>
 
@@ -388,6 +436,7 @@ export const Character: React.FC<CharacterProps> = ({
           mode="body"
           gazeOffset={gazeOffset}
           showHeadphones={showHeadphones}
+          showHeadphoneWaves={showHeadphoneWaves}
         />
       </g>
     </svg>

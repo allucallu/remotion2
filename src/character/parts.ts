@@ -258,15 +258,26 @@ export const getHeadCrosshairPaths = (
 };
 
 /**
- * Minimalist hand-drawn monochrome doodle headphones anchored to the head bone.
+ * Signature hand-drawn monochrome doodle headphones permanently anchored to the head bone.
+ * Includes a double-lined padded headband, cushioned earcups, subtle inner cup detail,
+ * and a tiny sketchy headphone cord draping naturally downward.
  */
 export const HEADPHONE_PATHS = {
-  /** Over-the-head band curving loosely around top of skull */
-  band: "M -34 -37 C -36 -74, 34 -76, 36 -37",
-  /** Near ear-cup (right side of head, visible in 3/4 view) */
+  /** Outer headband arc curving snugly over top of skull */
+  bandOuter: "M -36 -36 C -39 -79, 37 -81, 39 -36",
+  /** Inner headband cushion line for chunky iconic headphone silhouette */
+  bandInner: "M -28 -55 C -16 -72, 18 -73, 30 -55",
+  /** Near padded ear-cup (right side of head, prominent in 3/4 view) */
   cupNearFill:
-    "M 26 -46 C 34 -47, 42 -40, 41 -30 C 40 -21, 33 -16, 25 -18 C 21 -25, 21 -38, 26 -46 Z",
-  /** Far ear-cup peeking softly on the left edge */
+    "M 24 -49 C 35 -51, 45 -43, 44 -30 C 43 -18, 34 -12, 24 -15 C 18 -23, 18 -40, 24 -49 Z",
+  /** Subtle inner cushion detail on near earcup */
+  cupNearDetail: "M 32 -42 C 37 -41, 39 -34, 38 -27 C 37 -22, 34 -20, 31 -21",
+  /** Far ear-cup peeking cleanly on the left side of head */
   cupFarFill:
-    "M -36 -43 C -42 -41, -43 -27, -36 -22 C -32 -27, -32 -37, -36 -43 Z",
+    "M -36 -45 C -44 -43, -45 -25, -36 -19 C -31 -25, -31 -38, -36 -45 Z",
+  /** Cute loose headphone wire dangling softly from near earcup */
+  cord: "M 31 -14 C 33 -1, 24 10, 29 24 C 32 32, 26 39, 22 44",
+  /** Optional subtle sound wave arcs pulsing beside the earcup during chorus */
+  waveInner: "M 49 -38 C 54 -33, 54 -25, 49 -20",
+  waveOuter: "M 56 -44 C 63 -36, 63 -22, 56 -14",
 } as const;

@@ -62,18 +62,18 @@ export const POSES: Record<StaticPoseName, CharacterPose> = {
     lowerLegR: -112,
   },
 
-  // Relaxed seated pose on screen ledge (near hand braced behind like referensi.png)
+  // Relaxed seated pose leaning snugly against the right frame corner (like referensi.png)
   sittingRelaxed: {
     rootX: 0,
     rootY: 36,
     rootRotate: 0,
-    torso: 11,
-    neck: -3,
-    head: -4,
-    upperArmL: 26,
+    torso: 14,
+    neck: -4,
+    head: -5,
+    upperArmL: 28,
     lowerArmL: 18,
-    upperArmR: -19,
-    lowerArmR: 12,
+    upperArmR: -14,
+    lowerArmR: 8,
     upperLegL: 102,
     lowerLegL: -88,
     upperLegR: 112,

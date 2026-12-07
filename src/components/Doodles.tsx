@@ -306,14 +306,23 @@ const createDoodleSpec = (
     kindOverride ??
     (isCompanion ? COMPANION_KINDS[kindIndex] : DOODLE_KINDS[kindIndex]);
 
-  // Frame the mid-left and mid-right space between the top lyrics and bottom hero character
-  const useRightSide = random(`${seedKey}-zone`) > 0.62;
-  const xPercent = useRightSide
-    ? 68 + random(`${seedKey}-x`) * 22
-    : 12 + random(`${seedKey}-x`) * 26;
-  const yPercent = useRightSide
-    ? 34 + random(`${seedKey}-y`) * 24
-    : 34 + random(`${seedKey}-y`) * 34;
+  // Three clean spatial pockets avoiding top lyrics (<34%) and hero StoryProp zone (x 23-41%, y 47-67%)
+  const zoneRoll = random(`${seedKey}-zone`);
+  let xPercent: number;
+  let yPercent: number;
+  if (zoneRoll < 0.36) {
+    // Pocket A: far-left and lower-left flank
+    xPercent = 9 + random(`${seedKey}-x`) * 12;
+    yPercent = 40 + random(`${seedKey}-y`) * 38;
+  } else if (zoneRoll < 0.72) {
+    // Pocket B: center-right musical bridge between story prop and leaning character
+    xPercent = 48 + random(`${seedKey}-x`) * 15;
+    yPercent = 38 + random(`${seedKey}-y`) * 24;
+  } else {
+    // Pocket C: rising gently from the character's headphones toward the upper-right margin
+    xPercent = 72 + random(`${seedKey}-x`) * 18;
+    yPercent = 34 + random(`${seedKey}-y`) * 16;
+  }
 
   const strengthScale =
     strength === "strong" ? 1.38 : strength === "normal" ? 1.08 : 0.82;
