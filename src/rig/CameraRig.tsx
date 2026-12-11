@@ -1,356 +1,248 @@
 import React from "react";
-import { interpolate } from "remotion";
-import { noise2D } from "@remotion/noise";
-import { ACT_FRAMES, EASINGS, VIDEO_CONFIG } from "../presets/mvConfig";
+import { Easing, interpolate } from "remotion";
+import { SAFE_CENTER } from "../presets/mvConfig";
+import { CamWaypoint } from "../presets/worldMap";
 import { getImpactShake, getKickPulse, getSnarePulse } from "./beatHelpers";
 
-export interface CameraPose {
+const WHIP = Easing.bezier(0.85, 0, 0.15, 1);
+const DRIFT = Easing.bezier(0.32, 0.04, 0.68, 0.96);
+
+export interface SampledCamera {
+  frame: number;
   x: number;
   y: number;
-  z: number;
-  rotateX: number;
-  rotateY: number;
-  rotateZ: number;
-  blurX: number;
-  blurY: number;
+  scale: number;
+  rotZ: number;
+  rotX: number;
+  rotY: number;
 }
 
 /**
- * Evaluates the deterministic base trajectory of the Virtual Camera Rig
- * across all 6 continuous acts (no PowerPoint fade cuts).
+ * World-Space Waypoint Camera sampler (follows tiktok-mograph-mv SKILL.md blueprint).
+ * Uses steep S-curve WHIP (0.85, 0, 0.15, 1) on inter-station travels and smooth
+ * organic curved drift during hold intervals.
  */
-function evaluateBaseCamera(frame: number): Omit<CameraPose, "blurX" | "blurY"> {
-  let x = 0;
-  let y = 0;
-  let z = 0;
-  let rotateX = 0;
-  let rotateY = 0;
-  let rotateZ = 0;
-
-  // ACT 0 (f0..f203): Pre-drop riser — steady push-in with rhythmic anticipation pull-back right before drop
-  if (frame < ACT_FRAMES.drop1) {
-    const push = interpolate(frame, [0, 184], [-140, 26], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    const anticipationPull = interpolate(frame, [184, 202], [0, -75], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.anticipation,
-    });
-    z = push + anticipationPull;
-    y = interpolate(frame, [0, 202], [28, -14], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    rotateZ = interpolate(frame, [0, 184, 202], [-2.2, 0.8, -3.4], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
+export function sampleCamera(frame: number, wps: CamWaypoint[]): SampledCamera {
+  if (frame <= wps[0].frame) {
+    const first = wps[0];
+    return {
+      frame,
+      x: first.x,
+      y: first.y,
+      scale: first.scale,
+      rotZ: first.rotZ,
+      rotX: first.rotX ?? 0,
+      rotY: first.rotY ?? 0,
+    };
   }
-  // ACT 1 (f203..f540): Drop 1 Explosion + Continuous Diagonal Paper-Zine Glide -> Whip-Pan exit
-  else if (frame < ACT_FRAMES.act2Start) {
-    // Immediate drop punch arrival
-    const dropBurstZ = interpolate(frame, [203, 224], [115, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.punchIn,
-    });
-    // Smooth glide from "All I wanna be" -> "ever wanna be" -> "somebody to you"
-    const glideY = interpolate(frame, [203, 355, 445, 526], [30, -18, 22, -8], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    const glideRotZ = interpolate(frame, [203, 315, 450, 528], [-3.2, 2.2, -1.8, 1.2], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    // Horizontal whip-pan launch into Act 2 (f528..f540)
-    const whipExitX = interpolate(frame, [528, 540], [0, -920], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.whip,
-    });
-    x = whipExitX;
-    y = glideY;
-    z = dropBurstZ + interpolate(frame, [224, 528], [-15, 42], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    rotateZ = glideRotZ + interpolate(frame, [528, 540], [0, -4.5], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.whip,
-    });
-  }
-  // ACT 2 (f540..f898): Whip-Pan arrival -> 3D Orbit-Tilt Marquee & Perspective Floor -> Z-Zoom-Through Exit
-  else if (frame < ACT_FRAMES.act3Start) {
-    const whipEnterX = interpolate(frame, [540, 554], [920, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.punchIn,
-    });
-    // 3D Orbit-Tilt during Marquee & Payoff
-    rotateY = interpolate(frame, [554, 675, 790, 876], [-9, 8, -7, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    rotateX = interpolate(frame, [554, 710, 825, 876], [4.5, -3.5, 6.5, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    rotateZ = interpolate(frame, [540, 558, 740, 876], [4.2, -1.2, 2.0, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    // Z-Axis Zoom-Through into Act 3 Dark Inversion (f880..f898)
-    const zoomExitZ = interpolate(frame, [880, 898], [0, 620], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.whip,
-    });
-    x = whipEnterX;
-    y = interpolate(frame, [554, 775, 880], [16, -24, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    z =
-      interpolate(frame, [554, 880], [-25, 45], {
-        extrapolateLeft: "clamp",
-        extrapolateRight: "clamp",
-        easing: EASINGS.glide,
-      }) + zoomExitZ;
-  }
-  // ACT 3 (f898..f1199): Z-Zoom arrival into Dark Ink Inversion -> Slam -> Vertical Whip-Pan Up
-  else if (frame < ACT_FRAMES.act4Start) {
-    const zoomEnterZ = interpolate(frame, [898, 916], [-360, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.punchIn,
-    });
-    const slamPushZ = interpolate(frame, [1130, 1146, 1188], [0, 82, 25], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.punchIn,
-    });
-    const climbY = interpolate(frame, [916, 1050, 1132, 1189], [20, -14, 16, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    // Vertical whip-pan exit upwards into Act 4 (f1189..f1199)
-    const whipUpY = interpolate(frame, [1189, 1199], [0, -1250], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.whip,
-    });
-    y = climbY + whipUpY;
-    z = zoomEnterZ + slamPushZ;
-    rotateZ = interpolate(frame, [898, 995, 1132, 1189], [3.2, -2.5, 2.8, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    rotateY = interpolate(frame, [916, 1060, 1132], [5, -6, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-  }
-  // ACT 4 (f1199..f1534): Vertical Whip-Pan arrival -> Escalating Anthem -> Max Peak Vermilion Explosion
-  else if (frame < ACT_FRAMES.act5Start) {
-    const whipEnterY = interpolate(frame, [1199, 1213], [1250, 0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.punchIn,
-    });
-    const preClimaxPull = interpolate(frame, [1448, 1463], [0, -80], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.anticipation,
-    });
-    const climaxBurstZ = interpolate(frame, [1463, 1482, 1534], [0, 120, 20], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.punchIn,
-    });
-    y = whipEnterY + interpolate(frame, [1213, 1460], [18, -18], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    z =
-      interpolate(frame, [1213, 1448], [-30, 35], {
-        extrapolateLeft: "clamp",
-        extrapolateRight: "clamp",
-        easing: EASINGS.glide,
-      }) +
-      preClimaxPull +
-      climaxBurstZ;
-    rotateZ = interpolate(frame, [1199, 1320, 1463, 1534], [-2.5, 2.4, -3.5, 1.0], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    rotateX = interpolate(frame, [1463, 1495, 1534], [0, 5.5, 1.5], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-  }
-  // ACT 5 (f1534..f1835): Smooth Z-Axis Pull-Back -> "YEAH YOU!" Echo -> Editorial Colophon Drift
-  else {
-    const pullBackZ = interpolate(frame, [1534, 1575, 1835], [140, -10, -95], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    z = pullBackZ;
-    y = interpolate(frame, [1534, 1680, 1835], [-16, 12, -18], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
-    rotateZ = interpolate(frame, [1534, 1652, 1835], [1.4, -2.2, 1.2], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: EASINGS.glide,
-    });
+  const last = wps[wps.length - 1];
+  if (frame >= last.frame) {
+    return {
+      frame,
+      x: last.x,
+      y: last.y,
+      scale: last.scale,
+      rotZ: last.rotZ,
+      rotX: last.rotX ?? 0,
+      rotY: last.rotY ?? 0,
+    };
   }
 
-  // Anti-dead-frame continuous organic micro-drift (deterministic simplex noise)
-  const t = frame / VIDEO_CONFIG.fps;
-  const driftX = noise2D("cam-x", t * 0.42, 0) * 14;
-  const driftY = noise2D("cam-y", 0, t * 0.38) * 14;
-  const driftRot = noise2D("cam-r", t * 0.33, 1.7) * 1.15;
+  let i = 0;
+  while (i < wps.length - 2 && frame > wps[i + 1].frame) i++;
+  const a = wps[i];
+  const b = wps[i + 1];
 
-  // Beat-reactive Z-punch on kicks & micro-tilt on snares
+  const isWhip = (a.mode ?? "whip") === "whip";
+  const t = interpolate(frame, [a.frame, b.frame], [0, 1], {
+    easing: isWhip ? WHIP : DRIFT,
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const lerp = (u: number, v: number) => u + (v - u) * t;
+  return {
+    frame,
+    x: lerp(a.x, b.x),
+    y: lerp(a.y, b.y),
+    scale: lerp(a.scale, b.scale),
+    rotZ: lerp(a.rotZ, b.rotZ),
+    rotX: lerp(a.rotX ?? 0, b.rotX ?? 0),
+    rotY: lerp(a.rotY ?? 0, b.rotY ?? 0),
+  };
+}
+
+export interface CameraFrameState {
+  curr: SampledCamera;
+  blurX: number;
+  blurY: number;
+  velocitySpeed: number;
+}
+
+/**
+ * Computes live WorldCamera pose + beat-punch recoil + velocity-driven directional motion blur.
+ * Blur is strictly 0.0 during calm reading drift and spikes up to 28px along the exact
+ * axis of motion during 1000px+ whip-pans and 3.5x zoom-throughs.
+ */
+export function cameraVelocityBlur(
+  frame: number,
+  wps: CamWaypoint[]
+): CameraFrameState {
+  const baseCurr = sampleCamera(frame, wps);
+  const basePrev = sampleCamera(Math.max(0, frame - 1), wps);
+
+  const dx = Math.abs(baseCurr.x - basePrev.x);
+  const dy = Math.abs(baseCurr.y - basePrev.y);
+  const dScale = Math.abs(baseCurr.scale - basePrev.scale);
+  const dRot = Math.abs(baseCurr.rotZ - basePrev.rotZ);
+
+  // Deadzone keeps reading drift (1-3px/frame) razor-sharp while fast whip-pans & zooms blur sharply
+  const radialZoomBlur = dScale > 0.04 ? Math.min(18, (dScale - 0.04) * 68) : 0;
+  const rotBlur = dRot > 1.8 ? Math.min(10, (dRot - 1.8) * 1.6) : 0;
+  const blurX = Math.min(
+    28,
+    (dx > 5 ? (dx - 5) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.5
+  );
+  const blurY = Math.min(
+    28,
+    (dy > 5 ? (dy - 5) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.5
+  );
+
+  // Beat-reactive kick scale punch (1.0 -> 1.14) + snare crisp rotation snap + impact shake
   const kick = getKickPulse(frame);
   const snare = getSnarePulse(frame);
   const shake = getImpactShake(frame);
 
-  const kickZ = kick.energy * 38;
-  const snareRotZ = snare.energy * snare.signedDirection * 2.4;
+  // Skip kick boost right on zoom-through cut frames so transitions stay surgically tight
+  const zoomThroughDamp = baseCurr.scale > 2.0 ? 0.2 : 1.0;
+  const scaleWithBeat =
+    baseCurr.scale * (1 + kick.energy * 0.13 * zoomThroughDamp);
+  const rotZWithBeat =
+    baseCurr.rotZ + snare.energy * snare.signedDirection * 4.5 + shake.rotZ;
 
   return {
-    x: x + driftX + shake.x,
-    y: y + driftY + shake.y,
-    z: z + kickZ,
-    rotateX,
-    rotateY,
-    rotateZ: rotateZ + driftRot + snareRotZ + shake.rotate,
+    curr: {
+      ...baseCurr,
+      x: baseCurr.x + shake.x,
+      y: baseCurr.y + shake.y,
+      scale: scaleWithBeat,
+      rotZ: rotZWithBeat,
+    },
+    blurX: Number(blurX.toFixed(2)),
+    blurY: Number(blurY.toFixed(2)),
+    velocitySpeed: Math.hypot(dx, dy) + dScale * 220,
   };
 }
 
-/**
- * Full camera pose including velocity-driven directional motion blur values.
- * Motion blur is strictly zero during calm reading frames and spikes only
- * during whip-pans and Z-zoom-through transitions.
- */
-export function evaluateCamera(frame: number): CameraPose {
-  const curr = evaluateBaseCamera(frame);
-  const prev = evaluateBaseCamera(Math.max(0, frame - 1));
-
-  const vx = Math.abs(curr.x - prev.x);
-  const vy = Math.abs(curr.y - prev.y);
-  const vz = Math.abs(curr.z - prev.z);
-
-  // Only engage directional blur above fast transition velocity thresholds
-  const blurX = vx > 24 ? Math.min(22, (vx - 24) * 0.24) : 0;
-  const blurY = vy > 24 ? Math.min(22, (vy - 24) * 0.2) : 0;
-  const radialBoost = vz > 28 ? Math.min(8, (vz - 28) * 0.14) : 0;
-
-  return {
-    ...curr,
-    blurX: Number((blurX + radialBoost).toFixed(2)),
-    blurY: Number((blurY + radialBoost).toFixed(2)),
-  };
-}
-
-export interface CameraRigProps {
-  pose: CameraPose;
+export interface WorldCameraProps {
+  cam: SampledCamera;
   bgLayer: React.ReactNode;
   midLayer: React.ReactNode;
   fgLayer: React.ReactNode;
 }
 
 /**
- * 2.5D / 3D Virtual Camera Rig enforcing true BG / Mid / FG parallax depth.
+ * True 3-layer World-Space Parallax Camera:
+ * - Layer BG: 0.35x world parallax (Z: -450 feeling) -> giant outlines, paper folds, color blocks
+ * - Layer Mid: 1.0x world parallax (Z: 0) -> 22 lyric stations & continuous red evolvePath spline
+ * - Layer FG: 1.8x world parallax (Z: +200 feeling, DOF blurred) -> fast streaking crosses & flecks
  */
-export const CameraRig: React.FC<CameraRigProps> = ({
-  pose,
+export const WorldCamera: React.FC<WorldCameraProps> = ({
+  cam,
   bgLayer,
   midLayer,
   fgLayer,
 }) => {
-  const cameraTransform = `translate3d(${pose.x.toFixed(2)}px, ${pose.y.toFixed(2)}px, ${pose.z.toFixed(2)}px) rotateX(${pose.rotateX.toFixed(2)}deg) rotateY(${pose.rotateY.toFixed(2)}deg) rotateZ(${pose.rotateZ.toFixed(2)}deg)`;
+  const cx = SAFE_CENTER.x;
+  const cy = SAFE_CENTER.y;
+
+  // BG parallax (0.35x travel, subtler scale/rot so it recedes deeply behind the paper poster)
+  const bgScale = 0.78 + cam.scale * 0.24;
+  const bgTransform = [
+    `translate3d(${cx}px, ${cy}px, 0px)`,
+    `rotateX(${(cam.rotX * 0.45).toFixed(2)}deg)`,
+    `rotateY(${(cam.rotY * 0.45).toFixed(2)}deg)`,
+    `rotateZ(${(-cam.rotZ * 0.55).toFixed(2)}deg)`,
+    `scale(${bgScale.toFixed(4)})`,
+    `translate3d(${(-cam.x * 0.35).toFixed(2)}px, ${(-cam.y * 0.35).toFixed(2)}px, 0px)`,
+  ].join(" ");
+
+  // Mid primary world layer (1.0x exact inverse camera transform)
+  const midTransform = [
+    `translate3d(${cx}px, ${cy}px, 0px)`,
+    `rotateX(${cam.rotX.toFixed(2)}deg)`,
+    `rotateY(${cam.rotY.toFixed(2)}deg)`,
+    `rotateZ(${(-cam.rotZ).toFixed(2)}deg)`,
+    `scale(${cam.scale.toFixed(4)})`,
+    `translate3d(${(-cam.x).toFixed(2)}px, ${(-cam.y).toFixed(2)}px, 0px)`,
+  ].join(" ");
+
+  // FG parallax (1.8x travel — flies dramatically faster past the camera lens with DOF blur)
+  const fgScale = 0.5 + cam.scale * 0.55;
+  const fgTransform = [
+    `translate3d(${cx}px, ${cy}px, 0px)`,
+    `rotateZ(${(-cam.rotZ * 1.25).toFixed(2)}deg)`,
+    `scale(${fgScale.toFixed(4)})`,
+    `translate3d(${(-cam.x * 1.8).toFixed(2)}px, ${(-cam.y * 1.8).toFixed(2)}px, 0px)`,
+  ].join(" ");
 
   return (
     <div
       style={{
         position: "absolute",
         inset: 0,
-        perspective: 1100,
-        perspectiveOrigin: "50% 46%",
+        perspective: 900,
+        perspectiveOrigin: `${cx}px ${cy}px`,
         overflow: "hidden",
       }}
     >
+      {/* Layer BG (0.35x parallax) */}
       <div
         style={{
           position: "absolute",
-          inset: 0,
-          transformStyle: "preserve-3d",
-          transformOrigin: "50% 46%",
-          transform: cameraTransform,
+          left: 0,
+          top: 0,
+          width: 0,
+          height: 0,
+          transformOrigin: "0px 0px",
+          transform: bgTransform,
+          pointerEvents: "none",
         }}
       >
-        {/* Layer BG (Z: -420px, scaled up proportionally so perspective maintains full coverage) */}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            transform: "translate3d(0px, 0px, -420px) scale(1.42)",
-            transformOrigin: "50% 46%",
-            pointerEvents: "none",
-          }}
-        >
-          {bgLayer}
-        </div>
+        {bgLayer}
+      </div>
 
-        {/* Layer Mid (Z: 0px — primary lyrics, editorial typography, ink paths) */}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            transform: "translate3d(0px, 0px, 0px)",
-            transformOrigin: "50% 46%",
-          }}
-        >
-          {midLayer}
-        </div>
+      {/* Layer Mid (1.0x World-Space Stations + Continuous Red Ink Spine) */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 0,
+          height: 0,
+          transformOrigin: "0px 0px",
+          transformStyle: "preserve-3d",
+          transform: midTransform,
+        }}
+      >
+        {midLayer}
+      </div>
 
-        {/* Layer FG (Z: +160px — foreground ink flecks, corner registration accents) */}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            transform: "translate3d(0px, 0px, 160px) scale(0.86)",
-            transformOrigin: "50% 46%",
-            pointerEvents: "none",
-          }}
-        >
-          {fgLayer}
-        </div>
+      {/* Layer FG (1.8x parallax with shallow optical DOF blur) */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 0,
+          height: 0,
+          transformOrigin: "0px 0px",
+          transform: fgTransform,
+          filter: "blur(3.6px)",
+          pointerEvents: "none",
+        }}
+      >
+        {fgLayer}
       </div>
     </div>
   );

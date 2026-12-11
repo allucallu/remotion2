@@ -2,6 +2,49 @@ import React from "react";
 import { interpolate, spring, useVideoConfig } from "remotion";
 import { evolvePath } from "@remotion/paths";
 import { EASINGS, FONTS, PALETTE } from "../presets/mvConfig";
+import { SampledCamera } from "../rig/CameraRig";
+import { WorldStation } from "../presets/worldMap";
+
+export interface StationAnchorProps {
+  station: WorldStation;
+  cam: SampledCamera;
+  children: React.ReactNode;
+}
+
+/**
+ * Anchors a lyric station physically in World Space at (station.x, station.y).
+ * Automatically culls stations more than 2800px away from the camera so Chromium
+ * renders the 5800x8600 canvas at blazing speed while preserving seamless whip-pans.
+ */
+export const StationAnchor: React.FC<StationAnchorProps> = ({
+  station,
+  cam,
+  children,
+}) => {
+  if (
+    Math.abs(station.x - cam.x) > 2800 ||
+    Math.abs(station.y - cam.y) > 3000
+  ) {
+    return null;
+  }
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: station.x,
+        top: station.y,
+        transform: `translate(-50%, -50%) rotate(${station.angleDeg}deg)`,
+        transformOrigin: "50% 50%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+      }}
+    >
+      {children}
+    </div>
+  );
+};
 
 export interface KineticTokenProps {
   text: string;
@@ -9,9 +52,10 @@ export interface KineticTokenProps {
   startFrame: number;
   fontSize: number;
   color: string;
-  variant?: "display" | "script" | "outline";
+  variant?: "display" | "script" | "outline" | "halftone";
   strokeColor?: string;
   slideY?: number;
+  slideX?: number;
   rotateFrom?: number;
   activeBoost?: number;
   letterSpacing?: string;
@@ -19,7 +63,7 @@ export interface KineticTokenProps {
 
 /**
  * Single kinetic word token with strict whiteSpace: 'nowrap' so words never break mid-letter.
- * Uses punch-in cubic-bezier (never linear) with subtle anticipation overshoot.
+ * Supports Expo-Out punch-in, anticipation squish, Fill-vs-Stroke outline, and Halftone Track Matte text!
  */
 export const KineticToken: React.FC<KineticTokenProps> = ({
   text,
@@ -29,39 +73,55 @@ export const KineticToken: React.FC<KineticTokenProps> = ({
   color,
   variant = "display",
   strokeColor,
-  slideY = 58,
-  rotateFrom = -5,
+  slideY = 74,
+  slideX = 0,
+  rotateFrom = -7,
   activeBoost = 0,
   letterSpacing,
 }) => {
   const local = frame - startFrame;
   if (local < -3) return null;
 
-  // 3-frame anticipation pre-squish -> crisp expo-out punch-in
-  const opacity = interpolate(local, [-1, 2], [0, 1], {
+  const opacity = interpolate(local, [-2, 2], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: EASINGS.punchIn,
   });
 
-  const enterProgress = interpolate(local, [0, 13], [0, 1], {
+  const enterProgress = interpolate(local, [0, 12], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: EASINGS.punchIn,
   });
 
-  const overshoot = interpolate(local, [-2, 0, 5, 14], [0.84, 0.92, 1.07, 1], {
+  const overshoot = interpolate(local, [-2, 0, 4, 13], [0.82, 0.92, 1.09, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: EASINGS.snapOut,
   });
 
+  const x = interpolate(enterProgress, [0, 1], [slideX, 0]);
   const y = interpolate(enterProgress, [0, 1], [slideY, 0]);
   const rot = interpolate(enterProgress, [0, 1], [rotateFrom, 0]);
-  const scale = overshoot + activeBoost * 0.045;
+  const scale = overshoot + activeBoost * 0.055;
 
   const isScript = variant === "script";
   const isOutline = variant === "outline";
+  const isHalftone = variant === "halftone";
+
+  const halftoneStyle: React.CSSProperties = isHalftone
+    ? {
+        backgroundImage: `repeating-radial-gradient(circle at 0 0, ${color} 0px, ${color} 4px, ${PALETTE.vermilion} 4px, ${PALETTE.vermilion} 8px)`,
+        backgroundSize: "12px 12px",
+        WebkitBackgroundClip: "text",
+        backgroundClip: "text",
+        color: "transparent",
+        WebkitTextStroke: `2.5px ${color}`,
+      }
+    : {
+        color: isOutline ? "transparent" : color,
+        WebkitTextStroke: isOutline ? `4px ${strokeColor ?? color}` : undefined,
+      };
 
   return (
     <span
@@ -71,17 +131,13 @@ export const KineticToken: React.FC<KineticTokenProps> = ({
         fontFamily: isScript ? FONTS.script : FONTS.display,
         fontSize,
         fontWeight: isScript ? 700 : 400,
-        lineHeight: isScript ? 0.92 : 0.94,
-        letterSpacing:
-          letterSpacing ?? (isScript ? "0.01em" : "0.015em"),
-        color: isOutline ? "transparent" : color,
-        WebkitTextStroke: isOutline
-          ? `3px ${strokeColor ?? color}`
-          : undefined,
+        lineHeight: isScript ? 0.88 : 0.9,
+        letterSpacing: letterSpacing ?? (isScript ? "0.01em" : "0.015em"),
         opacity,
-        transform: `translate3d(0px, ${y.toFixed(2)}px, 0px) scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`,
-        transformOrigin: "50% 65%",
+        transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0px) scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`,
+        transformOrigin: "50% 62%",
         willChange: "transform, opacity",
+        ...halftoneStyle,
       }}
     >
       {text}
@@ -101,7 +157,7 @@ export interface SpringPillProps {
 }
 
 /**
- * Bouncy spring pill capsule (mass 0.78, stiffness 235, damping 13) with tactile print offset shadow.
+ * Bouncy spring pill capsule (mass 0.8, stiffness 230, damping 13) with tactile print shadow.
  */
 export const SpringPill: React.FC<SpringPillProps> = ({
   text,
@@ -110,8 +166,8 @@ export const SpringPill: React.FC<SpringPillProps> = ({
   bgColor,
   textColor,
   borderColor,
-  fontSize = 66,
-  rotateDeg = -3,
+  fontSize = 116,
+  rotateDeg = -5,
 }) => {
   const { fps } = useVideoConfig();
   const local = frame - startFrame;
@@ -120,15 +176,11 @@ export const SpringPill: React.FC<SpringPillProps> = ({
   const pop = spring({
     frame: local,
     fps,
-    config: {
-      mass: 0.78,
-      stiffness: 235,
-      damping: 13,
-    },
+    config: { mass: 0.8, stiffness: 230, damping: 13 },
   });
 
-  const scale = interpolate(pop, [0, 1], [0.25, 1]);
-  const rot = interpolate(pop, [0, 1], [rotateDeg * 3.2, rotateDeg]);
+  const scale = interpolate(pop, [0, 1], [0.22, 1]);
+  const rot = interpolate(pop, [0, 1], [rotateDeg * 3.4, rotateDeg]);
 
   return (
     <div
@@ -137,15 +189,15 @@ export const SpringPill: React.FC<SpringPillProps> = ({
         alignItems: "center",
         justifyContent: "center",
         whiteSpace: "nowrap",
-        padding: "14px 40px",
+        padding: "16px 48px",
         borderRadius: 999,
         backgroundColor: bgColor,
         color: textColor,
-        border: `4px solid ${borderColor}`,
-        boxShadow: `8px 8px 0px ${borderColor}`,
+        border: `5px solid ${borderColor}`,
+        boxShadow: `11px 11px 0px ${borderColor}`,
         fontFamily: FONTS.display,
         fontSize,
-        lineHeight: 1,
+        lineHeight: 0.95,
         letterSpacing: "0.04em",
         transform: `scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`,
         transformOrigin: "50% 50%",
@@ -168,17 +220,13 @@ export interface InkPathProps {
   style?: React.CSSProperties;
 }
 
-/**
- * Deterministic SVG path evolution (@remotion/paths evolvePath) for red editorial
- * marker circles, underlines, strikethroughs, and sweeping visual guide lines.
- */
 export const InkPath: React.FC<InkPathProps> = ({
   d,
   frame,
   startFrame,
   durationFrames,
   stroke,
-  strokeWidth = 9,
+  strokeWidth = 11,
   width,
   height,
   style,
@@ -193,9 +241,7 @@ export const InkPath: React.FC<InkPathProps> = ({
       easing: EASINGS.snapOut,
     }
   );
-
   if (progress <= 0.001) return null;
-
   const evolved = evolvePath(progress, d);
 
   return (
@@ -204,11 +250,7 @@ export const InkPath: React.FC<InkPathProps> = ({
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       fill="none"
-      style={{
-        overflow: "visible",
-        pointerEvents: "none",
-        ...style,
-      }}
+      style={{ overflow: "visible", pointerEvents: "none", ...style }}
     >
       <path
         d={d}
@@ -233,7 +275,7 @@ export interface PerspectiveFloorEchoProps {
 }
 
 /**
- * 3D Perspective Floor Echo duplicating a punchline word into tilted ground plane.
+ * 3D Perspective Floor Echo (rotateX(58deg)) mirrored under punchline words.
  */
 export const PerspectiveFloorEcho: React.FC<PerspectiveFloorEchoProps> = ({
   text,
@@ -241,21 +283,21 @@ export const PerspectiveFloorEcho: React.FC<PerspectiveFloorEchoProps> = ({
   startFrame,
   fontSize,
   color,
-  opacity = 0.24,
+  opacity = 0.34,
 }) => {
   const local = frame - startFrame;
   if (local < 0) return null;
 
-  const reveal = interpolate(local, [0, 16], [0, 1], {
+  const reveal = interpolate(local, [0, 14], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: EASINGS.punchIn,
   });
 
-  const driftY = interpolate(local, [0, 70], [0, 18], {
+  const driftY = interpolate(local, [0, 75], [0, 22], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: EASINGS.glide,
+    easing: EASINGS.drift,
   });
 
   return (
@@ -264,7 +306,7 @@ export const PerspectiveFloorEcho: React.FC<PerspectiveFloorEchoProps> = ({
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        transform: `perspective(520px) rotateX(62deg) translate3d(0px, ${(-14 + driftY).toFixed(1)}px, 0px)`,
+        transform: `perspective(500px) rotateX(58deg) translate3d(0px, ${(-18 + driftY).toFixed(1)}px, 0px)`,
         transformOrigin: "50% 0%",
         opacity: reveal * opacity,
         pointerEvents: "none",
@@ -278,15 +320,87 @@ export const PerspectiveFloorEcho: React.FC<PerspectiveFloorEchoProps> = ({
             whiteSpace: "nowrap",
             fontFamily: FONTS.display,
             fontSize,
-            lineHeight: 0.82,
+            lineHeight: 0.8,
             color: idx === 0 ? color : "transparent",
-            WebkitTextStroke: idx > 0 ? `2.5px ${color}` : undefined,
+            WebkitTextStroke: idx > 0 ? `3px ${color}` : undefined,
             opacity: 1 - idx * 0.28,
           }}
         >
           {text}
         </span>
       ))}
+    </div>
+  );
+};
+
+export interface KineticMarqueeBandProps {
+  text: string;
+  separator?: string;
+  frame: number;
+  direction?: 1 | -1;
+  speed?: number;
+  bgColor: string;
+  textColor: string;
+  accentColor?: string;
+  fontSize?: number;
+  rotateDeg?: number;
+  widthPx?: number;
+}
+
+/**
+ * Oversized (180%-220% screen width) Kinetic Marquee Band streaking aggressively
+ * left or right across World Space with built-in horizontal speed streak feel.
+ */
+export const KineticMarqueeBand: React.FC<KineticMarqueeBandProps> = ({
+  text,
+  separator = "★",
+  frame,
+  direction = -1,
+  speed = 18,
+  bgColor,
+  textColor,
+  accentColor = PALETTE.vermilion,
+  fontSize = 96,
+  rotateDeg = -3,
+  widthPx = 2200,
+}) => {
+  const span = 1100;
+  const raw = (frame * speed) % span;
+  const offset = direction === -1 ? -raw : raw - span;
+
+  return (
+    <div
+      style={{
+        width: widthPx,
+        overflow: "hidden",
+        backgroundColor: bgColor,
+        padding: "12px 0",
+        transform: `rotate(${rotateDeg}deg)`,
+        borderTop: `4px solid ${textColor}`,
+        borderBottom: `4px solid ${textColor}`,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 54,
+          whiteSpace: "nowrap",
+          transform: `translate3d(${offset.toFixed(1)}px, 0px, 0px)`,
+          fontFamily: FONTS.display,
+          fontSize,
+          lineHeight: 0.94,
+          color: textColor,
+          letterSpacing: "0.05em",
+        }}
+      >
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <React.Fragment key={i}>
+            <span>{text}</span>
+            <span style={{ color: accentColor }}>{separator}</span>
+          </React.Fragment>
+        ))}
+      </div>
     </div>
   );
 };
@@ -299,15 +413,12 @@ export interface ComicBurstProps {
   rays?: number;
 }
 
-/**
- * Radial comic/editorial impact burst lines triggered on kicks & snares.
- */
 export const ComicBurst: React.FC<ComicBurstProps> = ({
   frame,
   triggerFrame,
   color = PALETTE.vermilion,
-  size = 640,
-  rays = 16,
+  size = 760,
+  rays = 18,
 }) => {
   const local = frame - triggerFrame;
   if (local < 0 || local > 26) return null;
@@ -320,13 +431,13 @@ export const ComicBurst: React.FC<ComicBurstProps> = ({
   const fadeOut = interpolate(local, [10, 26], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: EASINGS.glide,
+    easing: EASINGS.drift,
   });
 
   const cx = size / 2;
   const cy = size / 2;
   const rInner = interpolate(progress, [0, 1], [size * 0.16, size * 0.36]);
-  const rOuter = interpolate(progress, [0, 1], [size * 0.26, size * 0.5]);
+  const rOuter = interpolate(progress, [0, 1], [size * 0.28, size * 0.5]);
 
   return (
     <svg
@@ -335,28 +446,27 @@ export const ComicBurst: React.FC<ComicBurstProps> = ({
       viewBox={`0 0 ${size} ${size}`}
       style={{
         position: "absolute",
+        left: "50%",
+        top: "50%",
+        transform: "translate(-50%, -50%)",
         pointerEvents: "none",
-        opacity: fadeOut * 0.85,
+        opacity: fadeOut * 0.88,
       }}
     >
       {Array.from({ length: rays }).map((_, idx) => {
-        const angle = (idx / rays) * Math.PI * 2 + 0.12;
+        const angle = (idx / rays) * Math.PI * 2 + 0.14;
         const longRay = idx % 2 === 0;
-        const inner = rInner * (longRay ? 0.92 : 1.06);
+        const inner = rInner * (longRay ? 0.9 : 1.06);
         const outer = rOuter * (longRay ? 1.0 : 0.84);
-        const x1 = cx + Math.cos(angle) * inner;
-        const y1 = cy + Math.sin(angle) * inner;
-        const x2 = cx + Math.cos(angle) * outer;
-        const y2 = cy + Math.sin(angle) * outer;
         return (
           <line
             key={idx}
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
+            x1={cx + Math.cos(angle) * inner}
+            y1={cy + Math.sin(angle) * inner}
+            x2={cx + Math.cos(angle) * outer}
+            y2={cy + Math.sin(angle) * outer}
             stroke={color}
-            strokeWidth={longRay ? 5.5 : 3}
+            strokeWidth={longRay ? 6.5 : 3.5}
             strokeLinecap="round"
           />
         );
