@@ -9,6 +9,7 @@
     "@remotion/cli": "4.0.465",
     "@remotion/google-fonts": "4.0.465",
     "@remotion/media-utils": "4.0.465",
+    "@remotion/motion-blur": "4.0.465",
     "@remotion/noise": "4.0.465",
     "@remotion/paths": "4.0.465",
     "@remotion/shapes": "4.0.465",

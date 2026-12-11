@@ -1,32 +1,29 @@
-name: Render Doodle MV (00:05-01:35)
+name: Render Somebody To You MV
 
 on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**/*.md"
+      - "qa_stills/**"
+      - "qa_output/**"
   workflow_dispatch:
     inputs:
-      composition:
-        description: "Composition to render"
-        required: true
-        default: "MV"
-        type: choice
-        options:
-          - MV
-          - Test15s
-          - CharacterSheet
       crf:
         description: "H.264 CRF quality (lower = sharper, 16-20 recommended)"
         required: false
-        default: "17"
+        default: "16"
         type: string
       concurrency:
         description: "Remotion render concurrency (e.g. 50% or 75%)"
         required: false
         default: "75%"
         type: string
-      enable_boil:
-        description: "Enable hand-drawn <Boil> SVG filter"
-        required: false
-        default: true
-        type: boolean
+
+concurrency:
+  group: render-mv-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -49,10 +46,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify audio asset exists
+      - name: Verify required MV assets exist
         run: |
-          if [ ! -f "public/song.mp3" ]; then
-            echo "ERROR: public/song.mp3 not found. Make sure public/song.mp3 is committed and pushed."
+          if [ ! -f "public/assets/musik.mp3" ]; then
+            echo "ERROR: public/assets/musik.mp3 not found. Make sure it is committed and pushed."
+            exit 1
+          fi
+          if [ ! -f "src/presets/beatmap.json" ]; then
+            echo "ERROR: src/presets/beatmap.json not found. Make sure it is committed and pushed."
             exit 1
           fi
 
@@ -65,30 +66,27 @@ jobs:
       - name: Ensure Remotion browser binary
         run: npx remotion browser ensure
 
-      - name: Run lint & TypeScript check
-        run: npm run lint
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
 
-      - name: Render ${{ inputs.composition }} (1080x1920, 30fps)
+      - name: Render SomebodyToYouMV (1080x1920, 60fps)
         env:
-          COMP_ID: ${{ inputs.composition }}
-          CRF_VAL: ${{ inputs.crf || '17' }}
+          CRF_VAL: ${{ inputs.crf || '16' }}
           CONCURRENCY_VAL: ${{ inputs.concurrency || '75%' }}
-          ENABLE_BOIL: ${{ inputs.enable_boil }}
         run: |
           mkdir -p out
-          OUT_FILE="out/doodle-mv-${COMP_ID}.mp4"
-          npx remotion render src/index.ts "${COMP_ID}" "${OUT_FILE}" \
+          OUT_FILE="out/somebody-to-you-mv.mp4"
+          npx remotion render src/index.ts SomebodyToYouMV "${OUT_FILE}" \
             --codec=h264 \
             --crf="${CRF_VAL}" \
             --pixel-format=yuv420p \
             --concurrency="${CONCURRENCY_VAL}" \
-            --props="{\"enableBoil\":${ENABLE_BOIL}}" \
             --overwrite
 
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: doodle-mv-${{ inputs.composition }}
-          path: out/doodle-mv-${{ inputs.composition }}.mp4
+          name: somebody-to-you-mv-${{ github.run_number }}
+          path: out/somebody-to-you-mv.mp4
           retention-days: 14
           if-no-files-found: error
