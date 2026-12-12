@@ -1,6 +1,6 @@
 import React from "react";
 import { Easing, interpolate } from "remotion";
-import { CamWaypoint, SAFE_CENTER } from "../presets/mvConfig";
+import { CamWaypoint, SAFE_CENTER } from "../presets/v2Config";
 import { getDropRecoilShake, getKickPulse, getSnarePulse } from "./beatHelpers";
 
 const WHIP = Easing.bezier(0.85, 0, 0.15, 1);
@@ -16,9 +16,6 @@ export interface SampledCamera {
   rotY: number;
 }
 
-/**
- * World-Space Waypoint Camera sampler (follows tiktok-mograph-mv SKILL.md blueprint).
- */
 export function sampleCamera(frame: number, wps: CamWaypoint[]): SampledCamera {
   if (frame <= wps[0].frame) {
     const first = wps[0];
@@ -76,11 +73,6 @@ export interface CameraFrameState {
   velocitySpeed: number;
 }
 
-/**
- * "Brutal Soft" WorldCamera state:
- * - Sharp directional motion blur (up to 26px) bound strictly to whip-pan & zoom-through velocity
- * - Crisp Alight Motion beat-punch recoil (1.0 -> 1.09 on strong chorus kicks) + snappy snare micro-tilt
- */
 export function cameraVelocityBlur(
   frame: number,
   wps: CamWaypoint[]
@@ -109,15 +101,14 @@ export function cameraVelocityBlur(
   const snare = getSnarePulse(frame);
   const shake = getDropRecoilShake(frame);
 
-  // Stronger punch post-drop (f714+) for true "Brutal" chorus hit vs cleaner verse build
   const isChorus = frame >= 714;
-  const kickGain = isChorus ? 0.085 : 0.045;
+  const kickGain = isChorus ? 0.075 : 0.04;
   const zoomDamp = baseCurr.scale > 2.0 ? 0.15 : 1.0;
 
   const scaleWithBeat = baseCurr.scale * (1 + kick.energy * kickGain * zoomDamp);
   const rotZWithBeat =
     baseCurr.rotZ +
-    snare.energy * snare.signedDirection * (isChorus ? 2.4 : 1.3) +
+    snare.energy * snare.signedDirection * (isChorus ? 2.2 : 1.1) +
     shake.rotZ;
 
   return {
@@ -187,7 +178,6 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         overflow: "hidden",
       }}
     >
-      {/* Layer BG (0.35x parallax) */}
       <div
         style={{
           position: "absolute",
@@ -203,7 +193,6 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         {bgLayer}
       </div>
 
-      {/* Layer Mid (1.0x primary World Space) */}
       <div
         style={{
           position: "absolute",
@@ -219,7 +208,6 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         {midLayer}
       </div>
 
-      {/* Layer FG (1.8x parallax with dreamy DOF blur 4.2px) */}
       <div
         style={{
           position: "absolute",
@@ -229,7 +217,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
           height: 0,
           transformOrigin: "0px 0px",
           transform: fgTransform,
-          filter: "blur(4.2px)",
+          filter: "blur(4.0px)",
           pointerEvents: "none",
         }}
       >

@@ -1,5 +1,5 @@
 import { Easing, interpolate } from "remotion";
-import { BEATMAP, BeatEntry } from "../presets/mvConfig";
+import { BEATMAP, BeatEntry } from "../presets/v2Config";
 
 export interface BeatPulseResult {
   energy: number;
@@ -37,7 +37,6 @@ function findLatestBeat(
       beatIndex: latestIdx,
     };
   }
-  // Sharp 2-frame "Brutal" attack, silky curved "Soft" recoil tail
   const attack =
     dt < 2
       ? interpolate(dt, [0, 2], [0.45, 1], {
@@ -72,18 +71,47 @@ export function getSnarePulse(frame: number): BeatPulseResult & {
 }
 
 /**
- * Micro-RGB split (2px-4px, strictly 3-5 frames) on the major beat drop,
- * strongest chorus kicks, and peak whip-pan velocity frames.
+ * Velocity Beat-Punch Recoil (1.0 -> 1.18 in 2 frames, exponential settle)
+ * specifically synced to the 1:1 Velocity Photo cuts in W4 (f714, f764, f814, f850)
+ * and the W6 Orbit-Flip snap (f1044, f1084).
+ */
+export function getVelocityPunchScale(
+  frame: number,
+  cutFrames: number[]
+): number {
+  let maxBoost = 0;
+  for (const cf of cutFrames) {
+    const dt = frame - cf;
+    if (dt >= 0 && dt <= 18) {
+      const env =
+        dt < 2
+          ? interpolate(dt, [0, 2], [0.5, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+              easing: Easing.bezier(0.16, 1, 0.3, 1),
+            })
+          : interpolate(dt, [2, 18], [1, 0], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+              easing: Easing.bezier(0.12, 0.88, 0.24, 1),
+            });
+      if (env > maxBoost) maxBoost = env;
+    }
+  }
+  return 1 + maxBoost * 0.18;
+}
+
+/**
+ * Crisp brief Micro-RGB Split (2-4px, strictly 3-5 frames) on velocity drop cuts & whip peaks.
  */
 export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
   const peaks: Array<{ peak: number; halfWidth: number; weight: number }> = [
-    { peak: 84, halfWidth: 3, weight: 0.65 },   // Strong opening kick (1.000)
-    { peak: 504, halfWidth: 3, weight: 0.7 },   // Strong verse kick (0.986)
-    { peak: 715, halfWidth: 4, weight: 1.0 },   // MASSIVE DROP ARRIVAL ("Nona jangan tahan hati")
-    { peak: 724, halfWidth: 4, weight: 0.9 },   // Drop kick (0.896)
-    { peak: 1044, halfWidth: 4, weight: 0.95 }, // MAX CHORUS KICK (0.990)
-    { peak: 1204, halfWidth: 4, weight: 0.85 }, // Kick (0.933)
-    { peak: 1363, halfWidth: 4, weight: 0.85 }, // Finale kick (0.814)
+    { peak: 715, halfWidth: 4, weight: 1.0 },
+    { peak: 765, halfWidth: 3, weight: 0.75 },
+    { peak: 815, halfWidth: 3, weight: 0.75 },
+    { peak: 1044, halfWidth: 4, weight: 0.95 },
+    { peak: 1204, halfWidth: 4, weight: 0.85 },
+    { peak: 1363, halfWidth: 4, weight: 0.85 },
   ];
 
   let burst = 0;
@@ -101,7 +129,7 @@ export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
   }
 
   if (velocitySpeed > 95) {
-    const velBurst = Math.min(0.75, (velocitySpeed - 95) / 180);
+    const velBurst = Math.min(0.7, (velocitySpeed - 95) / 180);
     if (velBurst > burst) burst = velBurst;
   }
 
@@ -109,8 +137,7 @@ export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
 }
 
 /**
- * Punchy, controlled beat-drop recoil shake strictly on the major drop & peak kicks
- * (all photos wrapped in 3x3 mirrored MotionTile so zero black edges ever leak).
+ * Controlled Drop Recoil Shake strictly on velocity drop hits (wrapped in MotionTile 3x3).
  */
 export function getDropRecoilShake(frame: number): {
   x: number;
@@ -118,11 +145,11 @@ export function getDropRecoilShake(frame: number): {
   rotZ: number;
 } {
   const impacts = [
-    { start: 714, dur: 14, amp: 14 }, // DROP explosion
-    { start: 724, dur: 11, amp: 10 }, // Drop kick
-    { start: 1044, dur: 13, amp: 12 }, // Chorus max kick (0.990)
-    { start: 1204, dur: 11, amp: 9 },  // Kick (0.933)
-    { start: 1363, dur: 11, amp: 9 },  // Finale kick
+    { start: 714, dur: 14, amp: 14 },
+    { start: 764, dur: 10, amp: 10 },
+    { start: 814, dur: 10, amp: 10 },
+    { start: 1044, dur: 12, amp: 12 },
+    { start: 1363, dur: 11, amp: 9 },
   ];
 
   let x = 0;
@@ -138,7 +165,7 @@ export function getDropRecoilShake(frame: number): {
         easing: Easing.bezier(0.16, 1, 0.3, 1),
       });
       x += Math.sin(dt * 2.1 + ev.start) * ev.amp * decay;
-      y += Math.cos(dt * 2.6 + ev.start * 0.5) * ev.amp * 0.75 * decay;
+      y += Math.cos(dt * 2.5 + ev.start * 0.5) * ev.amp * 0.7 * decay;
       rotZ += Math.sin(dt * 2.2 + ev.start) * 1.4 * decay;
     }
   }
