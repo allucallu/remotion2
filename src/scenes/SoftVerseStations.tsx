@@ -15,6 +15,7 @@ import {
   PastelStarburst,
   SoftPolaroid1x1,
   StationAnchor,
+  SustainedGilaPill,
   WordByWordLine,
 } from "../components/SoftPrimitives";
 
@@ -77,27 +78,17 @@ export const SoftVerseStations: React.FC<StationsProps> = ({ frame, cam }) => {
             frame={frame}
             startFrame={60}
             staggerFrames={2.4}
-            fontSize={126}
+            fontSize={122}
             color={PALETTE.plum}
           />
 
-          <GlowingPastelPill
-            text="GILA"
-            frame={frame}
-            startFrame={92}
-            bgGradient="linear-gradient(135deg, #D95C8A 0%, #8A6FE8 100%)"
-            textColor="#FFFFFF"
-            glowColor="rgba(217, 92, 138, 0.44)"
-            fontSize={106}
-            rotateDeg={-3}
-            letterReveal
-          />
+          <SustainedGilaPill frame={frame} startFrame={92} />
 
           <PastelRibbonPath
             d="M 40 34 C 165 4, 305 56, 445 18 C 510 4, 560 32, 600 16"
             frame={frame}
             startFrame={104}
-            durationFrames={44}
+            durationFrames={68}
             stroke={PALETTE.berry}
             glowStroke="rgba(217, 92, 138, 0.30)"
             strokeWidth={8}
@@ -226,7 +217,23 @@ export const SoftVerseStations: React.FC<StationsProps> = ({ frame, cam }) => {
             stickerColor={PALETTE.berry}
           />
 
-          <div style={{ marginTop: 18 }}>
+          <div
+            style={{
+              marginTop: 18,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 10,
+            }}
+          >
+            <WordByWordLine
+              frame={frame}
+              gap={14}
+              words={[
+                { text: "nga", startFrame: 472, color: PALETTE.plum, fontSize: 66, variant: "script" },
+                { text: "bikin", startFrame: 488, color: PALETTE.berry, fontSize: 66, variant: "script" },
+              ]}
+            />
             <GlowingPastelPill
               text="KEPIKIRAN"
               frame={frame}
@@ -234,7 +241,7 @@ export const SoftVerseStations: React.FC<StationsProps> = ({ frame, cam }) => {
               bgGradient="linear-gradient(135deg, #2A2438 0%, #52427A 100%)"
               textColor={PALETTE.pearl}
               glowColor="rgba(138, 111, 232, 0.48)"
-              fontSize={74}
+              fontSize={72}
               rotateDeg={-2}
               letterReveal
             />

@@ -86,11 +86,31 @@ export const SoftDropStations: React.FC<StationsProps> = ({ frame, cam }) => {
             stickerColor={PALETTE.berry}
           />
 
-          <div style={{ marginTop: 20 }}>
+          <div
+            style={{
+              marginTop: 18,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <WordByWordLine
+              frame={frame}
+              words={[
+                {
+                  text: "nanti",
+                  startFrame: 804,
+                  color: PALETTE.plum,
+                  fontSize: 68,
+                  variant: "script",
+                },
+              ]}
+            />
             <GlowingPastelPill
               text="STENGA MATI"
               frame={frame}
-              startFrame={816}
+              startFrame={822}
               bgGradient="linear-gradient(135deg, #D95C8A 0%, #8A6FE8 100%)"
               textColor="#FFFFFF"
               glowColor="rgba(217, 92, 138, 0.45)"
@@ -205,11 +225,31 @@ export const SoftDropStations: React.FC<StationsProps> = ({ frame, cam }) => {
           stickerColor={PALETTE.lavender}
         />
 
-        <div style={{ marginTop: 20 }}>
+        <div
+          style={{
+            marginTop: 18,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <WordByWordLine
+            frame={frame}
+            words={[
+              {
+                text: "kaka",
+                startFrame: 1120,
+                color: PALETTE.berry,
+                fontSize: 68,
+                variant: "script",
+              },
+            ]}
+          />
           <GlowingPastelPill
             text="CINTA MATI"
             frame={frame}
-            startFrame={1142}
+            startFrame={1146}
             bgGradient="linear-gradient(135deg, #2A2438 0%, #8A6FE8 100%)"
             textColor="#FFFFFF"
             glowColor="rgba(138, 111, 232, 0.48)"

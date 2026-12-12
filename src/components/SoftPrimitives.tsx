@@ -625,7 +625,7 @@ export const SoftPolaroid1x1: React.FC<SoftPolaroid1x1Props> = ({
   orbitYDeg = 8,
   glowColor = "rgba(217, 92, 138, 0.34)",
   stickerColor = PALETTE.berry,
-  showCaption = true,
+  showCaption = false,
 }) => {
   const { fps } = useVideoConfig();
   const local = frame - startFrame;
@@ -660,14 +660,14 @@ export const SoftPolaroid1x1: React.FC<SoftPolaroid1x1Props> = ({
   const innerTileTransform = `translate3d(${(shake.x * 0.55).toFixed(1)}px, ${(shake.y * 0.55).toFixed(1)}px, 0px) rotate(${(shake.rotZ * 0.75).toFixed(2)}deg)`;
 
   const pad = Math.round(photoSize * 0.055);
-  const chinH = Math.round(photoSize * (showCaption ? 0.19 : 0.11));
+  const bottomPad = showCaption ? Math.round(photoSize * 0.19) : pad;
 
   return (
     <div
       style={{
         position: "relative",
         backgroundColor: "rgba(255, 253, 250, 0.96)",
-        padding: `${pad}px ${pad}px 0px ${pad}px`,
+        padding: `${pad}px ${pad}px ${bottomPad}px ${pad}px`,
         borderRadius: 28,
         border: "3px solid rgba(255, 255, 255, 0.98)",
         boxShadow: `0 26px 62px rgba(42, 36, 56, 0.18), 0 0 42px ${glowColor}`,
@@ -744,31 +744,166 @@ export const SoftPolaroid1x1: React.FC<SoftPolaroid1x1Props> = ({
           }}
         />
       </div>
+    </div>
+  );
+};
 
-      {/* Soft Cream Polaroid Chin with Pure Lyric Script Caption */}
-      <div
-        style={{
-          width: photoSize,
-          height: chinH,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {showCaption && (
+/**
+ * Kinetic Vocal-Sustain Pill ("GILA" -> smoothly stretches & ripples into "GIIILAAAA"
+ * across the 1.86-second sustained vocal note, with glowing outline echoes!).
+ */
+export const SustainedGilaPill: React.FC<{
+  frame: number;
+  startFrame: number;
+}> = ({ frame, startFrame }) => {
+  const { fps } = useVideoConfig();
+  const local = frame - startFrame;
+  if (local < 0) return null;
+
+  const pop = spring({
+    frame: local,
+    fps,
+    config: { mass: 0.78, stiffness: 235, damping: 13 },
+  });
+
+  const baseScale = interpolate(pop, [0, 1], [0.35, 1]);
+  const opacity = interpolate(local, [0, 5], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  // Base letters arrive immediately; sustained extra vowels spawn progressively across f104..f162
+  const glyphPlan: Array<{ ch: string; delay: number; isSustain?: boolean }> = [
+    { ch: "G", delay: 0 },
+    { ch: "I", delay: 2 },
+    { ch: "I", delay: 14, isSustain: true },
+    { ch: "I", delay: 28, isSustain: true },
+    { ch: "L", delay: 4 },
+    { ch: "A", delay: 6 },
+    { ch: "A", delay: 40, isSustain: true },
+    { ch: "A", delay: 54, isSustain: true },
+    { ch: "A", delay: 68, isSustain: true },
+  ];
+
+  // Soft translucent echo outline pulsing out on beats during the sustain
+  const echoSpread = interpolate(local, [24, 96], [0, 44], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: EASINGS.drift,
+  });
+  const echoOpacity = interpolate(local, [20, 42, 95, 112], [0, 0.38, 0.28, 0.14], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  return (
+    <div
+      style={{
+        position: "relative",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "24px 0",
+      }}
+    >
+      {/* Upper & Lower Glowing Vocal-Sustain Outline Echoes */}
+      {echoOpacity > 0.01 && (
+        <>
           <span
             style={{
-              fontFamily: FONTS.script,
-              fontSize: Math.round(photoSize * 0.115),
-              fontWeight: 700,
-              color: PALETTE.plum,
+              position: "absolute",
+              fontFamily: FONTS.display,
+              fontSize: 80,
+              fontWeight: 900,
+              letterSpacing: "-0.015em",
+              color: "transparent",
+              WebkitTextStroke: `2.5px ${PALETTE.berry}`,
               whiteSpace: "nowrap",
-              lineHeight: 1,
+              opacity: echoOpacity,
+              transform: `translate3d(0px, ${(-38 - echoSpread).toFixed(1)}px, 0px) rotate(-2.5deg)`,
+              pointerEvents: "none",
             }}
           >
-            {slot.caption}
+            GIIILAAAA
           </span>
-        )}
+          <span
+            style={{
+              position: "absolute",
+              fontFamily: FONTS.display,
+              fontSize: 80,
+              fontWeight: 900,
+              letterSpacing: "-0.015em",
+              color: "transparent",
+              WebkitTextStroke: `2.5px ${PALETTE.lavender}`,
+              whiteSpace: "nowrap",
+              opacity: echoOpacity,
+              transform: `translate3d(0px, ${(38 + echoSpread).toFixed(1)}px, 0px) rotate(-2.5deg)`,
+              pointerEvents: "none",
+            }}
+          >
+            GIIILAAAA
+          </span>
+        </>
+      )}
+
+      {/* Main Expanding Glowing Pastel Pill */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 2,
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          whiteSpace: "nowrap",
+          padding: "14px 36px",
+          borderRadius: 999,
+          background: "linear-gradient(135deg, #D95C8A 0%, #8A6FE8 100%)",
+          border: "3px solid rgba(255, 255, 255, 0.94)",
+          boxShadow:
+            "0 18px 44px rgba(217, 92, 138, 0.44), 0 0 28px rgba(138, 111, 232, 0.36)",
+          opacity,
+          transform: `scale(${baseScale.toFixed(4)}) rotate(-2.5deg)`,
+        }}
+      >
+        {glyphPlan.map((g, idx) => {
+          const gl = local - g.delay;
+          const reveal = interpolate(gl, [0, 11], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: EASINGS.punchIn,
+          });
+          // Smooth vocal-wave ripple across letters while note sustains
+          const waveY =
+            gl > 6
+              ? Math.sin(local * 0.24 - idx * 0.65) * (g.isSustain ? 5.5 : 3.5)
+              : 0;
+          const widthEm = g.isSustain
+            ? interpolate(reveal, [0, 1], [0, g.ch === "I" ? 0.38 : 0.78])
+            : g.ch === "I"
+            ? 0.38
+            : 0.78;
+
+          return (
+            <span
+              key={idx}
+              style={{
+                display: "inline-block",
+                width: `${widthEm.toFixed(3)}em`,
+                overflow: "hidden",
+                textAlign: "center",
+                fontFamily: FONTS.display,
+                fontSize: 82,
+                fontWeight: 900,
+                lineHeight: 0.98,
+                color: "#FFFFFF",
+                opacity: reveal,
+                transform: `translate3d(0px, ${waveY.toFixed(1)}px, 0px) scale(${interpolate(reveal, [0, 1], [0.4, 1]).toFixed(4)})`,
+              }}
+            >
+              {g.ch}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
