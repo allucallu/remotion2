@@ -1,4 +1,4 @@
-name: Render Brutal Soft V2 MV
+name: Render Sweet Dream V3 MV
 
 on:
   push:
@@ -77,14 +77,14 @@ jobs:
       - name: TypeScript typecheck
         run: npx tsc --noEmit
 
-      - name: Render BrutalSoftV2 (1080x1920, 60fps)
+      - name: Render SweetDreamV3 (1080x1920, 60fps)
         env:
           CRF_VAL: ${{ inputs.crf || '16' }}
           CONCURRENCY_VAL: ${{ inputs.concurrency || '75%' }}
         run: |
           mkdir -p out
-          OUT_FILE="out/brutal-soft-v2.mp4"
-          npx remotion render src/index.ts BrutalSoftV2 "${OUT_FILE}" \
+          OUT_FILE="out/sweet-dream-v3.mp4"
+          npx remotion render src/index.ts SweetDreamV3 "${OUT_FILE}" \
             --codec=h264 \
             --crf="${CRF_VAL}" \
             --pixel-format=yuv420p \
@@ -94,7 +94,7 @@ jobs:
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: brutal-soft-v2-${{ github.run_number }}
-          path: out/brutal-soft-v2.mp4
+          name: sweet-dream-v3-${{ github.run_number }}
+          path: out/sweet-dream-v3.mp4
           retention-days: 14
           if-no-files-found: error
