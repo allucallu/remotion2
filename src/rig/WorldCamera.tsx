@@ -1,7 +1,6 @@
 import React from "react";
 import { Easing, interpolate } from "remotion";
-import { SAFE_CENTER } from "../presets/mvConfig";
-import { CamWaypoint } from "../presets/worldMap";
+import { CamWaypoint, SAFE_CENTER } from "../presets/mvConfig";
 import { getImpactShake, getKickPulse, getSnarePulse } from "./beatHelpers";
 
 const WHIP = Easing.bezier(0.85, 0, 0.15, 1);
@@ -19,8 +18,6 @@ export interface SampledCamera {
 
 /**
  * World-Space Waypoint Camera sampler (follows tiktok-mograph-mv SKILL.md blueprint).
- * Uses steep S-curve WHIP (0.85, 0, 0.15, 1) on inter-station travels and smooth
- * organic curved drift during hold intervals.
  */
 export function sampleCamera(frame: number, wps: CamWaypoint[]): SampledCamera {
   if (frame <= wps[0].frame) {
@@ -80,9 +77,8 @@ export interface CameraFrameState {
 }
 
 /**
- * Computes live WorldCamera pose + beat-punch recoil + velocity-driven directional motion blur.
- * Blur is strictly 0.0 during calm reading drift and spikes up to 28px along the exact
- * axis of motion during 1000px+ whip-pans and 3.5x zoom-throughs.
+ * Computes WorldCamera pose + kick Z-punch + snare micro-tilt + velocity-driven directional blur.
+ * Blur is strictly 0.0 during reading holds and spikes up to 28px during 1100px+ whip-pans & zooms.
  */
 export function cameraVelocityBlur(
   frame: number,
@@ -96,29 +92,26 @@ export function cameraVelocityBlur(
   const dScale = Math.abs(baseCurr.scale - basePrev.scale);
   const dRot = Math.abs(baseCurr.rotZ - basePrev.rotZ);
 
-  // Deadzone keeps reading drift (1-3px/frame) razor-sharp while fast whip-pans & zooms blur sharply
-  const radialZoomBlur = dScale > 0.04 ? Math.min(18, (dScale - 0.04) * 68) : 0;
-  const rotBlur = dRot > 1.8 ? Math.min(10, (dRot - 1.8) * 1.6) : 0;
+  const radialZoomBlur = dScale > 0.04 ? Math.min(18, (dScale - 0.04) * 65) : 0;
+  const rotBlur = dRot > 1.8 ? Math.min(10, (dRot - 1.8) * 1.5) : 0;
+
   const blurX = Math.min(
     28,
-    (dx > 5 ? (dx - 5) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.5
+    (dx > 5 ? (dx - 5) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.45
   );
   const blurY = Math.min(
     28,
-    (dy > 5 ? (dy - 5) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.5
+    (dy > 5 ? (dy - 5) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.45
   );
 
-  // Beat-reactive kick scale punch (1.0 -> 1.14) + snare crisp rotation snap + impact shake
   const kick = getKickPulse(frame);
   const snare = getSnarePulse(frame);
   const shake = getImpactShake(frame);
 
-  // Skip kick boost right on zoom-through cut frames so transitions stay surgically tight
-  const zoomThroughDamp = baseCurr.scale > 2.0 ? 0.2 : 1.0;
-  const scaleWithBeat =
-    baseCurr.scale * (1 + kick.energy * 0.13 * zoomThroughDamp);
+  const zoomDamp = baseCurr.scale > 2.0 ? 0.18 : 1.0;
+  const scaleWithBeat = baseCurr.scale * (1 + kick.energy * 0.11 * zoomDamp);
   const rotZWithBeat =
-    baseCurr.rotZ + snare.energy * snare.signedDirection * 4.5 + shake.rotZ;
+    baseCurr.rotZ + snare.energy * snare.signedDirection * 3.8 + shake.rotZ;
 
   return {
     curr: {
@@ -142,10 +135,10 @@ export interface WorldCameraProps {
 }
 
 /**
- * True 3-layer World-Space Parallax Camera:
- * - Layer BG: 0.35x world parallax (Z: -450 feeling) -> giant outlines, paper folds, color blocks
- * - Layer Mid: 1.0x world parallax (Z: 0) -> 22 lyric stations & continuous red evolvePath spline
- * - Layer FG: 1.8x world parallax (Z: +200 feeling, DOF blurred) -> fast streaking crosses & flecks
+ * 3-Layer 2.5D/3D World-Space Parallax Camera Rig:
+ * - Layer BG: 0.35x world parallax (Z: -450)
+ * - Layer Mid: 1.0x world parallax (Z: 0) — 3D UI, Polaroid cards, lyrics, evolvePath ink spine
+ * - Layer FG: 1.8x world parallax (Z: +200, DOF blurred 3.8px) — floating bokeh/stars/crosses
  */
 export const WorldCamera: React.FC<WorldCameraProps> = ({
   cam,
@@ -156,18 +149,16 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
   const cx = SAFE_CENTER.x;
   const cy = SAFE_CENTER.y;
 
-  // BG parallax (0.35x travel, subtler scale/rot so it recedes deeply behind the paper poster)
   const bgScale = 0.78 + cam.scale * 0.24;
   const bgTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
-    `rotateX(${(cam.rotX * 0.45).toFixed(2)}deg)`,
-    `rotateY(${(cam.rotY * 0.45).toFixed(2)}deg)`,
-    `rotateZ(${(-cam.rotZ * 0.55).toFixed(2)}deg)`,
+    `rotateX(${(cam.rotX * 0.4).toFixed(2)}deg)`,
+    `rotateY(${(cam.rotY * 0.4).toFixed(2)}deg)`,
+    `rotateZ(${(-cam.rotZ * 0.5).toFixed(2)}deg)`,
     `scale(${bgScale.toFixed(4)})`,
     `translate3d(${(-cam.x * 0.35).toFixed(2)}px, ${(-cam.y * 0.35).toFixed(2)}px, 0px)`,
   ].join(" ");
 
-  // Mid primary world layer (1.0x exact inverse camera transform)
   const midTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
     `rotateX(${cam.rotX.toFixed(2)}deg)`,
@@ -177,8 +168,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
     `translate3d(${(-cam.x).toFixed(2)}px, ${(-cam.y).toFixed(2)}px, 0px)`,
   ].join(" ");
 
-  // FG parallax (1.8x travel — flies dramatically faster past the camera lens with DOF blur)
-  const fgScale = 0.5 + cam.scale * 0.55;
+  const fgScale = 0.52 + cam.scale * 0.52;
   const fgTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
     `rotateZ(${(-cam.rotZ * 1.25).toFixed(2)}deg)`,
@@ -191,7 +181,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
       style={{
         position: "absolute",
         inset: 0,
-        perspective: 900,
+        perspective: 950,
         perspectiveOrigin: `${cx}px ${cy}px`,
         overflow: "hidden",
       }}
@@ -212,7 +202,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         {bgLayer}
       </div>
 
-      {/* Layer Mid (1.0x World-Space Stations + Continuous Red Ink Spine) */}
+      {/* Layer Mid (1.0x primary world plane) */}
       <div
         style={{
           position: "absolute",
@@ -238,7 +228,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
           height: 0,
           transformOrigin: "0px 0px",
           transform: fgTransform,
-          filter: "blur(3.6px)",
+          filter: "blur(3.8px)",
           pointerEvents: "none",
         }}
       >

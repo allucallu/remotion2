@@ -9,7 +9,12 @@ export interface MotionTileProps {
   clipViewport?: boolean;
 }
 
-const TILE_OFFSETS: Array<{ dx: number; dy: number; flipX: boolean; flipY: boolean }> = [
+const TILE_OFFSETS: Array<{
+  dx: number;
+  dy: number;
+  flipX: boolean;
+  flipY: boolean;
+}> = [
   { dx: -1, dy: -1, flipX: true, flipY: true },
   { dx: 0, dy: -1, flipX: false, flipY: true },
   { dx: 1, dy: -1, flipX: true, flipY: true },
@@ -22,9 +27,9 @@ const TILE_OFFSETS: Array<{ dx: number; dy: number; flipX: boolean; flipY: boole
 ];
 
 /**
- * 3x3 Mirrored Motion Tile wrapper.
- * Mirrors adjacent tiles around the core viewport before applying camera shake,
- * whip-pan, or large rotations so black canvas edges can never leak into frame.
+ * 3x3 Mirrored MotionTile wrapper.
+ * Reflects adjacent edges around any photo or full-bleed surface before shake,
+ * tilt, or whip-pan transforms so black void strips can never leak into frame.
  */
 export const MotionTile: React.FC<MotionTileProps> = ({
   width,
@@ -32,21 +37,28 @@ export const MotionTile: React.FC<MotionTileProps> = ({
   children,
   transform,
   enabled = true,
-  clipViewport = false,
+  clipViewport = true,
 }) => {
   if (!enabled) {
     return (
       <div
         style={{
-          position: "absolute",
-          inset: 0,
+          position: "relative",
           width,
           height,
-          transform,
-          transformOrigin: "50% 50%",
+          overflow: clipViewport ? "hidden" : "visible",
         }}
       >
-        {children}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            transform,
+            transformOrigin: "50% 50%",
+          }}
+        >
+          {children}
+        </div>
       </div>
     );
   }
@@ -54,8 +66,7 @@ export const MotionTile: React.FC<MotionTileProps> = ({
   return (
     <div
       style={{
-        position: "absolute",
-        inset: 0,
+        position: "relative",
         width,
         height,
         overflow: clipViewport ? "hidden" : "visible",
@@ -84,7 +95,8 @@ export const MotionTile: React.FC<MotionTileProps> = ({
                 top: tile.dy * height,
                 width,
                 height,
-                transform: sx !== 1 || sy !== 1 ? `scale(${sx}, ${sy})` : undefined,
+                transform:
+                  sx !== 1 || sy !== 1 ? `scale(${sx}, ${sy})` : undefined,
                 transformOrigin: "50% 50%",
                 overflow: "hidden",
                 pointerEvents: "none",

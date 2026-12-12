@@ -39,7 +39,7 @@ function findLatestBeat(
   }
   const attack =
     dt < 2
-      ? interpolate(dt, [0, 2], [0.5, 1], {
+      ? interpolate(dt, [0, 2], [0.45, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
           easing: Easing.bezier(0.16, 1, 0.3, 1),
@@ -51,7 +51,7 @@ function findLatestBeat(
         });
 
   return {
-    energy: attack * Math.min(1, 0.4 + beat.strength * 0.8),
+    energy: attack * Math.min(1, 0.35 + beat.strength * 0.85),
     strength: beat.strength,
     framesSince: dt,
     beatIndex: latestIdx,
@@ -71,24 +71,25 @@ export function getSnarePulse(frame: number): BeatPulseResult & {
 }
 
 /**
- * Brief 3-6 frame RGB Chromatic Aberration spikes strictly on whip-pan peaks,
- * Z-zoom-through entries, and major kick drops. Zero RGB split during reading holds.
+ * Brief 3-6 frame RGB Chromatic Aberration bursts strictly on whip-pan peaks,
+ * iris zoom-through entries, and major kick impacts. Zero RGB split during reading holds.
  */
 export function getPeakRgbBurst(frame: number, velocitySpeed: number): number {
-  const peakEvents: Array<{ peak: number; halfWidth: number; weight: number }> = [
-    { peak: 204, halfWidth: 5, weight: 1.0 },  // Drop 1 arrival
-    { peak: 211, halfWidth: 4, weight: 0.85 }, // Drop 1 kick
-    { peak: 451, halfWidth: 4, weight: 0.85 }, // Obsidian flip SOMEBODY
-    { peak: 536, halfWidth: 4, weight: 0.9 },  // Long horizontal whip-pan
-    { peak: 898, halfWidth: 5, weight: 1.0 },  // Z-zoom-through into Billionaire
-    { peak: 1007, halfWidth: 4, weight: 0.8 }, // Billionaire red X-slash
-    { peak: 1133, halfWidth: 5, weight: 1.0 }, // DON'T CARE slam (0.936 kick)
-    { peak: 1467, halfWidth: 6, weight: 1.0 }, // MAX PEAK CLIMAX (1.000 kick)
-    { peak: 1511, halfWidth: 4, weight: 0.85 }, // Climax TO YOU hit
+  const peaks: Array<{ peak: number; halfWidth: number; weight: number }> = [
+    { peak: 489, halfWidth: 5, weight: 1.0 },  // Iris Zoom-Through into Chorus + foto1
+    { peak: 573, halfWidth: 4, weight: 0.8 },  // Strong kick 0.767
+    { peak: 662, halfWidth: 4, weight: 0.85 }, // foto3 entrance
+    { peak: 960, halfWidth: 4, weight: 0.85 }, // Midnight Ink flip + foto2
+    { peak: 1012, halfWidth: 4, weight: 0.9 }, // Strong kick 0.813
+    { peak: 1423, halfWidth: 5, weight: 1.0 }, // MAX KICK OF SONG (strength 1.000!)
+    { peak: 1443, halfWidth: 5, weight: 1.0 }, // Zoom-Through explosion into foto4
+    { peak: 1512, halfWidth: 4, weight: 0.9 }, // Huge kick 0.881 + snare 0.893
+    { peak: 1599, halfWidth: 5, weight: 1.0 }, // Cobalt climax flip + foto5
+    { peak: 1825, halfWidth: 4, weight: 0.9 }, // Final drum fill kick 0.845
   ];
 
   let burst = 0;
-  for (const ev of peakEvents) {
+  for (const ev of peaks) {
     const dist = Math.abs(frame - ev.peak);
     if (dist <= ev.halfWidth) {
       const val =
@@ -101,9 +102,8 @@ export function getPeakRgbBurst(frame: number, velocitySpeed: number): number {
     }
   }
 
-  // Also trigger crisp brief chromatic split on extreme whip-pan speed peaks
   if (velocitySpeed > 85) {
-    const velBurst = Math.min(0.85, (velocitySpeed - 85) / 160);
+    const velBurst = Math.min(0.82, (velocitySpeed - 85) / 165);
     if (velBurst > burst) burst = velBurst;
   }
 
@@ -111,7 +111,7 @@ export function getPeakRgbBurst(frame: number, velocitySpeed: number): number {
 }
 
 /**
- * High-energy camera shake strictly on major kick impact slams (wrapped in MotionTile).
+ * Localized beat impact shake strictly on heavy kick drops & photo slams (wrapped in MotionTile).
  */
 export function getImpactShake(frame: number): {
   x: number;
@@ -119,12 +119,14 @@ export function getImpactShake(frame: number): {
   rotZ: number;
 } {
   const slams = [
-    { start: 203, dur: 14, amp: 20 },
-    { start: 211, dur: 11, amp: 14 },
-    { start: 1007, dur: 12, amp: 15 },
-    { start: 1132, dur: 16, amp: 24 },
-    { start: 1463, dur: 20, amp: 26 },
-    { start: 1510, dur: 13, amp: 16 },
+    { start: 488, dur: 14, amp: 18 },
+    { start: 661, dur: 11, amp: 12 },
+    { start: 1012, dur: 12, amp: 14 },
+    { start: 1423, dur: 16, amp: 20 },
+    { start: 1442, dur: 18, amp: 22 },
+    { start: 1512, dur: 12, amp: 16 },
+    { start: 1598, dur: 16, amp: 20 },
+    { start: 1825, dur: 12, amp: 14 },
   ];
 
   let x = 0;
@@ -140,8 +142,8 @@ export function getImpactShake(frame: number): {
         easing: Easing.bezier(0.16, 1, 0.3, 1),
       });
       x += Math.sin(dt * 2.5 + s.start) * s.amp * decay;
-      y += Math.cos(dt * 3.2 + s.start * 0.6) * s.amp * 0.8 * decay;
-      rotZ += Math.sin(dt * 2.8 + s.start) * 2.2 * decay;
+      y += Math.cos(dt * 3.1 + s.start * 0.7) * s.amp * 0.8 * decay;
+      rotZ += Math.sin(dt * 2.7 + s.start) * 2.0 * decay;
     }
   }
 
