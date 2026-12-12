@@ -37,22 +37,22 @@ function findLatestBeat(
       beatIndex: latestIdx,
     };
   }
-  // Smooth, silky musical breath (no harsh JJ jerks)
+  // Sharp 2-frame "Brutal" attack, silky curved "Soft" recoil tail
   const attack =
-    dt < 3
-      ? interpolate(dt, [0, 3], [0.25, 1], {
+    dt < 2
+      ? interpolate(dt, [0, 2], [0.45, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
-          easing: Easing.bezier(0.22, 1, 0.36, 1),
+          easing: Easing.bezier(0.16, 1, 0.3, 1),
         })
-      : interpolate(dt, [3, windowFrames], [1, 0], {
+      : interpolate(dt, [2, windowFrames], [1, 0], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
-          easing: Easing.bezier(0.2, 0.85, 0.3, 1),
+          easing: Easing.bezier(0.16, 0.88, 0.28, 1),
         });
 
   return {
-    energy: attack * Math.min(1, 0.25 + beat.strength * 0.65),
+    energy: attack * Math.min(1, 0.35 + beat.strength * 0.78),
     strength: beat.strength,
     framesSince: dt,
     beatIndex: latestIdx,
@@ -60,29 +60,34 @@ function findLatestBeat(
 }
 
 export function getKickPulse(frame: number): BeatPulseResult {
-  return findLatestBeat(frame, KICKS, 22);
+  return findLatestBeat(frame, KICKS, 17);
 }
 
 export function getSnarePulse(frame: number): BeatPulseResult & {
   signedDirection: number;
 } {
-  const res = findLatestBeat(frame, SNARES, 20);
+  const res = findLatestBeat(frame, SNARES, 15);
   const signedDirection = res.beatIndex % 2 === 0 ? 1 : -1;
   return { ...res, signedDirection };
 }
 
 /**
- * Subtle transient chromatic accent strictly during high-speed whip-pan midpoints
- * and the two iris zoom-throughs. Zero RGB split during reading/photo viewing.
+ * Micro-RGB split (2px-4px, strictly 3-5 frames) on the major beat drop,
+ * strongest chorus kicks, and peak whip-pan velocity frames.
  */
-export function getPeakRgbBurst(frame: number, velocitySpeed: number): number {
-  const transitions: Array<{ peak: number; halfWidth: number; weight: number }> = [
-    { peak: 488, halfWidth: 4, weight: 0.55 },
-    { peak: 1442, halfWidth: 4, weight: 0.6 },
+export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
+  const peaks: Array<{ peak: number; halfWidth: number; weight: number }> = [
+    { peak: 84, halfWidth: 3, weight: 0.65 },   // Strong opening kick (1.000)
+    { peak: 504, halfWidth: 3, weight: 0.7 },   // Strong verse kick (0.986)
+    { peak: 715, halfWidth: 4, weight: 1.0 },   // MASSIVE DROP ARRIVAL ("Nona jangan tahan hati")
+    { peak: 724, halfWidth: 4, weight: 0.9 },   // Drop kick (0.896)
+    { peak: 1044, halfWidth: 4, weight: 0.95 }, // MAX CHORUS KICK (0.990)
+    { peak: 1204, halfWidth: 4, weight: 0.85 }, // Kick (0.933)
+    { peak: 1363, halfWidth: 4, weight: 0.85 }, // Finale kick (0.814)
   ];
 
   let burst = 0;
-  for (const ev of transitions) {
+  for (const ev of peaks) {
     const dist = Math.abs(frame - ev.peak);
     if (dist <= ev.halfWidth) {
       const val =
@@ -95,8 +100,8 @@ export function getPeakRgbBurst(frame: number, velocitySpeed: number): number {
     }
   }
 
-  if (velocitySpeed > 110) {
-    const velBurst = Math.min(0.48, (velocitySpeed - 110) / 220);
+  if (velocitySpeed > 95) {
+    const velBurst = Math.min(0.75, (velocitySpeed - 95) / 180);
     if (velBurst > burst) burst = velBurst;
   }
 
@@ -104,33 +109,37 @@ export function getPeakRgbBurst(frame: number, velocitySpeed: number): number {
 }
 
 /**
- * Ultra-gentle impact micro-settle ONLY on the 2 iris transitions (f488, f1442) —
- * eliminates jarring jedag-jedug shaking while keeping smooth physical weight.
+ * Punchy, controlled beat-drop recoil shake strictly on the major drop & peak kicks
+ * (all photos wrapped in 3x3 mirrored MotionTile so zero black edges ever leak).
  */
-export function getImpactShake(frame: number): {
+export function getDropRecoilShake(frame: number): {
   x: number;
   y: number;
   rotZ: number;
 } {
-  const gentleDrops = [
-    { start: 488, dur: 12, amp: 3.5 },
-    { start: 1442, dur: 14, amp: 4.0 },
+  const impacts = [
+    { start: 714, dur: 14, amp: 14 }, // DROP explosion
+    { start: 724, dur: 11, amp: 10 }, // Drop kick
+    { start: 1044, dur: 13, amp: 12 }, // Chorus max kick (0.990)
+    { start: 1204, dur: 11, amp: 9 },  // Kick (0.933)
+    { start: 1363, dur: 11, amp: 9 },  // Finale kick
   ];
 
   let x = 0;
   let y = 0;
   let rotZ = 0;
 
-  for (const s of gentleDrops) {
-    const dt = frame - s.start;
-    if (dt >= 0 && dt <= s.dur) {
-      const decay = interpolate(dt, [0, s.dur], [1, 0], {
+  for (const ev of impacts) {
+    const dt = frame - ev.start;
+    if (dt >= 0 && dt <= ev.dur) {
+      const decay = interpolate(dt, [0, ev.dur], [1, 0], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        easing: Easing.bezier(0.16, 1, 0.3, 1),
       });
-      y += Math.sin(dt * 1.1) * s.amp * decay;
-      rotZ += Math.sin(dt * 0.9) * 0.45 * decay;
+      x += Math.sin(dt * 2.1 + ev.start) * ev.amp * decay;
+      y += Math.cos(dt * 2.6 + ev.start * 0.5) * ev.amp * 0.75 * decay;
+      rotZ += Math.sin(dt * 2.2 + ev.start) * 1.4 * decay;
     }
   }
 

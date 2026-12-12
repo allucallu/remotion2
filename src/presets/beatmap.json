@@ -1,801 +1,462 @@
 {
   "meta": {
     "audioFile": "musik.mp3",
-    "durationSec": 31.033,
+    "durationSec": 25.339,
     "fps": 60,
-    "durationInFrames": 1862,
-    "bpm": 92.29,
-    "beatIntervalSec": 0.65
+    "durationInFrames": 1520,
+    "bpm": 90.67,
+    "beatIntervalSec": 0.662
   },
   "drops": [],
   "beats": [
     {
-      "sec": 0.244,
-      "frame": 15,
+      "sec": 0.395,
+      "frame": 24,
       "type": "kick",
-      "strength": 0.635
+      "strength": 0.524
     },
     {
-      "sec": 0.58,
-      "frame": 35,
-      "type": "kick",
-      "strength": 0.261
-    },
-    {
-      "sec": 0.882,
-      "frame": 53,
-      "type": "kick",
-      "strength": 0.335
-    },
-    {
-      "sec": 1.184,
-      "frame": 71,
-      "type": "kick",
-      "strength": 0.221
-    },
-    {
-      "sec": 1.521,
-      "frame": 91,
+      "sec": 0.731,
+      "frame": 44,
       "type": "snare",
-      "strength": 0.441
+      "strength": 0.743
+    },
+    {
+      "sec": 1.393,
+      "frame": 84,
+      "type": "kick",
+      "strength": 1
     },
     {
       "sec": 1.73,
       "frame": 104,
-      "type": "kick",
-      "strength": 0.293
-    },
-    {
-      "sec": 1.834,
-      "frame": 110,
       "type": "snare",
-      "strength": 0.59
+      "strength": 0.274
     },
     {
-      "sec": 2.194,
-      "frame": 132,
-      "type": "kick",
-      "strength": 0.481
+      "sec": 2.067,
+      "frame": 124,
+      "type": "snare",
+      "strength": 0.741
     },
     {
-      "sec": 2.531,
-      "frame": 152,
-      "type": "kick",
-      "strength": 0.273
+      "sec": 2.392,
+      "frame": 143,
+      "type": "snare",
+      "strength": 0.321
     },
     {
-      "sec": 2.844,
-      "frame": 171,
+      "sec": 3.053,
+      "frame": 183,
       "type": "kick",
-      "strength": 0.562
+      "strength": 0.795
     },
     {
-      "sec": 3.193,
-      "frame": 192,
+      "sec": 3.402,
+      "frame": 204,
+      "type": "snare",
+      "strength": 0.936
+    },
+    {
+      "sec": 3.727,
+      "frame": 224,
+      "type": "snare",
+      "strength": 0.219
+    },
+    {
+      "sec": 4.063,
+      "frame": 244,
       "type": "kick",
+      "strength": 0.885
+    },
+    {
+      "sec": 4.4,
+      "frame": 264,
+      "type": "snare",
+      "strength": 0.279
+    },
+    {
+      "sec": 4.737,
+      "frame": 284,
+      "type": "snare",
+      "strength": 0.991
+    },
+    {
+      "sec": 5.062,
+      "frame": 304,
+      "type": "snare",
       "strength": 0.248
     },
     {
-      "sec": 3.518,
-      "frame": 211,
+      "sec": 5.724,
+      "frame": 343,
       "type": "kick",
-      "strength": 0.216
+      "strength": 0.914
     },
     {
-      "sec": 3.831,
-      "frame": 230,
-      "type": "kick",
-      "strength": 0.688
-    },
-    {
-      "sec": 4.145,
-      "frame": 249,
+      "sec": 6.072,
+      "frame": 364,
       "type": "snare",
-      "strength": 0.259
-    },
-    {
-      "sec": 4.342,
-      "frame": 261,
-      "type": "kick",
-      "strength": 0.281
-    },
-    {
-      "sec": 4.458,
-      "frame": 267,
-      "type": "snare",
-      "strength": 0.611
-    },
-    {
-      "sec": 4.725,
-      "frame": 284,
-      "type": "kick",
-      "strength": 0.189
-    },
-    {
-      "sec": 5.457,
-      "frame": 327,
-      "type": "kick",
-      "strength": 0.388
-    },
-    {
-      "sec": 5.793,
-      "frame": 348,
-      "type": "kick",
-      "strength": 0.241
-    },
-    {
-      "sec": 6.118,
-      "frame": 367,
-      "type": "kick",
-      "strength": 0.4
+      "strength": 0.988
     },
     {
       "sec": 6.397,
       "frame": 384,
-      "type": "kick",
-      "strength": 0.265
+      "type": "snare",
+      "strength": 0.275
     },
     {
-      "sec": 6.711,
+      "sec": 6.722,
       "frame": 403,
       "type": "kick",
-      "strength": 0.2
+      "strength": 0.865
     },
     {
-      "sec": 7.082,
-      "frame": 425,
-      "type": "kick",
-      "strength": 0.294
+      "sec": 7.059,
+      "frame": 424,
+      "type": "snare",
+      "strength": 0.338
     },
     {
       "sec": 7.396,
       "frame": 444,
       "type": "snare",
-      "strength": 0.359
+      "strength": 0.669
     },
     {
-      "sec": 7.721,
-      "frame": 463,
+      "sec": 7.732,
+      "frame": 464,
+      "type": "snare",
+      "strength": 0.258
+    },
+    {
+      "sec": 8.394,
+      "frame": 504,
       "type": "kick",
-      "strength": 0.253
+      "strength": 0.986
     },
     {
-      "sec": 8.359,
-      "frame": 502,
-      "type": "kick",
-      "strength": 0.22
+      "sec": 8.731,
+      "frame": 524,
+      "type": "snare",
+      "strength": 1
     },
     {
-      "sec": 8.661,
-      "frame": 520,
-      "type": "kick",
-      "strength": 0.185
-    },
-    {
-      "sec": 9.044,
+      "sec": 9.056,
       "frame": 543,
-      "type": "kick",
-      "strength": 0.448
+      "type": "snare",
+      "strength": 0.236
     },
     {
-      "sec": 9.358,
-      "frame": 561,
+      "sec": 9.392,
+      "frame": 564,
+      "type": "kick",
+      "strength": 0.191
+    },
+    {
+      "sec": 9.892,
+      "frame": 594,
+      "type": "snare",
+      "strength": 0.243
+    },
+    {
+      "sec": 10.716,
+      "frame": 643,
+      "type": "snare",
+      "strength": 0.687
+    },
+    {
+      "sec": 11.227,
+      "frame": 674,
+      "type": "snare",
+      "strength": 0.223
+    },
+    {
+      "sec": 11.413,
+      "frame": 685,
+      "type": "kick",
+      "strength": 0.41
+    },
+    {
+      "sec": 11.738,
+      "frame": 704,
+      "type": "kick",
+      "strength": 0.28
+    },
+    {
+      "sec": 11.889,
+      "frame": 713,
       "type": "snare",
       "strength": 0.26
     },
     {
-      "sec": 9.555,
-      "frame": 573,
+      "sec": 12.063,
+      "frame": 724,
       "type": "kick",
-      "strength": 0.767
+      "strength": 0.896
     },
     {
-      "sec": 9.683,
-      "frame": 581,
+      "sec": 12.388,
+      "frame": 743,
       "type": "snare",
-      "strength": 0.316
+      "strength": 0.583
     },
     {
-      "sec": 9.868,
-      "frame": 592,
-      "type": "kick",
-      "strength": 0.259
-    },
-    {
-      "sec": 10.008,
-      "frame": 600,
+      "sec": 12.736,
+      "frame": 764,
       "type": "snare",
-      "strength": 0.633
+      "strength": 0.917
     },
     {
-      "sec": 10.356,
-      "frame": 621,
+      "sec": 13.073,
+      "frame": 784,
       "type": "kick",
-      "strength": 0.312
+      "strength": 0.493
     },
     {
-      "sec": 10.704,
-      "frame": 642,
+      "sec": 13.572,
+      "frame": 814,
       "type": "kick",
-      "strength": 0.239
+      "strength": 0.447
     },
     {
-      "sec": 10.983,
-      "frame": 659,
+      "sec": 14.071,
+      "frame": 844,
+      "type": "kick",
+      "strength": 0.411
+    },
+    {
+      "sec": 14.721,
+      "frame": 883,
+      "type": "kick",
+      "strength": 0.868
+    },
+    {
+      "sec": 15.058,
+      "frame": 903,
       "type": "snare",
-      "strength": 0.624
+      "strength": 0.548
     },
     {
-      "sec": 11.18,
-      "frame": 671,
+      "sec": 15.406,
+      "frame": 924,
+      "type": "snare",
+      "strength": 0.938
+    },
+    {
+      "sec": 15.743,
+      "frame": 945,
       "type": "kick",
-      "strength": 0.253
+      "strength": 0.36
     },
     {
-      "sec": 11.308,
-      "frame": 678,
+      "sec": 16.242,
+      "frame": 975,
+      "type": "kick",
+      "strength": 0.399
+    },
+    {
+      "sec": 16.393,
+      "frame": 984,
+      "type": "snare",
+      "strength": 0.282
+    },
+    {
+      "sec": 16.742,
+      "frame": 1004,
+      "type": "kick",
+      "strength": 0.428
+    },
+    {
+      "sec": 17.055,
+      "frame": 1023,
+      "type": "snare",
+      "strength": 0.371
+    },
+    {
+      "sec": 17.392,
+      "frame": 1044,
+      "type": "kick",
+      "strength": 0.99
+    },
+    {
+      "sec": 17.554,
+      "frame": 1053,
       "type": "snare",
       "strength": 0.294
     },
     {
-      "sec": 11.656,
-      "frame": 699,
-      "type": "kick",
-      "strength": 0.559
-    },
-    {
-      "sec": 11.958,
-      "frame": 717,
+      "sec": 18.065,
+      "frame": 1084,
       "type": "snare",
-      "strength": 0.374
+      "strength": 0.953
     },
     {
-      "sec": 12.156,
-      "frame": 729,
+      "sec": 18.413,
+      "frame": 1105,
       "type": "kick",
-      "strength": 0.633
+      "strength": 0.349
     },
     {
-      "sec": 12.283,
-      "frame": 737,
+      "sec": 18.913,
+      "frame": 1135,
+      "type": "kick",
+      "strength": 0.39
+    },
+    {
+      "sec": 19.226,
+      "frame": 1154,
       "type": "snare",
-      "strength": 0.76
+      "strength": 0.236
     },
     {
-      "sec": 12.469,
-      "frame": 748,
+      "sec": 19.412,
+      "frame": 1165,
       "type": "kick",
-      "strength": 0.25
+      "strength": 0.37
     },
     {
-      "sec": 12.608,
-      "frame": 757,
+      "sec": 19.725,
+      "frame": 1184,
       "type": "snare",
-      "strength": 0.435
-    },
-    {
-      "sec": 12.945,
-      "frame": 777,
-      "type": "kick",
-      "strength": 0.388
-    },
-    {
-      "sec": 13.282,
-      "frame": 797,
-      "type": "kick",
-      "strength": 0.639
-    },
-    {
-      "sec": 13.63,
-      "frame": 818,
-      "type": "kick",
-      "strength": 0.43
-    },
-    {
-      "sec": 13.92,
-      "frame": 835,
-      "type": "snare",
-      "strength": 0.45
-    },
-    {
-      "sec": 14.269,
-      "frame": 856,
-      "type": "kick",
-      "strength": 0.405
-    },
-    {
-      "sec": 14.571,
-      "frame": 874,
-      "type": "snare",
-      "strength": 0.47
-    },
-    {
-      "sec": 14.652,
-      "frame": 879,
-      "type": "kick",
-      "strength": 0.227
-    },
-    {
-      "sec": 14.896,
-      "frame": 894,
-      "type": "snare",
-      "strength": 0.449
-    },
-    {
-      "sec": 15.093,
-      "frame": 906,
-      "type": "kick",
-      "strength": 0.336
-    },
-    {
-      "sec": 15.221,
-      "frame": 913,
-      "type": "snare",
-      "strength": 0.631
-    },
-    {
-      "sec": 15.569,
-      "frame": 934,
-      "type": "kick",
-      "strength": 0.464
-    },
-    {
-      "sec": 15.894,
-      "frame": 954,
-      "type": "kick",
-      "strength": 0.338
-    },
-    {
-      "sec": 16.196,
-      "frame": 972,
-      "type": "snare",
-      "strength": 0.494
-    },
-    {
-      "sec": 16.382,
-      "frame": 983,
-      "type": "kick",
-      "strength": 0.279
-    },
-    {
-      "sec": 16.533,
-      "frame": 992,
-      "type": "snare",
-      "strength": 0.395
-    },
-    {
-      "sec": 16.869,
-      "frame": 1012,
-      "type": "kick",
-      "strength": 0.813
-    },
-    {
-      "sec": 17.171,
-      "frame": 1030,
-      "type": "snare",
-      "strength": 0.509
-    },
-    {
-      "sec": 17.38,
-      "frame": 1043,
-      "type": "kick",
-      "strength": 0.531
-    },
-    {
-      "sec": 17.508,
-      "frame": 1050,
-      "type": "snare",
-      "strength": 0.486
-    },
-    {
-      "sec": 17.856,
-      "frame": 1071,
-      "type": "kick",
-      "strength": 0.328
-    },
-    {
-      "sec": 18.17,
-      "frame": 1090,
-      "type": "kick",
-      "strength": 0.385
-    },
-    {
-      "sec": 18.344,
-      "frame": 1101,
-      "type": "snare",
-      "strength": 0.707
-    },
-    {
-      "sec": 18.495,
-      "frame": 1110,
-      "type": "kick",
-      "strength": 0.809
-    },
-    {
-      "sec": 18.785,
-      "frame": 1127,
-      "type": "snare",
-      "strength": 0.337
-    },
-    {
-      "sec": 18.959,
-      "frame": 1138,
-      "type": "kick",
-      "strength": 0.206
-    },
-    {
-      "sec": 19.145,
-      "frame": 1149,
-      "type": "snare",
-      "strength": 0.401
-    },
-    {
-      "sec": 19.47,
-      "frame": 1168,
-      "type": "kick",
-      "strength": 0.352
-    },
-    {
-      "sec": 19.783,
-      "frame": 1187,
-      "type": "snare",
-      "strength": 0.429
-    },
-    {
-      "sec": 19.992,
-      "frame": 1200,
-      "type": "kick",
-      "strength": 0.628
-    },
-    {
-      "sec": 20.108,
-      "frame": 1207,
-      "type": "snare",
-      "strength": 0.729
-    },
-    {
-      "sec": 20.294,
-      "frame": 1218,
-      "type": "kick",
       "strength": 0.275
     },
     {
-      "sec": 20.445,
-      "frame": 1227,
+      "sec": 20.062,
+      "frame": 1204,
+      "type": "kick",
+      "strength": 0.933
+    },
+    {
+      "sec": 20.387,
+      "frame": 1223,
       "type": "snare",
-      "strength": 0.742
+      "strength": 0.51
     },
     {
-      "sec": 20.77,
-      "frame": 1246,
-      "type": "kick",
-      "strength": 0.313
-    },
-    {
-      "sec": 21.107,
-      "frame": 1266,
-      "type": "kick",
-      "strength": 0.369
-    },
-    {
-      "sec": 21.42,
-      "frame": 1285,
+      "sec": 20.712,
+      "frame": 1243,
       "type": "snare",
-      "strength": 0.52
+      "strength": 0.475
     },
     {
-      "sec": 21.606,
-      "frame": 1296,
+      "sec": 21.084,
+      "frame": 1265,
       "type": "kick",
-      "strength": 0.293
+      "strength": 0.312
     },
     {
-      "sec": 21.745,
-      "frame": 1305,
+      "sec": 21.397,
+      "frame": 1284,
       "type": "snare",
-      "strength": 0.527
+      "strength": 0.218
     },
     {
-      "sec": 22.082,
-      "frame": 1325,
-      "type": "kick",
-      "strength": 0.756
-    },
-    {
-      "sec": 22.384,
-      "frame": 1343,
-      "type": "snare",
-      "strength": 0.547
-    },
-    {
-      "sec": 22.593,
-      "frame": 1356,
-      "type": "kick",
-      "strength": 0.492
-    },
-    {
-      "sec": 22.721,
-      "frame": 1363,
-      "type": "snare",
-      "strength": 0.485
-    },
-    {
-      "sec": 23.069,
-      "frame": 1384,
-      "type": "kick",
-      "strength": 0.295
-    },
-    {
-      "sec": 23.394,
-      "frame": 1404,
-      "type": "kick",
-      "strength": 0.356
-    },
-    {
-      "sec": 23.719,
-      "frame": 1423,
-      "type": "kick",
-      "strength": 1
-    },
-    {
-      "sec": 24.044,
-      "frame": 1443,
-      "type": "kick",
-      "strength": 0.311
-    },
-    {
-      "sec": 24.358,
-      "frame": 1461,
-      "type": "snare",
-      "strength": 0.412
-    },
-    {
-      "sec": 24.694,
-      "frame": 1482,
-      "type": "kick",
-      "strength": 0.449
-    },
-    {
-      "sec": 25.008,
-      "frame": 1500,
-      "type": "snare",
-      "strength": 0.522
-    },
-    {
-      "sec": 25.205,
-      "frame": 1512,
-      "type": "kick",
-      "strength": 0.881
-    },
-    {
-      "sec": 25.333,
-      "frame": 1520,
-      "type": "snare",
-      "strength": 0.893
-    },
-    {
-      "sec": 25.519,
-      "frame": 1531,
-      "type": "kick",
-      "strength": 0.238
-    },
-    {
-      "sec": 25.658,
-      "frame": 1539,
-      "type": "snare",
-      "strength": 0.603
-    },
-    {
-      "sec": 25.995,
-      "frame": 1560,
-      "type": "kick",
-      "strength": 0.38
-    },
-    {
-      "sec": 26.297,
-      "frame": 1578,
-      "type": "kick",
-      "strength": 0.203
-    },
-    {
-      "sec": 26.633,
-      "frame": 1598,
-      "type": "kick",
-      "strength": 0.255
-    },
-    {
-      "sec": 26.97,
-      "frame": 1618,
-      "type": "kick",
-      "strength": 0.316
-    },
-    {
-      "sec": 27.249,
-      "frame": 1635,
-      "type": "kick",
-      "strength": 0.193
-    },
-    {
-      "sec": 27.62,
-      "frame": 1657,
-      "type": "kick",
-      "strength": 0.209
-    },
-    {
-      "sec": 27.91,
-      "frame": 1675,
-      "type": "kick",
-      "strength": 0.279
-    },
-    {
-      "sec": 28.282,
-      "frame": 1697,
-      "type": "kick",
-      "strength": 0.38
-    },
-    {
-      "sec": 28.607,
-      "frame": 1716,
-      "type": "kick",
-      "strength": 0.339
-    },
-    {
-      "sec": 28.932,
-      "frame": 1736,
-      "type": "kick",
-      "strength": 0.386
-    },
-    {
-      "sec": 29.095,
-      "frame": 1746,
-      "type": "snare",
-      "strength": 0.398
-    },
-    {
-      "sec": 29.28,
-      "frame": 1757,
-      "type": "kick",
-      "strength": 0.416
-    },
-    {
-      "sec": 29.594,
-      "frame": 1776,
-      "type": "kick",
-      "strength": 0.271
-    },
-    {
-      "sec": 29.71,
-      "frame": 1783,
-      "type": "snare",
-      "strength": 0.227
-    },
-    {
-      "sec": 29.919,
-      "frame": 1795,
+      "sec": 21.571,
+      "frame": 1294,
       "type": "kick",
       "strength": 0.393
     },
     {
-      "sec": 30.221,
-      "frame": 1813,
+      "sec": 21.722,
+      "frame": 1303,
       "type": "snare",
-      "strength": 0.273
+      "strength": 0.276
     },
     {
-      "sec": 30.418,
-      "frame": 1825,
+      "sec": 22.071,
+      "frame": 1324,
       "type": "kick",
-      "strength": 0.845
+      "strength": 0.319
     },
     {
-      "sec": 30.546,
-      "frame": 1833,
+      "sec": 22.396,
+      "frame": 1344,
       "type": "snare",
-      "strength": 0.707
+      "strength": 0.475
     },
     {
-      "sec": 30.697,
-      "frame": 1842,
+      "sec": 22.721,
+      "frame": 1363,
       "type": "kick",
-      "strength": 0.33
+      "strength": 0.814
     },
     {
-      "sec": 30.871,
-      "frame": 1852,
+      "sec": 23.057,
+      "frame": 1383,
       "type": "snare",
-      "strength": 0.673
+      "strength": 0.671
+    },
+    {
+      "sec": 23.406,
+      "frame": 1404,
+      "type": "snare",
+      "strength": 0.844
+    },
+    {
+      "sec": 23.742,
+      "frame": 1425,
+      "type": "kick",
+      "strength": 0.457
+    },
+    {
+      "sec": 24.242,
+      "frame": 1454,
+      "type": "kick",
+      "strength": 0.294
+    },
+    {
+      "sec": 24.741,
+      "frame": 1484,
+      "type": "snare",
+      "strength": 0.297
     }
   ],
   "lyrics": [
     {
-      "text": "Di kepala kataan terima suhati",
+      "text": "Kekasini makin gila, aduh sayang ngga bikin penasaran tiap malam ngga bikin ketikiran",
       "startSec": 0,
-      "endSec": 5.84,
+      "endSec": 10.16,
       "startFrame": 0,
-      "endFrame": 350,
-      "durationFrames": 350,
-      "nearestBeatFrame": 15
+      "endFrame": 610,
+      "durationFrames": 610,
+      "nearestBeatFrame": 24
     },
     {
-      "text": "Melsating sendiri",
-      "startSec": 5.84,
-      "endSec": 8.14,
-      "startFrame": 350,
-      "endFrame": 488,
-      "durationFrames": 138,
-      "nearestBeatFrame": 348
+      "text": "Oh my god!",
+      "startSec": 10.16,
+      "endSec": 11.64,
+      "startFrame": 610,
+      "endFrame": 698,
+      "durationFrames": 88,
+      "nearestBeatFrame": 594
     },
     {
-      "text": "Potongan sebehul",
-      "startSec": 8.14,
-      "endSec": 11.02,
-      "startFrame": 488,
-      "endFrame": 661,
-      "durationFrames": 173,
-      "nearestBeatFrame": 502
+      "text": "Nona jangan tahan hati nanti setengah mati, nona kakak sayang",
+      "startSec": 11.9,
+      "endSec": 16,
+      "startFrame": 714,
+      "endFrame": 960,
+      "durationFrames": 246,
+      "nearestBeatFrame": 713
     },
     {
-      "text": "Poni depan lucu",
-      "startSec": 11.02,
-      "endSec": 13.58,
-      "startFrame": 661,
-      "endFrame": 815,
-      "durationFrames": 154,
-      "nearestBeatFrame": 659
+      "text": "Kalo nona maju pasti kakak cinta mati, nona kakak sayang",
+      "startSec": 16.9,
+      "endSec": 22.2,
+      "startFrame": 1014,
+      "endFrame": 1332,
+      "durationFrames": 318,
+      "nearestBeatFrame": 1023
     },
     {
-      "text": "Di gigi gingsung satu",
-      "startSec": 13.58,
-      "endSec": 15.98,
-      "startFrame": 815,
-      "endFrame": 959,
-      "durationFrames": 144,
-      "nearestBeatFrame": 818
-    },
-    {
-      "text": "Senyum malu-malu",
-      "startSec": 15.98,
-      "endSec": 18.64,
-      "startFrame": 959,
-      "endFrame": 1118,
-      "durationFrames": 159,
-      "nearestBeatFrame": 954
-    },
-    {
-      "text": "Tuhan tolong aku",
-      "startSec": 18.64,
-      "endSec": 21.3,
-      "startFrame": 1118,
-      "endFrame": 1278,
-      "durationFrames": 160,
-      "nearestBeatFrame": 1110
-    },
-    {
-      "text": "Tenangkan jantungku",
-      "startSec": 21.3,
-      "endSec": 24.04,
-      "startFrame": 1278,
-      "endFrame": 1442,
-      "durationFrames": 164,
-      "nearestBeatFrame": 1285
-    },
-    {
-      "text": "Gatis di depanku",
-      "startSec": 24.04,
-      "endSec": 26.64,
-      "startFrame": 1442,
-      "endFrame": 1598,
-      "durationFrames": 156,
-      "nearestBeatFrame": 1443
-    },
-    {
-      "text": "Itu sifatku",
-      "startSec": 26.64,
-      "endSec": 30.16,
-      "startFrame": 1598,
-      "endFrame": 1810,
-      "durationFrames": 212,
-      "nearestBeatFrame": 1598
+      "text": "Nona jangan tahan hati nanti setengah mati",
+      "startSec": 22.2,
+      "endSec": 25.22,
+      "startFrame": 1332,
+      "endFrame": 1513,
+      "durationFrames": 181,
+      "nearestBeatFrame": 1324
     }
   ]
 }

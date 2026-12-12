@@ -1,4 +1,4 @@
-name: Render Si Tipeku MV
+name: Render Nona Brutal Soft MV
 
 on:
   push:
@@ -75,14 +75,14 @@ jobs:
       - name: TypeScript typecheck
         run: npx tsc --noEmit
 
-      - name: Render SiTipekuMV (1080x1920, 60fps)
+      - name: Render NonaBrutalSoftMV (1080x1920, 60fps)
         env:
           CRF_VAL: ${{ inputs.crf || '16' }}
           CONCURRENCY_VAL: ${{ inputs.concurrency || '75%' }}
         run: |
           mkdir -p out
-          OUT_FILE="out/si-tipeku-mv.mp4"
-          npx remotion render src/index.ts SiTipekuMV "${OUT_FILE}" \
+          OUT_FILE="out/nona-brutal-soft-mv.mp4"
+          npx remotion render src/index.ts NonaBrutalSoftMV "${OUT_FILE}" \
             --codec=h264 \
             --crf="${CRF_VAL}" \
             --pixel-format=yuv420p \
@@ -92,7 +92,7 @@ jobs:
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: si-tipeku-mv-${{ github.run_number }}
-          path: out/si-tipeku-mv.mp4
+          name: nona-brutal-soft-mv-${{ github.run_number }}
+          path: out/nona-brutal-soft-mv.mp4
           retention-days: 14
           if-no-files-found: error

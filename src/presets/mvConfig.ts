@@ -1,29 +1,32 @@
 import { Easing } from "remotion";
-import { loadFont as loadAnton } from "@remotion/google-fonts/Anton";
+import { loadFont as loadMontserrat } from "@remotion/google-fonts/Montserrat";
 import { loadFont as loadCaveat } from "@remotion/google-fonts/Caveat";
 import beatmapRaw from "./beatmap.json";
 
-const antonLoaded = loadAnton("normal", {
-  weights: ["400"],
+const montserratLoaded = loadMontserrat("normal", {
+  weights: ["800", "900"],
   subsets: ["latin"],
 });
 
 const caveatLoaded = loadCaveat("normal", {
-  weights: ["600", "700"],
+  weights: ["700"],
   subsets: ["latin"],
 });
 
 export const FONTS = {
-  display: antonLoaded.fontFamily,
+  display: montserratLoaded.fontFamily,
   script: caveatLoaded.fontFamily,
-  mono: 'ui-monospace, "Cascadia Mono", "Consolas", monospace',
 } as const;
 
-// Archetype C — 3D UI-to-Polaroid High-Contrast 3-Color Palette
+// "Brutal Soft" Luminous Pastel Palette + High-Contrast Charcoal-Plum Ink
 export const PALETTE = {
-  cream: "#F6F3EC",
-  cobalt: "#1B4DFF",
-  ink: "#141828",
+  pearl: "#FAF7F2",
+  blush: "#F7DDE6",
+  lilac: "#E6DFF8",
+  sky: "#DCEEFF",
+  plum: "#2A2438",
+  berry: "#D95C8A",
+  lavender: "#8A6FE8",
 } as const;
 
 export interface BeatEntry {
@@ -55,7 +58,7 @@ export interface BeatmapData {
 export const BEATMAP: BeatmapData = beatmapRaw as BeatmapData;
 
 export const VIDEO_CONFIG = {
-  id: "SiTipekuMV",
+  id: "NonaBrutalSoftMV",
   width: 1080,
   height: 1920,
   fps: BEATMAP.meta.fps,
@@ -63,7 +66,7 @@ export const VIDEO_CONFIG = {
   audioSrc: "assets/musik.mp3",
 } as const;
 
-// Center of TikTok/Reels 9:16 safe zone (6%..88% X, 10%..82% Y)
+// Geometric center of TikTok/Reels 9:16 safe zone (6%..88% X, 10%..82% Y)
 export const SAFE_CENTER = {
   x: 507,
   y: 870,
@@ -71,7 +74,7 @@ export const SAFE_CENTER = {
 
 export const EASINGS = {
   whip: Easing.bezier(0.85, 0, 0.15, 1),
-  whipHard: Easing.bezier(0.88, 0, 0.12, 1),
+  whipHard: Easing.bezier(0.9, 0, 0.1, 1),
   punchIn: Easing.bezier(0.16, 1, 0.3, 1),
   snapOut: Easing.bezier(0.22, 1, 0.36, 1),
   drift: Easing.bezier(0.32, 0.04, 0.68, 0.96),
@@ -80,95 +83,146 @@ export const EASINGS = {
 export interface PhotoSlotSpec {
   id: string;
   src: string;
-  /** Individual objectPosition ("X% Y%") inspected per photo to center face inside 1:1 square */
+  /** Individually inspected objectPosition ("X% Y%") to center face inside 1:1 square */
   focalPoint: string;
-  /** Individual symmetric zoom (1.0..1.4) around the centered face */
+  /** Individual zoom (1.0..1.4) around face */
   cropZoom: number;
-  /** Pure lyric caption matching the exact line in lirik.txt */
+  /** Optional fine horizontal shift (%) when subject face sits off-center on portrait shots */
+  offsetX?: number;
+  /** Optional fine vertical shift (%) for dead-center face balance */
+  offsetY?: number;
   caption: string;
   enterSec: number;
   enterFrame: number;
 }
 
 /**
- * Individually calibrated 1:1 face crops for all 5 photos.
- * Captions strictly use real song lyrics (zero extra invented text).
+ * Individually calibrated 1:1 face crops for all 5 photos from calon/foto1..5.jfif -> public/assets/photos/foto1..5.jpg.
  */
 export const PHOTO_SLOTS = {
-  sebahu: {
-    id: "foto1",
-    src: "assets/photos/foto1.jpg",
-    focalPoint: "46% 8%",
+  penasaran: {
+    id: "foto4",
+    src: "assets/photos/foto4.jpg", // 736x1308: bangs + glasses ~35%Y, smirk ~45%Y -> 20%Y + 1.12 zoom
+    focalPoint: "48% 20%",
     cropZoom: 1.12,
-    caption: "potongan sebahu",
-    enterSec: 8.14,
-    enterFrame: 488,
+    caption: "bikin penasaran",
+    enterSec: 3.56,
+    enterFrame: 214,
   },
-  poniLucu: {
-    id: "foto3",
-    src: "assets/photos/foto3.jpg",
-    focalPoint: "50% 48%",
-    cropZoom: 1.02,
-    caption: "poni depan lucu",
-    enterSec: 11.02,
-    enterFrame: 661,
-  },
-  maluMalu: {
-    id: "foto2",
-    src: "assets/photos/foto2.jpg",
+  kepikiran: {
+    id: "foto1",
+    src: "assets/photos/foto1.jpg", // 736x1104: glancing eyes ~36%Y, hands cupping chin ~55%Y -> 24%Y
     focalPoint: "50% 24%",
     cropZoom: 1.05,
-    caption: "senyum malu-malu",
-    enterSec: 15.98,
-    enterFrame: 959,
+    caption: "bikin kepikiran",
+    enterSec: 6.62,
+    enterFrame: 397,
   },
-  diDepanku: {
-    id: "foto4",
-    src: "assets/photos/foto4.jpg",
-    focalPoint: "52% 62%",
-    cropZoom: 1.02,
-    caption: "gadis di depanku",
-    enterSec: 24.04,
-    enterFrame: 1442,
+  tahanHati: {
+    id: "foto2",
+    src: "assets/photos/foto2.jpg", // 736x1104: face right-shifted ~58%X, eyes ~34%Y -> 12%Y + zoom 1.24 + offsetX -6% centers face cleanly past foreground sleeve!
+    focalPoint: "58% 12%",
+    cropZoom: 1.24,
+    offsetX: -6,
+    offsetY: 2,
+    caption: "nona kaka sayang",
+    enterSec: 11.9,
+    enterFrame: 714,
   },
-  siTipeku: {
+  cintaMati: {
     id: "foto5",
-    src: "assets/photos/foto5.jpg",
+    src: "assets/photos/foto5.jpg", // 736x1104: bangs+eyes ~28%Y, expressive pout ~40%Y -> 4%Y + zoom 1.14 + gentle offset
+    focalPoint: "52% 4%",
+    cropZoom: 1.14,
+    offsetX: -3,
+    offsetY: 4,
+    caption: "kaka cinta mati",
+    enterSec: 16.9,
+    enterFrame: 1014,
+  },
+  kakaSayang: {
+    id: "foto3",
+    src: "assets/photos/foto3.jpg", // 736x1307: wavy bob eyes ~25%Y, cute pout ~42%Y -> 14%Y
     focalPoint: "49% 14%",
     cropZoom: 1.04,
-    caption: "itu si tipeku",
-    enterSec: 26.64,
-    enterFrame: 1598,
+    caption: "nona kaka sayang",
+    enterSec: 20.22,
+    enterFrame: 1213,
   },
 } satisfies Record<string, PhotoSlotSpec>;
 
-export type ThemeMode = "cream" | "cobalt" | "ink";
+export type SoftThemeMode = "pearl" | "lilac" | "sky" | "plum";
 
-export interface ThemeSpec {
-  mode: ThemeMode;
-  bg: string;
-  fg: string;
+export interface SoftThemeSpec {
+  mode: SoftThemeMode;
+  bgBase: string;
+  bgGradient: string;
+  ink: string;
   accent: string;
+  ribbon: string;
+  bokehA: string;
+  bokehB: string;
 }
 
 /**
- * Clean full-canvas color flips aligned to key musical turning points.
+ * Dreamy Pastel Bokeh Palettes with one dramatic Velvet-Plum contrast pre-drop ("OH MY GOD!")
+ * so the 11.90s Drop bursts open into luminous pastel light!
  */
-export function getWorldTheme(frame: number): ThemeSpec {
-  // W3 "Potongan sebahu" (f488..f660): Cobalt
-  if (frame >= 488 && frame < 661) {
-    return { mode: "cobalt", bg: PALETTE.cobalt, fg: PALETTE.cream, accent: PALETTE.ink };
+export function getSoftTheme(frame: number): SoftThemeSpec {
+  // W3 "OH MY GOD!" Pre-drop contrast punch (f610..f713): Deep Charcoal-Plum Velvet
+  if (frame >= 610 && frame < 714) {
+    return {
+      mode: "plum",
+      bgBase: PALETTE.plum,
+      bgGradient:
+        "radial-gradient(circle at 26% 24%, #443561 0%, #2A2438 55%, #201A2C 100%)",
+      ink: PALETTE.pearl,
+      accent: PALETTE.blush,
+      ribbon: PALETTE.berry,
+      bokehA: "rgba(247, 221, 230, 0.28)",
+      bokehB: "rgba(230, 223, 248, 0.24)",
+    };
   }
-  // W6 "Senyum malu-malu" (f959..f1117): Midnight Ink
-  if (frame >= 959 && frame < 1118) {
-    return { mode: "ink", bg: PALETTE.ink, fg: PALETTE.cream, accent: PALETTE.cobalt };
+  // W4-W5 DROP EXPLOSION (f714..f1013): Dreamy Baby Lilac + Blush Light Leak
+  if (frame >= 714 && frame < 1014) {
+    return {
+      mode: "lilac",
+      bgBase: PALETTE.lilac,
+      bgGradient:
+        "radial-gradient(circle at 78% 20%, #F7DDE6 0%, #E6DFF8 48%, #FAF7F2 100%)",
+      ink: PALETTE.plum,
+      accent: PALETTE.berry,
+      ribbon: PALETTE.lavender,
+      bokehA: "rgba(217, 92, 138, 0.22)",
+      bokehB: "rgba(255, 255, 255, 0.65)",
+    };
   }
-  // W9 "Gadis di depanku" (f1442..f1597): Midnight Ink Climax
-  if (frame >= 1442 && frame < 1598) {
-    return { mode: "ink", bg: PALETTE.ink, fg: PALETTE.cream, accent: PALETTE.cobalt };
+  // W6 "Kalau Nona maju pasti" (f1014..f1208): Ethereal Dusty Sky + Lilac Mist
+  if (frame >= 1014 && frame < 1209) {
+    return {
+      mode: "sky",
+      bgBase: PALETTE.sky,
+      bgGradient:
+        "radial-gradient(circle at 22% 28%, #FAF7F2 0%, #DCEEFF 52%, #E6DFF8 100%)",
+      ink: PALETTE.plum,
+      accent: PALETTE.lavender,
+      ribbon: PALETTE.berry,
+      bokehA: "rgba(138, 111, 232, 0.22)",
+      bokehB: "rgba(247, 221, 230, 0.55)",
+    };
   }
-  // W10 "Itu si tipeku" (f1598..f1862): Clean Warm Cream for the 3-Photo Finale!
-  return { mode: "cream", bg: PALETTE.cream, fg: PALETTE.ink, accent: PALETTE.cobalt };
+  // Default (W0-W2 & W7-W8): Luminous Pearl Cream + Blush Pink Daylight
+  return {
+    mode: "pearl",
+    bgBase: PALETTE.pearl,
+    bgGradient:
+      "radial-gradient(circle at 75% 24%, #F7DDE6 0%, #FAF7F2 54%, #E6DFF8 100%)",
+    ink: PALETTE.plum,
+    accent: PALETTE.berry,
+    ribbon: PALETTE.berry,
+    bokehA: "rgba(247, 221, 230, 0.65)",
+    bokehB: "rgba(220, 238, 255, 0.6)",
+  };
 }
 
 export interface CamWaypoint {
@@ -192,21 +246,19 @@ export interface WorldStation {
 }
 
 /**
- * 11 Clean World-Space Stations spanning ~5000 x 5800 px.
- * Unified W10 merges the finale into one 3-photo "Itu si tipeku" showcase (no repeated lyrics!).
+ * 9 World-Space Stations spanning ~3400 x 5200 px continuous pastel collage world.
+ * Consecutive stations sit 1150px-1450px apart for authentic aggressive Alight Motion whip-pans.
  */
 export const WORLD_STATIONS: WorldStation[] = [
-  { id: "w0_player_ui",  x: 0,    y: 0,     enterFrame: 0,    exitFrame: 175,  angleDeg: -2 },
-  { id: "w1_masuk_hati", x: 1180, y: -360,  enterFrame: 175,  exitFrame: 350,  angleDeg: 3 },
-  { id: "w2_salting",    x: 1180, y: -1480, enterFrame: 350,  exitFrame: 488,  angleDeg: -4 },
-  { id: "w3_sebahu",     x: 2540, y: -1480, enterFrame: 488,  exitFrame: 661,  angleDeg: 2 },
-  { id: "w4_poni_lucu",  x: 3880, y: -720,  enterFrame: 661,  exitFrame: 815,  angleDeg: -3 },
-  { id: "w5_gingsul",    x: 3520, y: 620,   enterFrame: 815,  exitFrame: 959,  angleDeg: 3 },
-  { id: "w6_malu_malu",  x: 4880, y: 960,   enterFrame: 959,  exitFrame: 1118, angleDeg: -2 },
-  { id: "w7_tolong_aku", x: 3560, y: 2060,  enterFrame: 1118, exitFrame: 1278, angleDeg: 3 },
-  { id: "w8_jantungku",  x: 2160, y: 2420,  enterFrame: 1278, exitFrame: 1442, angleDeg: -3 },
-  { id: "w9_di_depanku", x: 780,  y: 3480,  enterFrame: 1442, exitFrame: 1598, angleDeg: 2 },
-  { id: "w10_finale_3p", x: 2220, y: 4220,  enterFrame: 1598, exitFrame: 1862, angleDeg: 0 },
+  { id: "w0_makin_gila",   x: 0,    y: 0,    enterFrame: 0,    exitFrame: 210,  angleDeg: -4 },
+  { id: "w1_penasaran",    x: 1240, y: -320, enterFrame: 210,  exitFrame: 397,  angleDeg: 5 },
+  { id: "w2_kepikiran",    x: 1240, y: 960,  enterFrame: 397,  exitFrame: 610,  angleDeg: -5 },
+  { id: "w3_omg_zoom",     x: -120, y: 1280, enterFrame: 610,  exitFrame: 714,  angleDeg: 7 },
+  { id: "w4_drop_tahan",   x: 1360, y: 2120, enterFrame: 714,  exitFrame: 891,  angleDeg: -5 },
+  { id: "w5_sayang_pill",  x: 2720, y: 1460, enterFrame: 891,  exitFrame: 1014, angleDeg: 6 },
+  { id: "w6_cinta_mati",   x: 2720, y: 2820, enterFrame: 1014, exitFrame: 1209, angleDeg: -5 },
+  { id: "w7_sayang_foto3", x: 1320, y: 3260, enterFrame: 1209, exitFrame: 1332, angleDeg: 5 },
+  { id: "w8_finale_trio",  x: 60,   y: 4180, enterFrame: 1332, exitFrame: 1520, angleDeg: -2 },
 ];
 
 export const STATION_BY_ID: Record<string, WorldStation> = Object.fromEntries(
@@ -214,57 +266,50 @@ export const STATION_BY_ID: Record<string, WorldStation> = Object.fromEntries(
 );
 
 /**
- * Refined 26-Waypoint Continuous WorldCamera Choreography:
- * - Real World-Space travel (1120px-1550px whip-pans + 2 smooth Z-axis zoom-throughs 3.5x)
- * - Calmer, silkier rotation angles (-8..+9 deg) and smooth organic glides without harsh JJ jolts
+ * 22-Waypoint "Brutal Soft" WorldCamera Choreography:
+ * - Razor-sharp 8-10 frame whip-pans (1240px-1480px) via Easing.bezier(0.85, 0, 0.15, 1)
+ * - Aggressive Z-axis Zoom-Through (scale 0.86 -> 3.65x) on "OH MY GOD!" (f695..f713) into Drop!
+ * - True 3D Orbit-Tilt (rotX/rotY) on 1:1 Polaroid photo showcases
+ * - Continuous kinetic drift during every hold (zero dead frames!)
  */
 export const CAMERA_WAYPOINTS: CamWaypoint[] = [
-  // W0: 3D Music Player UI "Di kepala / kata antri" (f0..f163) -> Whip-Pan Right +1180px
-  { frame: 0,    x: -35,  y: 30,    scale: 0.92, rotZ: -5,  rotX: 11,  rotY: -12, mode: "drift" },
-  { frame: 163,  x: 30,   y: -20,   scale: 1.04, rotZ: -1,  rotX: 4,   rotY: 6,   mode: "whip" },
+  // W0: "Kaka sini makin gila" (f0..f200) -> Whip-Pan Right +1240px
+  { frame: 0,    x: -45,  y: 35,   scale: 0.90, rotZ: -10, rotX: 0,   rotY: 0,   mode: "drift" },
+  { frame: 200,  x: 35,   y: -25,  scale: 1.08, rotZ: -2,  rotX: 0,   rotY: 0,   mode: "whip" },
 
-  // W1: "Masuk hati" (f175..f338) -> Whip-Pan Up -1120px
-  { frame: 175,  x: 1155, y: -340,  scale: 0.98, rotZ: 7,   rotX: 0,   rotY: 0,   mode: "drift" },
-  { frame: 338,  x: 1205, y: -385,  scale: 1.10, rotZ: 2,   rotX: 0,   rotY: 0,   mode: "whip" },
+  // W1: foto4 "Aduh sayang nga bikin penasaran" (f210..f387) -> Whip-Pan Down +1280px
+  { frame: 210,  x: 1215, y: -340, scale: 0.98, rotZ: 12,  rotX: 7,   rotY: -12, mode: "drift" },
+  { frame: 387,  x: 1270, y: -295, scale: 1.12, rotZ: 2,   rotX: -4,  rotY: 10,  mode: "whip" },
 
-  // W2: "Malah salting sendiri" (f350..f470) -> Smooth Z-Axis Zoom-Through 3.50x into Chorus Polaroids
-  { frame: 350,  x: 1160, y: -1465, scale: 0.96, rotZ: -8,  rotX: 0,   rotY: 0,   mode: "drift" },
-  { frame: 468,  x: 1180, y: -1480, scale: 0.92, rotZ: -10, rotX: 0,   rotY: 0,   mode: "whip" },
-  { frame: 487,  x: 1180, y: -1480, scale: 3.50, rotZ: -2,  rotX: 0,   rotY: 0,   mode: "whip" },
+  // W2: Pastel Marquee + foto1 "Tiap malam nga bikin kepikiran" (f397..f600) -> Whip-Pan Left -1360px
+  { frame: 397,  x: 1265, y: 940,  scale: 0.96, rotZ: -13, rotX: -6,  rotY: 12,  mode: "drift" },
+  { frame: 600,  x: 1210, y: 985,  scale: 1.10, rotZ: -2,  rotX: 5,   rotY: -10, mode: "whip" },
 
-  // W3: COBALT — Polaroid 01 (foto1) "Potongan sebahu" (f488..f648) -> Diagonal Whip-Pan (+1340, +760)
-  { frame: 488,  x: 2540, y: -1480, scale: 1.18, rotZ: 8,   rotX: -5,  rotY: 10,  mode: "drift" },
-  { frame: 506,  x: 2525, y: -1472, scale: 0.98, rotZ: 3,   rotX: 4,   rotY: -7,  mode: "drift" },
-  { frame: 648,  x: 2565, y: -1490, scale: 1.07, rotZ: -1,  rotX: -3,  rotY: 7,   mode: "whip" },
+  // W3: VELVET PLUM PRE-DROP "OH MY GOD!" (f610..f695) -> Anticipation -> Z-Zoom-Through 3.65x into DROP!
+  { frame: 610,  x: -120, y: 1280, scale: 1.06, rotZ: 14,  rotX: 0,   rotY: 0,   mode: "drift" },
+  { frame: 694,  x: -120, y: 1280, scale: 0.86, rotZ: 16,  rotX: 0,   rotY: 0,   mode: "whip" },
+  { frame: 713,  x: -120, y: 1280, scale: 3.65, rotZ: 0,   rotX: 0,   rotY: 0,   mode: "whip" },
 
-  // W4: CREAM — Polaroid 02 (foto3) "Poni depan lucu" (f661..f802) -> Whip-Pan Down +1340px
-  { frame: 661,  x: 3860, y: -740,  scale: 0.96, rotZ: -7,  rotX: 5,   rotY: -9,  mode: "drift" },
-  { frame: 802,  x: 3905, y: -700,  scale: 1.07, rotZ: -2,  rotX: -4,  rotY: 8,   mode: "whip" },
+  // W4: DROP EXPLOSION (f714) — foto2 "Nona jangan tahan hati / nanti stenga mati" -> Diagonal Whip-Pan (+1360, -660)
+  { frame: 714,  x: 1360, y: 2120, scale: 1.32, rotZ: -14, rotX: 8,   rotY: -14, mode: "drift" },
+  { frame: 728,  x: 1345, y: 2110, scale: 0.98, rotZ: -5,  rotX: 5,   rotY: -9,  mode: "drift" },
+  { frame: 881,  x: 1390, y: 2145, scale: 1.12, rotZ: 2,   rotX: -4,  rotY: 10,  mode: "whip" },
 
-  // W5: KINETIC MARQUEE — "Gigi gingsul satu" (f815..f946) -> Whip-Pan Right +1360px
-  { frame: 815,  x: 3495, y: 605,   scale: 0.97, rotZ: 8,   rotX: 3,   rotY: -7,  mode: "drift" },
-  { frame: 946,  x: 3545, y: 638,   scale: 1.08, rotZ: 1,   rotX: -3,  rotY: 7,   mode: "whip" },
+  // W5: "Nona kaka sayang" Glowing Pill (f891..f1004) -> Whip-Pan Down +1360px
+  { frame: 891,  x: 2690, y: 1445, scale: 0.96, rotZ: 13,  rotX: 0,   rotY: 0,   mode: "drift" },
+  { frame: 1004, x: 2755, y: 1485, scale: 1.14, rotZ: 3,   rotX: 0,   rotY: 0,   mode: "whip" },
 
-  // W6: MIDNIGHT INK — Polaroid 03 (foto2) "Senyum malu-malu" (f959..f1105) -> Diagonal Whip-Pan (-1320, +1100)
-  { frame: 959,  x: 4858, y: 945,   scale: 0.96, rotZ: -7,  rotX: 6,   rotY: 10,  mode: "drift" },
-  { frame: 1105, x: 4905, y: 978,   scale: 1.07, rotZ: -1,  rotX: -4,  rotY: -8,  mode: "whip" },
+  // W6: DUSTY SKY CLIMAX — foto5 "Kalau Nona maju pasti / kaka cinta mati" (f1014..f1199) -> Whip-Pan Left -1400px
+  { frame: 1014, x: 2745, y: 2800, scale: 1.16, rotZ: -13, rotX: 7,   rotY: 13,  mode: "drift" },
+  { frame: 1030, x: 2730, y: 2810, scale: 0.98, rotZ: -5,  rotX: 5,   rotY: 9,   mode: "drift" },
+  { frame: 1199, x: 2690, y: 2845, scale: 1.12, rotZ: 2,   rotX: -5,  rotY: -10, mode: "whip" },
 
-  // W7: CREAM — "Tuhan tolong aku" (f1118..f1265) -> Whip-Pan Left -1400px
-  { frame: 1118, x: 3585, y: 2045,  scale: 0.96, rotZ: 7,   rotX: 0,   rotY: 0,   mode: "drift" },
-  { frame: 1265, x: 3535, y: 2078,  scale: 1.09, rotZ: 1,   rotX: 0,   rotY: 0,   mode: "whip" },
+  // W7: BLUSH PEARL — Pastel Marquee + foto3 "Nona kaka sayang" (f1209..f1322) -> Diagonal Whip-Pan (-1260, +920)
+  { frame: 1209, x: 1345, y: 3245, scale: 1.10, rotZ: 13,  rotX: -6,  rotY: -11, mode: "drift" },
+  { frame: 1322, x: 1295, y: 3285, scale: 1.06, rotZ: 2,   rotX: 4,   rotY: 9,   mode: "whip" },
 
-  // W8: "Tenangkan jantungku" (f1278..f1422) -> Smooth Z-Axis Zoom-Through 3.55x into Climax
-  { frame: 1278, x: 2185, y: 2405,  scale: 0.96, rotZ: -8,  rotX: 0,   rotY: 0,   mode: "drift" },
-  { frame: 1418, x: 2160, y: 2420,  scale: 0.90, rotZ: -10, rotX: 0,   rotY: 0,   mode: "whip" },
-  { frame: 1441, x: 2160, y: 2420,  scale: 3.55, rotZ: -2,  rotX: 0,   rotY: 0,   mode: "whip" },
-
-  // W9: MIDNIGHT INK CLIMAX — Polaroid 04 (foto4) "Gadis di depanku" (f1442..f1585) -> Diagonal Whip-Pan (+1440, +740)
-  { frame: 1442, x: 780,  y: 3480,  scale: 1.18, rotZ: 8,   rotX: 6,   rotY: -10, mode: "drift" },
-  { frame: 1460, x: 768,  y: 3472,  scale: 0.98, rotZ: 3,   rotX: 4,   rotY: -7,  mode: "drift" },
-  { frame: 1585, x: 805,  y: 3498,  scale: 1.08, rotZ: -2,  rotX: -4,  rotY: 8,   mode: "whip" },
-
-  // W10: UNIFIED 3-PHOTO FINALE — "Itu si tipeku" (foto1, foto5 hero, foto3) with smooth wide glide to f1862
-  { frame: 1598, x: 2185, y: 4205,  scale: 1.08, rotZ: -6,  rotX: 5,   rotY: -8,  mode: "drift" },
-  { frame: 1730, x: 2220, y: 4220,  scale: 1.02, rotZ: 0,   rotX: 2,   rotY: 3,   mode: "drift" },
-  { frame: 1862, x: 2265, y: 4255,  scale: 0.92, rotZ: 3,   rotX: -2,  rotY: 6,   mode: "drift" },
+  // W8: FINALE 3-PHOTO PASTEL COLLAGE "Nona jangan tahan hati / nanti stenga mati" -> smooth pull-out to f1520
+  { frame: 1332, x: 85,   y: 4165, scale: 1.14, rotZ: -11, rotX: 5,   rotY: -9,  mode: "drift" },
+  { frame: 1415, x: 60,   y: 4180, scale: 1.00, rotZ: -2,  rotX: 2,   rotY: 3,   mode: "drift" },
+  { frame: 1520, x: 15,   y: 4230, scale: 0.90, rotZ: 3,   rotX: -2,  rotY: 7,   mode: "drift" },
 ];

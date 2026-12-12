@@ -27,9 +27,8 @@ const TILE_OFFSETS: Array<{
 ];
 
 /**
- * 3x3 Mirrored MotionTile wrapper.
- * Reflects adjacent edges around any photo or full-bleed surface before shake,
- * tilt, or whip-pan transforms so black void strips can never leak into frame.
+ * 3x3 Mirrored MotionTile wrapper guaranteeing zero black edge leaks
+ * on every photo card and backdrop surface during beat-drop shake or rotation.
  */
 export const MotionTile: React.FC<MotionTileProps> = ({
   width,

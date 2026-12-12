@@ -1,7 +1,7 @@
 import React from "react";
 import { Easing, interpolate } from "remotion";
 import { CamWaypoint, SAFE_CENTER } from "../presets/mvConfig";
-import { getImpactShake, getKickPulse, getSnarePulse } from "./beatHelpers";
+import { getDropRecoilShake, getKickPulse, getSnarePulse } from "./beatHelpers";
 
 const WHIP = Easing.bezier(0.85, 0, 0.15, 1);
 const DRIFT = Easing.bezier(0.32, 0.04, 0.68, 0.96);
@@ -77,8 +77,9 @@ export interface CameraFrameState {
 }
 
 /**
- * Computes WorldCamera pose + subtle rhythmic breath (gentle 2.5% kick lift, 0.9 deg snare flow)
- * + velocity-driven directional motion blur strictly during fast whip-pans & zoom-throughs.
+ * "Brutal Soft" WorldCamera state:
+ * - Sharp directional motion blur (up to 26px) bound strictly to whip-pan & zoom-through velocity
+ * - Crisp Alight Motion beat-punch recoil (1.0 -> 1.09 on strong chorus kicks) + snappy snare micro-tilt
  */
 export function cameraVelocityBlur(
   frame: number,
@@ -92,27 +93,32 @@ export function cameraVelocityBlur(
   const dScale = Math.abs(baseCurr.scale - basePrev.scale);
   const dRot = Math.abs(baseCurr.rotZ - basePrev.rotZ);
 
-  const radialZoomBlur = dScale > 0.05 ? Math.min(16, (dScale - 0.05) * 60) : 0;
-  const rotBlur = dRot > 2.2 ? Math.min(8, (dRot - 2.2) * 1.2) : 0;
+  const radialZoomBlur = dScale > 0.04 ? Math.min(18, (dScale - 0.04) * 65) : 0;
+  const rotBlur = dRot > 1.8 ? Math.min(9, (dRot - 1.8) * 1.4) : 0;
 
   const blurX = Math.min(
-    24,
-    (dx > 6 ? (dx - 6) * 0.25 : 0) + radialZoomBlur + rotBlur * 0.4
+    26,
+    (dx > 5 ? (dx - 5) * 0.27 : 0) + radialZoomBlur + rotBlur * 0.45
   );
   const blurY = Math.min(
-    24,
-    (dy > 6 ? (dy - 6) * 0.25 : 0) + radialZoomBlur + rotBlur * 0.4
+    26,
+    (dy > 5 ? (dy - 5) * 0.27 : 0) + radialZoomBlur + rotBlur * 0.45
   );
 
   const kick = getKickPulse(frame);
   const snare = getSnarePulse(frame);
-  const shake = getImpactShake(frame);
+  const shake = getDropRecoilShake(frame);
 
-  // Subtle musical breathing instead of aggressive JJ bounce
+  // Stronger punch post-drop (f714+) for true "Brutal" chorus hit vs cleaner verse build
+  const isChorus = frame >= 714;
+  const kickGain = isChorus ? 0.085 : 0.045;
   const zoomDamp = baseCurr.scale > 2.0 ? 0.15 : 1.0;
-  const scaleWithBeat = baseCurr.scale * (1 + kick.energy * 0.025 * zoomDamp);
+
+  const scaleWithBeat = baseCurr.scale * (1 + kick.energy * kickGain * zoomDamp);
   const rotZWithBeat =
-    baseCurr.rotZ + snare.energy * snare.signedDirection * 0.85 + shake.rotZ;
+    baseCurr.rotZ +
+    snare.energy * snare.signedDirection * (isChorus ? 2.4 : 1.3) +
+    shake.rotZ;
 
   return {
     curr: {
@@ -181,6 +187,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         overflow: "hidden",
       }}
     >
+      {/* Layer BG (0.35x parallax) */}
       <div
         style={{
           position: "absolute",
@@ -196,6 +203,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         {bgLayer}
       </div>
 
+      {/* Layer Mid (1.0x primary World Space) */}
       <div
         style={{
           position: "absolute",
@@ -211,6 +219,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         {midLayer}
       </div>
 
+      {/* Layer FG (1.8x parallax with dreamy DOF blur 4.2px) */}
       <div
         style={{
           position: "absolute",
@@ -220,7 +229,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
           height: 0,
           transformOrigin: "0px 0px",
           transform: fgTransform,
-          filter: "blur(3.8px)",
+          filter: "blur(4.2px)",
           pointerEvents: "none",
         }}
       >
