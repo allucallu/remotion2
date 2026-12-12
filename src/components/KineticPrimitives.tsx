@@ -10,7 +10,7 @@ import {
 } from "../presets/mvConfig";
 import { SampledCamera } from "../rig/WorldCamera";
 import { MotionTile } from "../rig/MotionTile";
-import { getImpactShake, getKickPulse, getSnarePulse } from "../rig/beatHelpers";
+import { getKickPulse } from "../rig/beatHelpers";
 
 export interface StationAnchorProps {
   station: WorldStation;
@@ -18,10 +18,6 @@ export interface StationAnchorProps {
   children: React.ReactNode;
 }
 
-/**
- * Places any station at its true World-Space coordinate (station.x, station.y)
- * with proximity culling for fast rendering while preserving whip-pan continuity.
- */
 export const StationAnchor: React.FC<StationAnchorProps> = ({
   station,
   cam,
@@ -62,9 +58,11 @@ export interface KineticTokenProps {
   strokeColor?: string;
   slideY?: number;
   rotateFrom?: number;
-  activeBoost?: number;
 }
 
+/**
+ * Single kinetic word token (whiteSpace: 'nowrap') with smooth Expo-Out entrance.
+ */
 export const KineticToken: React.FC<KineticTokenProps> = ({
   text,
   frame,
@@ -73,34 +71,27 @@ export const KineticToken: React.FC<KineticTokenProps> = ({
   color,
   variant = "display",
   strokeColor,
-  slideY = 66,
-  rotateFrom = -6,
-  activeBoost = 0,
+  slideY = 48,
+  rotateFrom = -3,
 }) => {
   const local = frame - startFrame;
-  if (local < -3) return null;
+  if (local < -2) return null;
 
-  const opacity = interpolate(local, [-2, 2], [0, 1], {
+  const opacity = interpolate(local, [0, 7], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: EASINGS.punchIn,
   });
 
-  const enter = interpolate(local, [0, 12], [0, 1], {
+  const enter = interpolate(local, [0, 14], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: EASINGS.punchIn,
-  });
-
-  const overshoot = interpolate(local, [-2, 0, 4, 13], [0.84, 0.92, 1.08, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: EASINGS.snapOut,
   });
 
   const y = interpolate(enter, [0, 1], [slideY, 0]);
   const rot = interpolate(enter, [0, 1], [rotateFrom, 0]);
-  const scale = overshoot + activeBoost * 0.05;
+  const scale = interpolate(enter, [0, 1], [0.9, 1]);
 
   const isScript = variant === "script";
   const isOutline = variant === "outline";
@@ -113,7 +104,7 @@ export const KineticToken: React.FC<KineticTokenProps> = ({
         fontFamily: isScript ? FONTS.script : FONTS.display,
         fontSize,
         fontWeight: isScript ? 700 : 400,
-        lineHeight: isScript ? 0.9 : 0.92,
+        lineHeight: isScript ? 0.95 : 0.94,
         letterSpacing: isScript ? "0.01em" : "0.015em",
         color: isOutline ? "transparent" : color,
         WebkitTextStroke: isOutline ? `3.5px ${strokeColor ?? color}` : undefined,
@@ -128,6 +119,196 @@ export const KineticToken: React.FC<KineticTokenProps> = ({
   );
 };
 
+export interface LetterByLetterTextProps {
+  text: string;
+  frame: number;
+  startFrame: number;
+  staggerFrames?: number;
+  fontSize: number;
+  color: string;
+  variant?: "display" | "script" | "outline";
+  strokeColor?: string;
+}
+
+/**
+ * Deterministic letter-by-letter masked rise typography ("huruf muncul satu per satu").
+ * Keeps the whole word strictly whiteSpace: 'nowrap' so words never split across lines.
+ */
+export const LetterByLetterText: React.FC<LetterByLetterTextProps> = ({
+  text,
+  frame,
+  startFrame,
+  staggerFrames = 2.5,
+  fontSize,
+  color,
+  variant = "display",
+  strokeColor,
+}) => {
+  const isScript = variant === "script";
+  const isOutline = variant === "outline";
+  const chars = Array.from(text);
+
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "baseline",
+        whiteSpace: "nowrap",
+        fontFamily: isScript ? FONTS.script : FONTS.display,
+        fontSize,
+        fontWeight: isScript ? 700 : 400,
+        lineHeight: isScript ? 1.02 : 0.98,
+        letterSpacing: isScript ? "0.01em" : "0.018em",
+      }}
+    >
+      {chars.map((ch, idx) => {
+        const charStart = startFrame + idx * staggerFrames;
+        const local = frame - charStart;
+        const p = interpolate(local, [0, 12], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: EASINGS.punchIn,
+        });
+        const opacity = interpolate(local, [0, 6], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: EASINGS.punchIn,
+        });
+        const y = interpolate(p, [0, 1], [fontSize * 0.52, 0]);
+        const scale = interpolate(p, [0, 1], [0.82, 1]);
+
+        return (
+          <span
+            key={idx}
+            style={{
+              display: "inline-block",
+              overflow: "hidden",
+              padding: "0.04em 0.01em",
+              margin: "-0.04em -0.01em",
+            }}
+          >
+            <span
+              style={{
+                display: "inline-block",
+                whiteSpace: "pre",
+                color: isOutline ? "transparent" : color,
+                WebkitTextStroke: isOutline
+                  ? `3.5px ${strokeColor ?? color}`
+                  : undefined,
+                opacity,
+                transform: `translate3d(0px, ${y.toFixed(1)}px, 0px) scale(${scale.toFixed(4)})`,
+                transformOrigin: "50% 75%",
+              }}
+            >
+              {ch === " " ? "\u00A0" : ch}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+};
+
+export interface WordCueToken {
+  text: string;
+  startFrame: number;
+  color: string;
+  fontSize: number;
+  variant?: "display" | "script" | "outline";
+  letterReveal?: boolean;
+  staggerFrames?: number;
+  pillBg?: string;
+  pillBorder?: string;
+}
+
+export interface WordByWordLineProps {
+  words: WordCueToken[];
+  frame: number;
+  gap?: number;
+}
+
+/**
+ * Renders a lyric phrase where each word enters sequentially synced to vocal timestamps
+ * ("satu kalimat lirik muncul kata satu per satu"), with clean spacing and zero overlap.
+ */
+export const WordByWordLine: React.FC<WordByWordLineProps> = ({
+  words,
+  frame,
+  gap = 20,
+}) => {
+  return (
+    <div
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap,
+        whiteSpace: "nowrap",
+      }}
+    >
+      {words.map((w, idx) => {
+        const local = frame - w.startFrame;
+        if (local < -1) return null;
+
+        const inner = w.letterReveal ? (
+          <LetterByLetterText
+            text={w.text}
+            frame={frame}
+            startFrame={w.startFrame}
+            staggerFrames={w.staggerFrames ?? 2.4}
+            fontSize={w.fontSize}
+            color={w.color}
+            variant={w.variant}
+            strokeColor={w.color}
+          />
+        ) : (
+          <KineticToken
+            text={w.text}
+            frame={frame}
+            startFrame={w.startFrame}
+            fontSize={w.fontSize}
+            color={w.color}
+            variant={w.variant}
+            strokeColor={w.color}
+            slideY={40}
+            rotateFrom={idx % 2 === 0 ? -3 : 3}
+          />
+        );
+
+        if (w.pillBg) {
+          const pillPop = interpolate(local, [0, 12], [0.82, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: EASINGS.punchIn,
+          });
+          const pillOp = interpolate(local, [0, 6], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          });
+          return (
+            <div
+              key={`${w.text}_${idx}`}
+              style={{
+                backgroundColor: w.pillBg,
+                padding: "8px 28px",
+                borderRadius: 999,
+                border: `4px solid ${w.pillBorder ?? PALETTE.ink}`,
+                boxShadow: `7px 7px 0px ${w.pillBorder ?? PALETTE.ink}`,
+                opacity: pillOp,
+                transform: `scale(${pillPop.toFixed(4)})`,
+              }}
+            >
+              {inner}
+            </div>
+          );
+        }
+
+        return <React.Fragment key={`${w.text}_${idx}`}>{inner}</React.Fragment>;
+      })}
+    </div>
+  );
+};
+
 export interface SpringPillProps {
   text: string;
   frame: number;
@@ -137,6 +318,7 @@ export interface SpringPillProps {
   borderColor: string;
   fontSize?: number;
   rotateDeg?: number;
+  letterReveal?: boolean;
 }
 
 export const SpringPill: React.FC<SpringPillProps> = ({
@@ -147,7 +329,8 @@ export const SpringPill: React.FC<SpringPillProps> = ({
   textColor,
   borderColor,
   fontSize = 96,
-  rotateDeg = -4,
+  rotateDeg = -2,
+  letterReveal = false,
 }) => {
   const { fps } = useVideoConfig();
   const local = frame - startFrame;
@@ -156,11 +339,15 @@ export const SpringPill: React.FC<SpringPillProps> = ({
   const pop = spring({
     frame: local,
     fps,
-    config: { mass: 0.8, stiffness: 230, damping: 13 },
+    config: { mass: 0.9, stiffness: 195, damping: 16 },
   });
 
-  const scale = interpolate(pop, [0, 1], [0.25, 1]);
-  const rot = interpolate(pop, [0, 1], [rotateDeg * 3.2, rotateDeg]);
+  const scale = interpolate(pop, [0, 1], [0.72, 1]);
+  const opacity = interpolate(local, [0, 8], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: EASINGS.punchIn,
+  });
 
   return (
     <div
@@ -174,16 +361,28 @@ export const SpringPill: React.FC<SpringPillProps> = ({
         backgroundColor: bgColor,
         color: textColor,
         border: `4.5px solid ${borderColor}`,
-        boxShadow: `10px 10px 0px ${borderColor}`,
+        boxShadow: `9px 9px 0px ${borderColor}`,
         fontFamily: FONTS.display,
         fontSize,
-        lineHeight: 0.95,
+        lineHeight: 0.96,
         letterSpacing: "0.04em",
-        transform: `scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`,
+        opacity,
+        transform: `scale(${scale.toFixed(4)}) rotate(${rotateDeg.toFixed(2)}deg)`,
         transformOrigin: "50% 50%",
       }}
     >
-      {text}
+      {letterReveal ? (
+        <LetterByLetterText
+          text={text}
+          frame={frame}
+          startFrame={startFrame + 3}
+          staggerFrames={2.2}
+          fontSize={fontSize}
+          color={textColor}
+        />
+      ) : (
+        text
+      )}
     </div>
   );
 };
@@ -206,7 +405,7 @@ export const InkPath: React.FC<InkPathProps> = ({
   startFrame,
   durationFrames,
   stroke,
-  strokeWidth = 10,
+  strokeWidth = 9,
   width,
   height,
   style,
@@ -245,71 +444,6 @@ export const InkPath: React.FC<InkPathProps> = ({
   );
 };
 
-export interface PerspectiveFloorEchoProps {
-  text: string;
-  frame: number;
-  startFrame: number;
-  fontSize: number;
-  color: string;
-  opacity?: number;
-}
-
-export const PerspectiveFloorEcho: React.FC<PerspectiveFloorEchoProps> = ({
-  text,
-  frame,
-  startFrame,
-  fontSize,
-  color,
-  opacity = 0.32,
-}) => {
-  const local = frame - startFrame;
-  if (local < 0) return null;
-
-  const reveal = interpolate(local, [0, 14], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: EASINGS.punchIn,
-  });
-
-  const driftY = interpolate(local, [0, 75], [0, 20], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: EASINGS.drift,
-  });
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        transform: `perspective(500px) rotateX(58deg) translate3d(0px, ${(-14 + driftY).toFixed(1)}px, 0px)`,
-        transformOrigin: "50% 0%",
-        opacity: reveal * opacity,
-        pointerEvents: "none",
-      }}
-    >
-      {[0, 1, 2].map((idx) => (
-        <span
-          key={idx}
-          style={{
-            display: "block",
-            whiteSpace: "nowrap",
-            fontFamily: FONTS.display,
-            fontSize,
-            lineHeight: 0.82,
-            color: idx === 0 ? color : "transparent",
-            WebkitTextStroke: idx > 0 ? `2.5px ${color}` : undefined,
-            opacity: 1 - idx * 0.28,
-          }}
-        >
-          {text}
-        </span>
-      ))}
-    </div>
-  );
-};
-
 export interface KineticMarqueeBandProps {
   text: string;
   separator?: string;
@@ -329,13 +463,13 @@ export const KineticMarqueeBand: React.FC<KineticMarqueeBandProps> = ({
   separator = "★",
   frame,
   direction = -1,
-  speed = 20,
+  speed = 16,
   bgColor,
   textColor,
   accentColor = PALETTE.cobalt,
-  fontSize = 86,
-  rotateDeg = -3,
-  widthPx = 2250,
+  fontSize = 78,
+  rotateDeg = -2.5,
+  widthPx = 2200,
 }) => {
   const span = 1100;
   const raw = (frame * speed) % span;
@@ -349,8 +483,8 @@ export const KineticMarqueeBand: React.FC<KineticMarqueeBandProps> = ({
         backgroundColor: bgColor,
         padding: "10px 0",
         transform: `rotate(${rotateDeg}deg)`,
-        borderTop: `4px solid ${textColor}`,
-        borderBottom: `4px solid ${textColor}`,
+        borderTop: `3.5px solid ${textColor}`,
+        borderBottom: `3.5px solid ${textColor}`,
       }}
     >
       <div
@@ -391,7 +525,7 @@ export const ComicBurst: React.FC<ComicBurstProps> = ({
   triggerFrame,
   color = PALETTE.cobalt,
   size = 760,
-  rays = 18,
+  rays = 16,
 }) => {
   const local = frame - triggerFrame;
   if (local < 0 || local > 26) return null;
@@ -409,8 +543,8 @@ export const ComicBurst: React.FC<ComicBurstProps> = ({
 
   const cx = size / 2;
   const cy = size / 2;
-  const rInner = interpolate(progress, [0, 1], [size * 0.16, size * 0.36]);
-  const rOuter = interpolate(progress, [0, 1], [size * 0.28, size * 0.5]);
+  const rInner = interpolate(progress, [0, 1], [size * 0.2, size * 0.37]);
+  const rOuter = interpolate(progress, [0, 1], [size * 0.3, size * 0.49]);
 
   return (
     <svg
@@ -423,14 +557,14 @@ export const ComicBurst: React.FC<ComicBurstProps> = ({
         top: "50%",
         transform: "translate(-50%, -50%)",
         pointerEvents: "none",
-        opacity: fadeOut * 0.88,
+        opacity: fadeOut * 0.65,
       }}
     >
       {Array.from({ length: rays }).map((_, idx) => {
         const angle = (idx / rays) * Math.PI * 2 + 0.12;
         const longRay = idx % 2 === 0;
-        const inner = rInner * (longRay ? 0.9 : 1.06);
-        const outer = rOuter * (longRay ? 1.0 : 0.84);
+        const inner = rInner * (longRay ? 0.92 : 1.05);
+        const outer = rOuter * (longRay ? 1.0 : 0.85);
         return (
           <line
             key={idx}
@@ -439,7 +573,7 @@ export const ComicBurst: React.FC<ComicBurstProps> = ({
             x2={cx + Math.cos(angle) * outer}
             y2={cy + Math.sin(angle) * outer}
             stroke={color}
-            strokeWidth={longRay ? 6 : 3.2}
+            strokeWidth={longRay ? 5 : 2.8}
             strokeLinecap="round"
           />
         );
@@ -457,54 +591,60 @@ export interface Polaroid3DCardProps {
   orbitYDeg?: number;
   shadowColor?: string;
   tapeColor?: string;
-  indexLabel?: string;
+  showCaption?: boolean;
 }
 
 /**
- * Archetype C 3D Orbiting Polaroid Card:
- * - Strict 1:1 square photo window (aspectRatio: '1 / 1', overflow: 'hidden', objectFit: 'cover')
- * - Individual per-photo focalPoint (objectPosition) & symmetric cropZoom centered on face
- * - Wrapped in 3x3 mirrored MotionTile for zero black edge leaks during beat shake / recoil
- * - Bouncy spring entrance + gentle continuous 3D orbit tilt + handwritten Caveat chin caption
+ * Silky 3D Orbiting Polaroid Card (Zero harsh JJ shake!):
+ * - Strict 1:1 square photo window with individual face-centered focalPoint & cropZoom
+ * - Wrapped in 3x3 mirrored MotionTile for edge-void protection
+ * - Pure lyric caption centered cleanly on Polaroid chin (no extra numeric badges)
  */
 export const Polaroid3DCard: React.FC<Polaroid3DCardProps> = ({
   slot,
   frame,
   startFrame,
-  photoSize = 480,
-  tiltZ = -3,
-  orbitYDeg = 10,
+  photoSize = 470,
+  tiltZ = -2.5,
+  orbitYDeg = 6,
   shadowColor = PALETTE.ink,
   tapeColor = PALETTE.cobalt,
-  indexLabel,
+  showCaption = true,
 }) => {
   const { fps } = useVideoConfig();
   const local = frame - startFrame;
   if (local < -2) return null;
 
   const kick = getKickPulse(frame);
-  const snare = getSnarePulse(frame);
-  const shake = getImpactShake(frame);
 
   const pop = spring({
     frame: Math.max(0, local),
     fps,
-    config: { mass: 0.82, stiffness: 220, damping: 14 },
+    config: { mass: 0.95, stiffness: 175, damping: 18 },
   });
 
-  const enterScale = interpolate(pop, [0, 1], [0.55, 1]);
-  const enterY = interpolate(pop, [0, 1], [110, 0]);
-  const liveOrbitY =
-    Math.sin(local * 0.045) * orbitYDeg + snare.energy * snare.signedDirection * 5;
-  const liveOrbitX = Math.cos(local * 0.038) * 5;
-  const liveRotZ = tiltZ + snare.energy * snare.signedDirection * 2.5;
+  const enterScale = interpolate(pop, [0, 1], [0.76, 1]);
+  const enterY = interpolate(pop, [0, 1], [64, 0]);
+  const opacity = interpolate(local, [0, 10], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: EASINGS.punchIn,
+  });
 
-  // Inner mirrored MotionTile transform responds dynamically to beat impact shake without leaking edges
-  const innerZoom = slot.cropZoom * (1 + kick.energy * 0.045);
-  const innerTileTransform = `translate3d(${(shake.x * 0.65).toFixed(1)}px, ${(shake.y * 0.65).toFixed(1)}px, 0px) rotate(${(shake.rotZ * 0.85).toFixed(2)}deg)`;
+  // Smooth slow 3D orbital float (zero jitter)
+  const liveOrbitY = Math.sin(local * 0.028) * orbitYDeg;
+  const liveOrbitX = Math.cos(local * 0.024) * 3.5;
+
+  // Subtle smooth Ken Burns breathing zoom inside 1:1 square
+  const slowBreath = interpolate(local, [0, 180], [1, 1.04], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: EASINGS.drift,
+  });
+  const innerZoom = slot.cropZoom * slowBreath * (1 + kick.energy * 0.012);
 
   const borderPad = Math.round(photoSize * 0.055);
-  const chinHeight = Math.round(photoSize * 0.21);
+  const chinHeight = Math.round(photoSize * (showCaption ? 0.2 : 0.14));
 
   return (
     <div
@@ -513,25 +653,26 @@ export const Polaroid3DCard: React.FC<Polaroid3DCardProps> = ({
         backgroundColor: "#FFFFFF",
         padding: `${borderPad}px ${borderPad}px 0px ${borderPad}px`,
         border: `4px solid ${PALETTE.ink}`,
-        boxShadow: `16px 18px 0px ${shadowColor}`,
-        transform: `perspective(820px) translate3d(0px, ${enterY.toFixed(1)}px, 0px) rotateX(${liveOrbitX.toFixed(2)}deg) rotateY(${liveOrbitY.toFixed(2)}deg) rotateZ(${liveRotZ.toFixed(2)}deg) scale(${(enterScale * (1 + kick.energy * 0.04)).toFixed(4)})`,
+        boxShadow: `14px 16px 0px ${shadowColor}`,
+        opacity,
+        transform: `perspective(900px) translate3d(0px, ${enterY.toFixed(1)}px, 0px) rotateX(${liveOrbitX.toFixed(2)}deg) rotateY(${liveOrbitY.toFixed(2)}deg) rotateZ(${tiltZ.toFixed(2)}deg) scale(${enterScale.toFixed(4)})`,
         transformOrigin: "50% 50%",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
       }}
     >
-      {/* Translucent Cobalt Drafting Tape Strip pinned at top edge */}
+      {/* Translucent Drafting Tape at top edge */}
       <div
         style={{
           position: "absolute",
-          top: -22,
+          top: -20,
           left: "50%",
-          width: Math.round(photoSize * 0.34),
-          height: 36,
+          width: Math.round(photoSize * 0.32),
+          height: 32,
           backgroundColor: tapeColor,
-          opacity: 0.86,
-          transform: "translateX(-50%) rotate(-3.5deg)",
+          opacity: 0.85,
+          transform: "translateX(-50%) rotate(-3deg)",
           border: `2px solid ${PALETTE.ink}`,
           zIndex: 3,
         }}
@@ -549,12 +690,7 @@ export const Polaroid3DCard: React.FC<Polaroid3DCardProps> = ({
           backgroundColor: PALETTE.ink,
         }}
       >
-        <MotionTile
-          width={photoSize}
-          height={photoSize}
-          transform={innerTileTransform}
-          clipViewport
-        >
+        <MotionTile width={photoSize} height={photoSize} clipViewport>
           <Img
             src={staticFile(slot.src)}
             style={{
@@ -569,53 +705,41 @@ export const Polaroid3DCard: React.FC<Polaroid3DCardProps> = ({
           />
         </MotionTile>
 
-        {/* Subtle glossy reflection sheen gliding across the 1:1 Polaroid glass */}
+        {/* Soft glass sheen */}
         <div
           style={{
             position: "absolute",
             inset: 0,
             background:
-              "linear-gradient(128deg, rgba(255,255,255,0.22) 0%, transparent 32%, transparent 74%, rgba(27,77,255,0.12) 100%)",
+              "linear-gradient(128deg, rgba(255,255,255,0.18) 0%, transparent 32%, transparent 74%, rgba(27,77,255,0.09) 100%)",
             pointerEvents: "none",
           }}
         />
       </div>
 
-      {/* Polaroid Chin: Handwritten Script Caption + World-Space Print Index */}
+      {/* Polaroid Chin: Pure lyric caption centered cleanly */}
       <div
         style={{
           width: photoSize,
           height: chinHeight,
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
+          justifyContent: "center",
           padding: "0 8px",
         }}
       >
-        <span
-          style={{
-            fontFamily: FONTS.script,
-            fontSize: Math.round(photoSize * 0.115),
-            fontWeight: 700,
-            color: PALETTE.ink,
-            whiteSpace: "nowrap",
-            lineHeight: 1,
-          }}
-        >
-          {slot.caption}
-        </span>
-        {indexLabel && (
+        {showCaption && (
           <span
             style={{
-              fontFamily: FONTS.mono,
-              fontSize: Math.round(photoSize * 0.036),
+              fontFamily: FONTS.script,
+              fontSize: Math.round(photoSize * 0.115),
               fontWeight: 700,
-              letterSpacing: "0.18em",
-              color: PALETTE.cobalt,
+              color: PALETTE.ink,
               whiteSpace: "nowrap",
+              lineHeight: 1,
             }}
           >
-            {indexLabel}
+            {slot.caption}
           </span>
         )}
       </div>
@@ -624,93 +748,72 @@ export const Polaroid3DCard: React.FC<Polaroid3DCardProps> = ({
 };
 
 /**
- * Archetype C 3D Music Player UI Mockup anchored physically in World Space at W0.
- * Zero empty "?" photo slots — displays an animated Cobalt Vinyl/Waveform emblem + live lyric lines.
+ * Clean 3D Music Player UI Mockup in World Space at W0.
+ * Zero extra non-lyric text labels — displays spinning vinyl, audio equalizer bars,
+ * and word-by-word / letter-by-letter real opening lyrics ("DI KEPALA / KATA ANTRI").
  */
 export const MusicPlayer3DCard: React.FC<{ frame: number }> = ({ frame }) => {
   const kick = getKickPulse(frame);
-  const snare = getSnarePulse(frame);
 
-  // Seekbar travels organically during W0 intro (f0..f180)
-  const seekPct = interpolate(frame, [0, 180], [6, 36], {
+  const seekPct = interpolate(frame, [0, 175], [8, 34], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: EASINGS.drift,
   });
 
-  const discSpin = frame * 2.4;
+  const discSpin = frame * 2.0;
 
-  // Deterministic beat-synced equalizer bars
-  const eqHeights = [0.45, 0.82, 0.62, 1.0, 0.72, 0.9, 0.55, 0.78, 0.48].map(
+  const eqHeights = [0.42, 0.78, 0.58, 0.96, 0.68, 0.86, 0.52, 0.74, 0.46].map(
     (base, idx) => {
-      const wave = Math.abs(Math.sin(frame * 0.16 + idx * 0.9));
-      return Math.min(1, base * 0.45 + wave * 0.35 + kick.energy * 0.38);
+      const wave = Math.abs(Math.sin(frame * 0.13 + idx * 0.85));
+      return Math.min(1, base * 0.45 + wave * 0.38 + kick.energy * 0.22);
     }
   );
 
   return (
     <div
       style={{
-        width: 640,
+        width: 650,
         backgroundColor: "#FFFFFF",
         border: `5px solid ${PALETTE.ink}`,
         borderRadius: 32,
-        boxShadow: `18px 20px 0px ${PALETTE.cobalt}`,
-        padding: "34px 36px",
+        boxShadow: `16px 18px 0px ${PALETTE.cobalt}`,
+        padding: "34px 38px",
         display: "flex",
         flexDirection: "column",
-        gap: 24,
-        transform: `scale(${(1 + kick.energy * 0.035).toFixed(4)})`,
+        gap: 26,
       }}
     >
-      {/* Top Player Header (inside 3D World-Space Card — flies off-screen on whip-pan!) */}
+      {/* Spinning Cobalt Vinyl + Live Equalizer Bars (pure visual, no extra labels) */}
       <div
         style={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
-          fontFamily: FONTS.mono,
-          fontSize: 16,
-          fontWeight: 700,
-          letterSpacing: "0.2em",
-          color: PALETTE.cobalt,
-        }}
-      >
-        <span style={{ whiteSpace: "nowrap" }}>● NOW PLAYING</span>
-        <span style={{ whiteSpace: "nowrap", color: PALETTE.ink }}>00:0{(Math.min(9, Math.floor(frame / 60)))}</span>
-      </div>
-
-      {/* Cobalt Vinyl & Live Audio Waveform Strip */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 26,
+          gap: 28,
           backgroundColor: PALETTE.ink,
           borderRadius: 20,
-          padding: "22px 24px",
+          padding: "20px 26px",
         }}
       >
-        {/* Spinning Cobalt Record Disc */}
         <div
           style={{
-            width: 112,
-            height: 112,
+            width: 98,
+            height: 98,
             borderRadius: "50%",
             backgroundColor: PALETTE.cobalt,
             border: `4px solid ${PALETTE.cream}`,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            transform: `rotate(${discSpin.toFixed(1)}deg) scale(${(1 + snare.energy * 0.08).toFixed(4)})`,
+            transform: `rotate(${discSpin.toFixed(1)}deg)`,
             flexShrink: 0,
             position: "relative",
           }}
         >
           <div
             style={{
-              width: 34,
-              height: 34,
+              width: 30,
+              height: 30,
               borderRadius: "50%",
               backgroundColor: PALETTE.cream,
               border: `4px solid ${PALETTE.ink}`,
@@ -719,75 +822,82 @@ export const MusicPlayer3DCard: React.FC<{ frame: number }> = ({ frame }) => {
           <div
             style={{
               position: "absolute",
-              top: 10,
-              width: 10,
-              height: 10,
+              top: 9,
+              width: 9,
+              height: 9,
               borderRadius: "50%",
               backgroundColor: PALETTE.cream,
             }}
           />
         </div>
 
-        {/* Live Equalizer Bars + Track Title */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, flex: 1 }}>
-          <span
-            style={{
-              fontFamily: FONTS.display,
-              fontSize: 44,
-              color: PALETTE.cream,
-              lineHeight: 0.95,
-              whiteSpace: "nowrap",
-            }}
-          >
-            SI TIPEKU
-          </span>
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 42 }}>
-            {eqHeights.map((h, i) => (
-              <div
-                key={i}
-                style={{
-                  width: 14,
-                  height: Math.max(8, Math.round(h * 42)),
-                  borderRadius: 99,
-                  backgroundColor: i % 2 === 0 ? PALETTE.cobalt : PALETTE.cream,
-                }}
-              />
-            ))}
-          </div>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            flex: 1,
+            height: 54,
+            padding: "0 8px",
+          }}
+        >
+          {eqHeights.map((h, i) => (
+            <div
+              key={i}
+              style={{
+                width: 24,
+                height: Math.max(10, Math.round(h * 54)),
+                borderRadius: 99,
+                backgroundColor: i % 2 === 0 ? PALETTE.cobalt : PALETTE.cream,
+              }}
+            />
+          ))}
         </div>
       </div>
 
-      {/* Active Synchronized Lyrics Inside 3D Player */}
+      {/* Opening Lyrics: Word-by-Word & Letter-by-Letter ("DI KEPALA" / "KATA ANTRI") */}
       <div
         style={{
           display: "flex",
           flexDirection: "column",
           alignItems: "flex-start",
-          gap: 6,
-          padding: "4px 6px",
+          gap: 12,
+          padding: "6px 6px",
         }}
       >
-        <KineticToken
-          text="DI KEPALA"
+        <WordByWordLine
           frame={frame}
-          startFrame={15}
-          fontSize={96}
-          color={PALETTE.ink}
-          rotateFrom={-3}
-          activeBoost={kick.energy}
+          gap={20}
+          words={[
+            { text: "DI", startFrame: 14, color: PALETTE.ink, fontSize: 94 },
+            {
+              text: "KEPALA",
+              startFrame: 60,
+              color: PALETTE.ink,
+              fontSize: 94,
+              letterReveal: true,
+              staggerFrames: 2.5,
+            },
+          ]}
         />
-        <KineticToken
-          text="KATA ANTRI"
+        <WordByWordLine
           frame={frame}
-          startFrame={105}
-          fontSize={106}
-          color={PALETTE.cobalt}
-          rotateFrom={4}
-          activeBoost={snare.energy}
+          gap={20}
+          words={[
+            { text: "KATA", startFrame: 108, color: PALETTE.cobalt, fontSize: 102 },
+            {
+              text: "ANTRI",
+              startFrame: 132,
+              color: PALETTE.cobalt,
+              fontSize: 102,
+              letterReveal: true,
+              staggerFrames: 2.5,
+            },
+          ]}
         />
       </div>
 
-      {/* Player Seekbar + Controls */}
+      {/* Minimalist Seekbar & Controls */}
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div
           style={{
@@ -815,26 +925,25 @@ export const MusicPlayer3DCard: React.FC<{ frame: number }> = ({ frame }) => {
             gap: 36,
           }}
         >
-          <svg width="30" height="30" viewBox="0 0 24 24" fill={PALETTE.ink}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill={PALETTE.ink}>
             <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
           </svg>
           <div
             style={{
-              width: 64,
-              height: 64,
+              width: 60,
+              height: 60,
               borderRadius: "50%",
               backgroundColor: PALETTE.cobalt,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              transform: `scale(${(1 + kick.energy * 0.1).toFixed(4)})`,
             }}
           >
-            <svg width="28" height="28" viewBox="0 0 24 24" fill={PALETTE.cream}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill={PALETTE.cream}>
               <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
             </svg>
           </div>
-          <svg width="30" height="30" viewBox="0 0 24 24" fill={PALETTE.ink}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill={PALETTE.ink}>
             <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
           </svg>
         </div>

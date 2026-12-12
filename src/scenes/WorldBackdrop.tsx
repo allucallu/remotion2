@@ -9,7 +9,6 @@ import {
   WORLD_STATIONS,
 } from "../presets/mvConfig";
 import { SampledCamera } from "../rig/WorldCamera";
-import { getKickPulse, getSnarePulse } from "../rig/beatHelpers";
 
 interface WorldLayerProps {
   frame: number;
@@ -17,6 +16,7 @@ interface WorldLayerProps {
   theme: ThemeSpec;
 }
 
+// Pure lyric BG Fill-vs-Stroke Echo words (subtle airy opacity so primary lyrics stay razor-clean)
 const BG_ECHOES: Array<{
   id: string;
   text: string;
@@ -25,65 +25,53 @@ const BG_ECHOES: Array<{
   rot: number;
   size: number;
 }> = [
-  { id: "e0", text: "DI KEPALA", x: -40, y: -120, rot: -9, size: 370 },
-  { id: "e1", text: "SALTING", x: 460, y: -500, rot: 11, size: 410 },
-  { id: "e2", text: "SEBAHU", x: 960, y: -460, rot: -8, size: 420 },
-  { id: "e3", text: "PONI LUCU", x: 1420, y: -180, rot: 10, size: 390 },
-  { id: "e4", text: "GINGSUL", x: 1260, y: 260, rot: -10, size: 400 },
-  { id: "e5", text: "MALU-MALU", x: 1740, y: 390, rot: 8, size: 380 },
-  { id: "e6", text: "TOLONG AKU", x: 1180, y: 760, rot: -11, size: 370 },
-  { id: "e7", text: "JANTUNGKU", x: 740, y: 920, rot: 9, size: 390 },
-  { id: "e8", text: "DI DEPANKU", x: 240, y: 1260, rot: -8, size: 410 },
-  { id: "e9", text: "SI TIPEKU", x: 840, y: 1520, rot: 9, size: 430 },
-  { id: "e10", text: "TIPEKU", x: 1260, y: 1740, rot: -6, size: 420 },
+  { id: "e0", text: "DI KEPALA", x: -40, y: -120, rot: -7, size: 350 },
+  { id: "e1", text: "SALTING", x: 460, y: -500, rot: 8, size: 380 },
+  { id: "e2", text: "SEBAHU", x: 960, y: -460, rot: -6, size: 390 },
+  { id: "e3", text: "PONI DEPAN", x: 1420, y: -180, rot: 7, size: 360 },
+  { id: "e4", text: "GIGI GINGSUL", x: 1260, y: 260, rot: -7, size: 360 },
+  { id: "e5", text: "MALU-MALU", x: 1740, y: 390, rot: 6, size: 360 },
+  { id: "e6", text: "TOLONG AKU", x: 1180, y: 760, rot: -7, size: 350 },
+  { id: "e7", text: "JANTUNGKU", x: 740, y: 920, rot: 7, size: 370 },
+  { id: "e8", text: "DI DEPANKU", x: 240, y: 1260, rot: -6, size: 380 },
+  { id: "e9", text: "SI TIPEKU", x: 840, y: 1520, rot: 6, size: 400 },
 ];
 
 const FOLD_X = [-900, 120, 1140, 2160];
 const FOLD_Y = [-1100, -100, 900, 1900, 2900];
 
-/**
- * Layer BG (0.35x parallax):
- * Tactile dot-grid, physical studio fold creases, soft cobalt bokeh circles,
- * and giant Fill-vs-Stroke Echo words living in World Space.
- */
-export const WorldBgLayer: React.FC<WorldLayerProps> = ({
-  frame,
-  cam,
-  theme,
-}) => {
-  const kick = getKickPulse(frame);
+export const WorldBgLayer: React.FC<WorldLayerProps> = ({ cam, theme }) => {
   const bgCamX = cam.x * 0.35;
   const bgCamY = cam.y * 0.35;
 
   const dotColor =
     theme.mode === "cream"
-      ? "rgba(20, 24, 40, 0.12)"
+      ? "rgba(20, 24, 40, 0.10)"
       : theme.mode === "ink"
-      ? "rgba(246, 243, 236, 0.11)"
-      : "rgba(246, 243, 236, 0.18)";
+      ? "rgba(246, 243, 236, 0.10)"
+      : "rgba(246, 243, 236, 0.16)";
 
   const strokeColor =
     theme.mode === "cream"
-      ? "rgba(27, 77, 255, 0.13)"
+      ? "rgba(27, 77, 255, 0.085)"
       : theme.mode === "ink"
-      ? "rgba(246, 243, 236, 0.11)"
-      : "rgba(20, 24, 40, 0.24)";
+      ? "rgba(246, 243, 236, 0.085)"
+      : "rgba(20, 24, 40, 0.18)";
 
   const foldDark =
     theme.mode === "ink"
-      ? "rgba(0, 0, 0, 0.42)"
+      ? "rgba(0, 0, 0, 0.36)"
       : theme.mode === "cobalt"
-      ? "rgba(10, 22, 95, 0.34)"
-      : "rgba(20, 24, 40, 0.12)";
+      ? "rgba(10, 22, 95, 0.28)"
+      : "rgba(20, 24, 40, 0.10)";
 
   const foldLight =
     theme.mode === "ink"
-      ? "rgba(246, 243, 236, 0.08)"
-      : "rgba(255, 255, 255, 0.48)";
+      ? "rgba(246, 243, 236, 0.06)"
+      : "rgba(255, 255, 255, 0.44)";
 
   return (
     <div style={{ position: "absolute", left: 0, top: 0 }}>
-      {/* World-Space Architectural Dot Matrix */}
       <div
         style={{
           position: "absolute",
@@ -91,12 +79,11 @@ export const WorldBgLayer: React.FC<WorldLayerProps> = ({
           top: -2400,
           width: 6800,
           height: 6400,
-          backgroundImage: `radial-gradient(${dotColor} 2.2px, transparent 2.2px)`,
-          backgroundSize: "50px 50px",
+          backgroundImage: `radial-gradient(${dotColor} 2px, transparent 2px)`,
+          backgroundSize: "52px 52px",
         }}
       />
 
-      {/* World-Space Paper Fold Creases */}
       {FOLD_X.map((fx) => {
         if (Math.abs(fx - bgCamX) > 2200) return null;
         return (
@@ -130,7 +117,6 @@ export const WorldBgLayer: React.FC<WorldLayerProps> = ({
         );
       })}
 
-      {/* Giant BG Stroke Echo Typography */}
       {BG_ECHOES.map((echo) => {
         if (
           Math.abs(echo.x - bgCamX) > 2100 ||
@@ -145,12 +131,12 @@ export const WorldBgLayer: React.FC<WorldLayerProps> = ({
               position: "absolute",
               left: echo.x,
               top: echo.y,
-              transform: `translate(-50%, -50%) rotate(${echo.rot}deg) scale(${(1 + kick.energy * 0.045).toFixed(4)})`,
+              transform: `translate(-50%, -50%) rotate(${echo.rot}deg)`,
               fontFamily: FONTS.display,
               fontSize: echo.size,
               lineHeight: 0.88,
               color: "transparent",
-              WebkitTextStroke: `4px ${strokeColor}`,
+              WebkitTextStroke: `3px ${strokeColor}`,
               whiteSpace: "nowrap",
               letterSpacing: "0.02em",
             }}
@@ -168,7 +154,7 @@ const IRIS_BREAKS = new Set([2, 8]);
 
 /**
  * Continuous Sweeping Cobalt/Cream Ink Spine (@remotion/paths evolvePath)
- * guiding the camera from station to station + World-Space editorial `+` stamps.
+ * + Pure graphic `+` registration crosses (ZERO extra non-lyric text labels!).
  */
 export const WorldInkSpine: React.FC<WorldLayerProps> = ({
   frame,
@@ -189,7 +175,7 @@ export const WorldInkSpine: React.FC<WorldLayerProps> = ({
           return null;
         }
 
-        const drawStart = Math.max(a.enterFrame + 12, b.enterFrame - 24);
+        const drawStart = Math.max(a.enterFrame + 14, b.enterFrame - 24);
         const drawEnd = b.enterFrame + 10;
         const progress = interpolate(frame, [drawStart, drawEnd], [0, 1], {
           extrapolateLeft: "clamp",
@@ -201,7 +187,7 @@ export const WorldInkSpine: React.FC<WorldLayerProps> = ({
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const len = Math.max(1, Math.hypot(dx, dy));
-        const bow = (idx % 2 === 0 ? 1 : -1) * 240;
+        const bow = (idx % 2 === 0 ? 1 : -1) * 230;
         const cx1 = a.x + dx * 0.34 - (dy / len) * bow;
         const cy1 = a.y + dy * 0.34 + (dx / len) * bow;
         const cx2 = a.x + dx * 0.66 + (dy / len) * (bow * 0.72);
@@ -229,13 +215,13 @@ export const WorldInkSpine: React.FC<WorldLayerProps> = ({
               left: minX,
               top: minY,
               overflow: "visible",
-              opacity: 0.9,
+              opacity: 0.78,
             }}
           >
             <path
               d={d}
               stroke={penColor}
-              strokeWidth={13}
+              strokeWidth={11}
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeDasharray={evolved.strokeDasharray}
@@ -245,43 +231,40 @@ export const WorldInkSpine: React.FC<WorldLayerProps> = ({
         );
       })}
 
-      {/* World-Space Editorial Registration Marks (+) — move with the world, never pinned to viewport */}
+      {/* Pure Graphic Registration Crosses (+) in World Space — zero non-lyric text */}
       {WORLD_STATIONS.map((s, idx) => {
         if (Math.abs(s.x - cam.x) > 2200 || Math.abs(s.y - cam.y) > 2400) {
           return null;
         }
-        const sideX = idx % 2 === 0 ? -320 : 290;
+        const sideX = idx % 2 === 0 ? -310 : 300;
         const sideY = idx % 3 === 0 ? -430 : 420;
         return (
-          <div
-            key={`reg_${s.id}`}
+          <svg
+            key={`cross_${s.id}`}
+            width={22}
+            height={22}
+            viewBox="0 0 24 24"
             style={{
               position: "absolute",
               left: s.x + sideX,
               top: s.y + sideY,
-              transform: `translate(-50%, -50%) rotate(${s.angleDeg}deg)`,
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              fontFamily: FONTS.mono,
-              fontSize: 17,
-              fontWeight: 700,
-              letterSpacing: "0.22em",
-              color: theme.fg,
-              opacity: 0.62,
-              whiteSpace: "nowrap",
+              transform: "translate(-50%, -50%)",
+              opacity: 0.48,
             }}
           >
-            <span style={{ color: penColor, fontSize: 24, lineHeight: 1 }}>+</span>
-            <span>{s.tag}</span>
-          </div>
+            <path
+              d="M12 2V22M2 12H22"
+              stroke={penColor}
+              strokeWidth="3.2"
+              strokeLinecap="square"
+            />
+          </svg>
         );
       })}
     </div>
   );
 };
 
-// Deterministic foreground DOF particles living in 1.8x World Space
 const FG_PARTICLES: Array<{
   id: string;
   x: number;
@@ -294,7 +277,7 @@ const FG_PARTICLES: Array<{
     id: `fg_${idx}_1`,
     x: s.x * 1.8 - 460 + ((idx * 131) % 240),
     y: s.y * 1.8 - 540 + ((idx * 97) % 220),
-    size: 36 + (idx % 3) * 12,
+    size: 34 + (idx % 3) * 10,
     kind: idx % 2 === 0 ? "star" : "cross",
     rot: (idx * 23) % 45,
   },
@@ -302,22 +285,17 @@ const FG_PARTICLES: Array<{
     id: `fg_${idx}_2`,
     x: s.x * 1.8 + 470 - ((idx * 89) % 240),
     y: s.y * 1.8 + 520 - ((idx * 107) % 220),
-    size: 46 + (idx % 3) * 18,
+    size: 42 + (idx % 3) * 16,
     kind: idx % 3 === 0 ? "bokeh" : "star",
-    rot: -20 + (idx % 4) * 14,
+    rot: -18 + (idx % 4) * 12,
   },
 ]);
 
-/**
- * Layer FG (1.8x parallax, DOF blurred by WorldCamera):
- * Soft glowing sparkles, cobalt bokeh orbs, and `+` marks streaking across the lens.
- */
 export const WorldFgLayer: React.FC<WorldLayerProps> = ({
   frame,
   cam,
   theme,
 }) => {
-  const snare = getSnarePulse(frame);
   const fgCamX = cam.x * 1.8;
   const fgCamY = cam.y * 1.8;
 
@@ -335,7 +313,7 @@ export const WorldFgLayer: React.FC<WorldLayerProps> = ({
             : idx % 2 === 0
             ? PALETTE.cobalt
             : theme.fg;
-        const rot = p.rot + frame * (idx % 2 === 0 ? 0.55 : -0.45) + snare.energy * 20;
+        const rot = p.rot + frame * (idx % 2 === 0 ? 0.45 : -0.38);
 
         return (
           <div
@@ -345,7 +323,7 @@ export const WorldFgLayer: React.FC<WorldLayerProps> = ({
               left: p.x,
               top: p.y,
               transform: `translate(-50%, -50%) rotate(${rot.toFixed(1)}deg)`,
-              opacity: p.kind === "bokeh" ? 0.34 : 0.62 + snare.energy * 0.25,
+              opacity: p.kind === "bokeh" ? 0.28 : 0.52,
             }}
           >
             {p.kind === "star" && (
@@ -361,7 +339,7 @@ export const WorldFgLayer: React.FC<WorldLayerProps> = ({
                 <path
                   d="M14 2V26M2 14H26"
                   stroke={color}
-                  strokeWidth="4.5"
+                  strokeWidth="4"
                   strokeLinecap="square"
                 />
               </svg>

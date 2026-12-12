@@ -71,7 +71,7 @@ export const SAFE_CENTER = {
 
 export const EASINGS = {
   whip: Easing.bezier(0.85, 0, 0.15, 1),
-  whipHard: Easing.bezier(0.9, 0, 0.1, 1),
+  whipHard: Easing.bezier(0.88, 0, 0.12, 1),
   punchIn: Easing.bezier(0.16, 1, 0.3, 1),
   snapOut: Easing.bezier(0.22, 1, 0.36, 1),
   drift: Easing.bezier(0.32, 0.04, 0.68, 0.96),
@@ -84,37 +84,38 @@ export interface PhotoSlotSpec {
   focalPoint: string;
   /** Individual symmetric zoom (1.0..1.4) around the centered face */
   cropZoom: number;
+  /** Pure lyric caption matching the exact line in lirik.txt */
   caption: string;
   enterSec: number;
   enterFrame: number;
 }
 
 /**
- * Individually calibrated 1:1 face crops for all 5 photos from calon/foto1..5.jfif -> public/assets/photos/foto1..5.jpg.
- * Each focalPoint was visually measured from the raw image dimensions so eyes/face sit dead-center in 1:1.
+ * Individually calibrated 1:1 face crops for all 5 photos.
+ * Captions strictly use real song lyrics (zero extra invented text).
  */
 export const PHOTO_SLOTS = {
   sebahu: {
     id: "foto1",
-    src: "assets/photos/foto1.jpg", // 736x1308: eyes ~27%Y, smile ~33%Y, hands ~42%Y -> 8%Y centers face & removes bottom watermark
+    src: "assets/photos/foto1.jpg",
     focalPoint: "46% 8%",
     cropZoom: 1.12,
-    caption: "potongan sebahu ~",
+    caption: "potongan sebahu",
     enterSec: 8.14,
     enterFrame: 488,
   },
   poniLucu: {
     id: "foto3",
-    src: "assets/photos/foto3.jpg", // 736x1370: wink eyes ~41%Y, smile ~61%Y -> 48%Y centers face symmetrically
+    src: "assets/photos/foto3.jpg",
     focalPoint: "50% 48%",
     cropZoom: 1.02,
-    caption: "poni depan lucu ★",
+    caption: "poni depan lucu",
     enterSec: 11.02,
     enterFrame: 661,
   },
   maluMalu: {
     id: "foto2",
-    src: "assets/photos/foto2.jpg", // 736x1104: glancing eyes ~36%Y, blushing cheeks & hands ~45%Y -> 24%Y centers face + hands
+    src: "assets/photos/foto2.jpg",
     focalPoint: "50% 24%",
     cropZoom: 1.05,
     caption: "senyum malu-malu",
@@ -123,7 +124,7 @@ export const PHOTO_SLOTS = {
   },
   diDepanku: {
     id: "foto4",
-    src: "assets/photos/foto4.jpg", // 680x1212: direct gaze ~48%Y, playful hand & lips ~66%Y -> 62%Y centers face
+    src: "assets/photos/foto4.jpg",
     focalPoint: "52% 62%",
     cropZoom: 1.02,
     caption: "gadis di depanku",
@@ -132,10 +133,10 @@ export const PHOTO_SLOTS = {
   },
   siTipeku: {
     id: "foto5",
-    src: "assets/photos/foto5.jpg", // 720x1284: sparkly eyes ~25%Y, cute pout ~42%Y -> 14%Y centers bangs + eyes + pout symmetrically
+    src: "assets/photos/foto5.jpg",
     focalPoint: "49% 14%",
     cropZoom: 1.04,
-    caption: "itu si tipeku ♥",
+    caption: "itu si tipeku",
     enterSec: 26.64,
     enterFrame: 1598,
   },
@@ -151,26 +152,22 @@ export interface ThemeSpec {
 }
 
 /**
- * Sharp full-canvas color-block flips synced strictly to vocal/beat turning points.
+ * Clean full-canvas color flips aligned to key musical turning points.
  */
 export function getWorldTheme(frame: number): ThemeSpec {
-  // W3 "Potongan sebahu" (f488..f660): Vibrant Cobalt burst out of iris zoom-through
+  // W3 "Potongan sebahu" (f488..f660): Cobalt
   if (frame >= 488 && frame < 661) {
     return { mode: "cobalt", bg: PALETTE.cobalt, fg: PALETTE.cream, accent: PALETTE.ink };
   }
-  // W6 "Senyum malu-malu" (f959..f1117): Intimate Midnight Ink spotlight for foto2
+  // W6 "Senyum malu-malu" (f959..f1117): Midnight Ink
   if (frame >= 959 && frame < 1118) {
     return { mode: "ink", bg: PALETTE.ink, fg: PALETTE.cream, accent: PALETTE.cobalt };
   }
-  // W9 "Gadis di depanku" (f1442..f1597): Midnight Ink explosion right after MAX KICK 1.000 (f1423)
+  // W9 "Gadis di depanku" (f1442..f1597): Midnight Ink Climax
   if (frame >= 1442 && frame < 1598) {
     return { mode: "ink", bg: PALETTE.ink, fg: PALETTE.cream, accent: PALETTE.cobalt };
   }
-  // W10 "Itu si tipeku" (f1598..f1744): Full Electric Cobalt Anthem Climax for foto5
-  if (frame >= 1598 && frame < 1745) {
-    return { mode: "cobalt", bg: PALETTE.cobalt, fg: PALETTE.cream, accent: PALETTE.ink };
-  }
-  // Warm Milk Cream default
+  // W10 "Itu si tipeku" (f1598..f1862): Clean Warm Cream for the 3-Photo Finale!
   return { mode: "cream", bg: PALETTE.cream, fg: PALETTE.ink, accent: PALETTE.cobalt };
 }
 
@@ -192,26 +189,24 @@ export interface WorldStation {
   enterFrame: number;
   exitFrame: number;
   angleDeg: number;
-  tag: string;
 }
 
 /**
- * 12 World-Space Stations spanning ~5200 x 6400 px continuous canvas.
- * Zero stations sit stacked on (0,0); consecutive stations are 1120px-1550px apart.
+ * 11 Clean World-Space Stations spanning ~5000 x 5800 px.
+ * Unified W10 merges the finale into one 3-photo "Itu si tipeku" showcase (no repeated lyrics!).
  */
 export const WORLD_STATIONS: WorldStation[] = [
-  { id: "w0_player_ui",  x: 0,    y: 0,     enterFrame: 0,    exitFrame: 180,  angleDeg: -4,  tag: "TRACK // 01" },
-  { id: "w1_masuk_hati", x: 1180, y: -360,  enterFrame: 180,  exitFrame: 350,  angleDeg: 8,   tag: "92 BPM" },
-  { id: "w2_salting",    x: 1180, y: -1480, enterFrame: 350,  exitFrame: 488,  angleDeg: -9,  tag: "IRIS >>>" },
-  { id: "w3_sebahu",     x: 2540, y: -1480, enterFrame: 488,  exitFrame: 661,  angleDeg: 5,   tag: "POLAROID 01" },
-  { id: "w4_poni_lucu",  x: 3880, y: -720,  enterFrame: 661,  exitFrame: 815,  angleDeg: -7,  tag: "POLAROID 02" },
-  { id: "w5_gingsul",    x: 3520, y: 620,   enterFrame: 815,  exitFrame: 959,  angleDeg: 8,   tag: "MARQUEE" },
-  { id: "w6_malu_malu",  x: 4880, y: 960,   enterFrame: 959,  exitFrame: 1118, angleDeg: -6,  tag: "POLAROID 03" },
-  { id: "w7_tolong_aku", x: 3560, y: 2060,  enterFrame: 1118, exitFrame: 1278, angleDeg: 9,   tag: "RIBBON" },
-  { id: "w8_jantungku",  x: 2160, y: 2420,  enterFrame: 1278, exitFrame: 1442, angleDeg: -8,  tag: "MAX PEAK" },
-  { id: "w9_di_depanku", x: 780,  y: 3480,  enterFrame: 1442, exitFrame: 1598, angleDeg: 5,   tag: "POLAROID 04" },
-  { id: "w10_si_tipeku", x: 2180, y: 4180,  enterFrame: 1598, exitFrame: 1745, angleDeg: -6,  tag: "POLAROID 05" },
-  { id: "w11_finale",    x: 3520, y: 4820,  enterFrame: 1745, exitFrame: 1862, angleDeg: 3,   tag: "SIDE A // FIN" },
+  { id: "w0_player_ui",  x: 0,    y: 0,     enterFrame: 0,    exitFrame: 175,  angleDeg: -2 },
+  { id: "w1_masuk_hati", x: 1180, y: -360,  enterFrame: 175,  exitFrame: 350,  angleDeg: 3 },
+  { id: "w2_salting",    x: 1180, y: -1480, enterFrame: 350,  exitFrame: 488,  angleDeg: -4 },
+  { id: "w3_sebahu",     x: 2540, y: -1480, enterFrame: 488,  exitFrame: 661,  angleDeg: 2 },
+  { id: "w4_poni_lucu",  x: 3880, y: -720,  enterFrame: 661,  exitFrame: 815,  angleDeg: -3 },
+  { id: "w5_gingsul",    x: 3520, y: 620,   enterFrame: 815,  exitFrame: 959,  angleDeg: 3 },
+  { id: "w6_malu_malu",  x: 4880, y: 960,   enterFrame: 959,  exitFrame: 1118, angleDeg: -2 },
+  { id: "w7_tolong_aku", x: 3560, y: 2060,  enterFrame: 1118, exitFrame: 1278, angleDeg: 3 },
+  { id: "w8_jantungku",  x: 2160, y: 2420,  enterFrame: 1278, exitFrame: 1442, angleDeg: -3 },
+  { id: "w9_di_depanku", x: 780,  y: 3480,  enterFrame: 1442, exitFrame: 1598, angleDeg: 2 },
+  { id: "w10_finale_3p", x: 2220, y: 4220,  enterFrame: 1598, exitFrame: 1862, angleDeg: 0 },
 ];
 
 export const STATION_BY_ID: Record<string, WorldStation> = Object.fromEntries(
@@ -219,63 +214,57 @@ export const STATION_BY_ID: Record<string, WorldStation> = Object.fromEntries(
 );
 
 /**
- * 29-Waypoint Continuous WorldCamera Choreography:
- * - Inter-station whip-pans travel 1120px-1550px in 9-12 frames via Easing.bezier(0.85, 0, 0.15, 1)
- * - Two Z-Axis Zoom-Throughs (scale 3.55x at f487 into Chorus Polaroids; 3.60x at f1441 right after MAX KICK f1423!)
- * - 3D Orbit-Tilt (rotX/rotY) on 3D Music Player UI & Polaroid stations
- * - Continuous real drift (45-95px + 6-14% scale + 4-10 deg) during every hold (zero dead frames!)
+ * Refined 26-Waypoint Continuous WorldCamera Choreography:
+ * - Real World-Space travel (1120px-1550px whip-pans + 2 smooth Z-axis zoom-throughs 3.5x)
+ * - Calmer, silkier rotation angles (-8..+9 deg) and smooth organic glides without harsh JJ jolts
  */
 export const CAMERA_WAYPOINTS: CamWaypoint[] = [
-  // W0: 3D Music Player UI "Di kepala / kata antri" (f0..f170) -> Whip-Pan Right +1180px into W1
-  { frame: 0,    x: -45,  y: 40,    scale: 0.90, rotZ: -7,  rotX: 14,  rotY: -16, mode: "drift" },
-  { frame: 170,  x: 35,   y: -25,   scale: 1.06, rotZ: -1,  rotX: 6,   rotY: 8,   mode: "whip" },
+  // W0: 3D Music Player UI "Di kepala / kata antri" (f0..f163) -> Whip-Pan Right +1180px
+  { frame: 0,    x: -35,  y: 30,    scale: 0.92, rotZ: -5,  rotX: 11,  rotY: -12, mode: "drift" },
+  { frame: 163,  x: 30,   y: -20,   scale: 1.04, rotZ: -1,  rotX: 4,   rotY: 6,   mode: "whip" },
 
-  // W1: "masuk hati" Ribbon Piercing (f180..f340) -> Whip-Pan Up -1120px into W2
-  { frame: 180,  x: 1145, y: -335,  scale: 0.98, rotZ: 13,  rotX: 0,   rotY: 0,   mode: "drift" },
-  { frame: 340,  x: 1215, y: -395,  scale: 1.15, rotZ: 4,   rotX: 0,   rotY: 0,   mode: "whip" },
+  // W1: "Masuk hati" (f175..f338) -> Whip-Pan Up -1120px
+  { frame: 175,  x: 1155, y: -340,  scale: 0.98, rotZ: 7,   rotX: 0,   rotY: 0,   mode: "drift" },
+  { frame: 338,  x: 1205, y: -385,  scale: 1.10, rotZ: 2,   rotX: 0,   rotY: 0,   mode: "whip" },
 
-  // W2: "Malah salting sendiri" (f350..f472) -> Anticipation Pullback -> Z-Axis Zoom-Through 3.55x into Chorus!
-  { frame: 350,  x: 1150, y: -1460, scale: 0.96, rotZ: -14, rotX: 0,   rotY: 0,   mode: "drift" },
-  { frame: 468,  x: 1180, y: -1480, scale: 0.88, rotZ: -16, rotX: 0,   rotY: 0,   mode: "whip" },
-  { frame: 487,  x: 1180, y: -1480, scale: 3.55, rotZ: -2,  rotX: 0,   rotY: 0,   mode: "whip" },
+  // W2: "Malah salting sendiri" (f350..f470) -> Smooth Z-Axis Zoom-Through 3.50x into Chorus Polaroids
+  { frame: 350,  x: 1160, y: -1465, scale: 0.96, rotZ: -8,  rotX: 0,   rotY: 0,   mode: "drift" },
+  { frame: 468,  x: 1180, y: -1480, scale: 0.92, rotZ: -10, rotX: 0,   rotY: 0,   mode: "whip" },
+  { frame: 487,  x: 1180, y: -1480, scale: 3.50, rotZ: -2,  rotX: 0,   rotY: 0,   mode: "whip" },
 
-  // W3: COBALT FLIP — Polaroid 01 (foto1.jpg) "Potongan sebahu" (f488..f650) -> Diagonal Whip-Pan (+1340, +760)
-  { frame: 488,  x: 2540, y: -1480, scale: 1.32, rotZ: 14,  rotX: -8,  rotY: 14,  mode: "drift" },
-  { frame: 504,  x: 2520, y: -1470, scale: 0.98, rotZ: 6,   rotX: 6,   rotY: -10, mode: "drift" },
-  { frame: 650,  x: 2575, y: -1495, scale: 1.10, rotZ: -2,  rotX: -4,  rotY: 10,  mode: "whip" },
+  // W3: COBALT — Polaroid 01 (foto1) "Potongan sebahu" (f488..f648) -> Diagonal Whip-Pan (+1340, +760)
+  { frame: 488,  x: 2540, y: -1480, scale: 1.18, rotZ: 8,   rotX: -5,  rotY: 10,  mode: "drift" },
+  { frame: 506,  x: 2525, y: -1472, scale: 0.98, rotZ: 3,   rotX: 4,   rotY: -7,  mode: "drift" },
+  { frame: 648,  x: 2565, y: -1490, scale: 1.07, rotZ: -1,  rotX: -3,  rotY: 7,   mode: "whip" },
 
-  // W4: CREAM FLIP — Polaroid 02 (foto3.jpg) "Poni depan lucu" (f661..f804) -> Whip-Pan Down +1340px
-  { frame: 661,  x: 3855, y: -745,  scale: 0.96, rotZ: -13, rotX: 8,   rotY: -13, mode: "drift" },
-  { frame: 804,  x: 3915, y: -695,  scale: 1.10, rotZ: -3,  rotX: -5,  rotY: 11,  mode: "whip" },
+  // W4: CREAM — Polaroid 02 (foto3) "Poni depan lucu" (f661..f802) -> Whip-Pan Down +1340px
+  { frame: 661,  x: 3860, y: -740,  scale: 0.96, rotZ: -7,  rotX: 5,   rotY: -9,  mode: "drift" },
+  { frame: 802,  x: 3905, y: -700,  scale: 1.07, rotZ: -2,  rotX: -4,  rotY: 8,   mode: "whip" },
 
-  // W5: KINETIC MARQUEE 210% "Gigi gingsul satu" (f815..f948) -> Whip-Pan Right +1360px
-  { frame: 815,  x: 3490, y: 600,   scale: 0.98, rotZ: 14,  rotX: 4,   rotY: -10, mode: "drift" },
-  { frame: 948,  x: 3555, y: 645,   scale: 1.14, rotZ: 2,   rotX: -4,  rotY: 10,  mode: "whip" },
+  // W5: KINETIC MARQUEE — "Gigi gingsul satu" (f815..f946) -> Whip-Pan Right +1360px
+  { frame: 815,  x: 3495, y: 605,   scale: 0.97, rotZ: 8,   rotX: 3,   rotY: -7,  mode: "drift" },
+  { frame: 946,  x: 3545, y: 638,   scale: 1.08, rotZ: 1,   rotX: -3,  rotY: 7,   mode: "whip" },
 
-  // W6: MIDNIGHT INK FLIP — Polaroid 03 (foto2.jpg) "Senyum malu-malu" (f959..f1107) -> Diagonal Whip-Pan (-1320, +1100)
-  { frame: 959,  x: 4850, y: 940,   scale: 0.96, rotZ: -13, rotX: 9,   rotY: 14,  mode: "drift" },
-  { frame: 1107, x: 4915, y: 985,   scale: 1.10, rotZ: -2,  rotX: -6,  rotY: -12, mode: "whip" },
+  // W6: MIDNIGHT INK — Polaroid 03 (foto2) "Senyum malu-malu" (f959..f1105) -> Diagonal Whip-Pan (-1320, +1100)
+  { frame: 959,  x: 4858, y: 945,   scale: 0.96, rotZ: -7,  rotX: 6,   rotY: 10,  mode: "drift" },
+  { frame: 1105, x: 4905, y: 978,   scale: 1.07, rotZ: -1,  rotX: -4,  rotY: -8,  mode: "whip" },
 
-  // W7: CREAM FLIP — Ribbon Piercing "Tuhan tolong aku" (f1118..f1267) -> Whip-Pan Left -1400px
-  { frame: 1118, x: 3590, y: 2040,  scale: 0.96, rotZ: 14,  rotX: 0,   rotY: 0,   mode: "drift" },
-  { frame: 1267, x: 3525, y: 2085,  scale: 1.14, rotZ: 3,   rotX: 0,   rotY: 0,   mode: "whip" },
+  // W7: CREAM — "Tuhan tolong aku" (f1118..f1265) -> Whip-Pan Left -1400px
+  { frame: 1118, x: 3585, y: 2045,  scale: 0.96, rotZ: 7,   rotX: 0,   rotY: 0,   mode: "drift" },
+  { frame: 1265, x: 3535, y: 2078,  scale: 1.09, rotZ: 1,   rotX: 0,   rotY: 0,   mode: "whip" },
 
-  // W8: "Tenangkan jantungku" (f1278..f1422) -> MAX KICK f1423 Anticipation -> Z-Axis Zoom-Through 3.60x!
-  { frame: 1278, x: 2190, y: 2400,  scale: 0.96, rotZ: -14, rotX: 0,   rotY: 0,   mode: "drift" },
-  { frame: 1418, x: 2160, y: 2420,  scale: 0.86, rotZ: -18, rotX: 0,   rotY: 0,   mode: "whip" },
-  { frame: 1441, x: 2160, y: 2420,  scale: 3.60, rotZ: -2,  rotX: 0,   rotY: 0,   mode: "whip" },
+  // W8: "Tenangkan jantungku" (f1278..f1422) -> Smooth Z-Axis Zoom-Through 3.55x into Climax
+  { frame: 1278, x: 2185, y: 2405,  scale: 0.96, rotZ: -8,  rotX: 0,   rotY: 0,   mode: "drift" },
+  { frame: 1418, x: 2160, y: 2420,  scale: 0.90, rotZ: -10, rotX: 0,   rotY: 0,   mode: "whip" },
+  { frame: 1441, x: 2160, y: 2420,  scale: 3.55, rotZ: -2,  rotX: 0,   rotY: 0,   mode: "whip" },
 
-  // W9: MIDNIGHT INK CLIMAX — Polaroid 04 (foto4.jpg) "Gadis di depanku" (f1442..f1587) -> Diagonal Whip-Pan (+1400, +700)
-  { frame: 1442, x: 780,  y: 3480,  scale: 1.34, rotZ: 15,  rotX: 10,  rotY: -14, mode: "drift" },
-  { frame: 1458, x: 765,  y: 3470,  scale: 0.98, rotZ: 5,   rotX: 6,   rotY: -10, mode: "drift" },
-  { frame: 1587, x: 810,  y: 3505,  scale: 1.12, rotZ: -3,  rotX: -5,  rotY: 12,  mode: "whip" },
+  // W9: MIDNIGHT INK CLIMAX — Polaroid 04 (foto4) "Gadis di depanku" (f1442..f1585) -> Diagonal Whip-Pan (+1440, +740)
+  { frame: 1442, x: 780,  y: 3480,  scale: 1.18, rotZ: 8,   rotX: 6,   rotY: -10, mode: "drift" },
+  { frame: 1460, x: 768,  y: 3472,  scale: 0.98, rotZ: 3,   rotX: 4,   rotY: -7,  mode: "drift" },
+  { frame: 1585, x: 805,  y: 3498,  scale: 1.08, rotZ: -2,  rotX: -4,  rotY: 8,   mode: "whip" },
 
-  // W10: COBALT ANTHEM CLIMAX — Polaroid 05 (foto5.jpg) "Itu si tipeku" + 3D Floor Echo (f1598..f1734) -> Whip-Pan (+1340, +640)
-  { frame: 1598, x: 2150, y: 4165,  scale: 1.18, rotZ: -14, rotX: 8,   rotY: 12,  mode: "drift" },
-  { frame: 1614, x: 2165, y: 4175,  scale: 0.98, rotZ: -5,  rotX: 5,   rotY: 8,   mode: "drift" },
-  { frame: 1734, x: 2215, y: 4205,  scale: 1.12, rotZ: 3,   rotX: -4,  rotY: -10, mode: "whip" },
-
-  // W11: FINALE ORBIT GALLERY (foto1, foto3, foto5) + continuous pull-out drift to f1862
-  { frame: 1745, x: 3500, y: 4800,  scale: 1.10, rotZ: 11,  rotX: 6,   rotY: -10, mode: "drift" },
-  { frame: 1862, x: 3580, y: 4870,  scale: 0.88, rotZ: -2,  rotX: -2,  rotY: 8,   mode: "drift" },
+  // W10: UNIFIED 3-PHOTO FINALE — "Itu si tipeku" (foto1, foto5 hero, foto3) with smooth wide glide to f1862
+  { frame: 1598, x: 2185, y: 4205,  scale: 1.08, rotZ: -6,  rotX: 5,   rotY: -8,  mode: "drift" },
+  { frame: 1730, x: 2220, y: 4220,  scale: 1.02, rotZ: 0,   rotX: 2,   rotY: 3,   mode: "drift" },
+  { frame: 1862, x: 2265, y: 4255,  scale: 0.92, rotZ: 3,   rotX: -2,  rotY: 6,   mode: "drift" },
 ];

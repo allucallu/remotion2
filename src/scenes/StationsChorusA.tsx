@@ -1,21 +1,15 @@
 import React from "react";
-import { interpolate } from "remotion";
-import {
-  EASINGS,
-  FONTS,
-  PALETTE,
-  PHOTO_SLOTS,
-  STATION_BY_ID,
-} from "../presets/mvConfig";
+import { PALETTE, PHOTO_SLOTS, STATION_BY_ID } from "../presets/mvConfig";
 import { SampledCamera } from "../rig/WorldCamera";
-import { getKickPulse, getSnarePulse } from "../rig/beatHelpers";
 import {
   ComicBurst,
   InkPath,
   KineticMarqueeBand,
-  KineticToken,
+  LetterByLetterText,
   Polaroid3DCard,
+  SpringPill,
   StationAnchor,
+  WordByWordLine,
 } from "../components/KineticPrimitives";
 
 interface StationsProps {
@@ -25,279 +19,258 @@ interface StationsProps {
 
 /**
  * STATIONS W3 - W6 (Frames 488 .. 1118):
- * W3 (f488): Cobalt Flip + Polaroid 01 (foto1.jpg) "POTONGAN SEBAHU"
- * W4 (f661): Cream Flip + Polaroid 02 (foto3.jpg) "PONI DEPAN LUCU"
- * W5 (f815): Opposing 210% Kinetic Marquee Storm "GIGI GINGSUL SATU"
- * W6 (f959): Midnight Ink Flip + Polaroid 03 (foto2.jpg) "SENYUM MALU-MALU"
+ * W3 (f488): Cobalt Flip + Polaroid 01 (foto1) — "POTONGAN" / "SEBAHU" (letter-by-letter)
+ * W4 (f661): Cream Flip + Polaroid 02 (foto3) — "PONI depan" (word-by-word) / "LUCU" (letter-by-letter)
+ * W5 (f815): Opposing Marquee + COMPLETE lyric "GIGI" -> "GINGSUL" -> "SATU" (no missing GIGI, no extra LUCU!)
+ * W6 (f959): Midnight Ink Flip + Polaroid 03 (foto2) — "SENYUM" / "malu-malu" (word-by-word)
  */
 export const StationsChorusA: React.FC<StationsProps> = ({ frame, cam }) => {
-  const kick = getKickPulse(frame);
-  const snare = getSnarePulse(frame);
-
-  // Ribbon sweep on W4 ("depan")
-  const w4Ribbon = interpolate(frame, [715, 728], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: EASINGS.punchIn,
-  });
-
   return (
     <>
-      {/* W3 (2540, -1480): COBALT FLIP — Polaroid 01 (foto1.jpg) "POTONGAN SEBAHU" */}
+      {/* W3 (2540, -1480): COBALT — Polaroid 01 (foto1.jpg) "POTONGAN SEBAHU" */}
       <StationAnchor station={STATION_BY_ID.w3_sebahu} cam={cam}>
-        <ComicBurst frame={frame} triggerFrame={573} color={PALETTE.cream} size={860} rays={20} />
+        <ComicBurst frame={frame} triggerFrame={573} color={PALETTE.cream} size={820} rays={16} />
 
-        {/* Punchy Upper Headline (2 words max) */}
         <div style={{ marginBottom: 22 }}>
-          <KineticToken
+          <LetterByLetterText
             text="POTONGAN"
             frame={frame}
-            startFrame={488}
-            fontSize={128}
+            startFrame={490}
+            staggerFrames={2.5}
+            fontSize={126}
             color={PALETTE.cream}
-            rotateFrom={-5}
-            activeBoost={kick.energy}
           />
         </div>
 
-        {/* 1:1 3D Orbiting Polaroid with foto1.jpg (individually face-centered) */}
         <Polaroid3DCard
           slot={PHOTO_SLOTS.sebahu}
           frame={frame}
           startFrame={494}
           photoSize={470}
-          tiltZ={-3.5}
-          orbitYDeg={9}
+          tiltZ={-2.5}
+          orbitYDeg={6}
           shadowColor={PALETTE.ink}
           tapeColor={PALETTE.cream}
-          indexLabel="01 / 05"
         />
 
-        {/* Lower Kinetic Stamp "SEBAHU" */}
         <div
           style={{
             marginTop: 22,
             backgroundColor: PALETTE.ink,
-            padding: "6px 42px",
-            boxShadow: `11px 11px 0px ${PALETTE.cream}`,
-            transform: `rotate(2.4deg) scale(${(1 + kick.energy * 0.06).toFixed(4)})`,
+            padding: "8px 42px",
+            boxShadow: `10px 10px 0px ${PALETTE.cream}`,
+            transform: "rotate(1.8deg)",
           }}
         >
-          <KineticToken
+          <LetterByLetterText
             text="SEBAHU"
             frame={frame}
-            startFrame={573}
-            fontSize={126}
+            startFrame={576}
+            staggerFrames={2.8}
+            fontSize={122}
             color={PALETTE.cream}
-            rotateFrom={6}
           />
         </div>
       </StationAnchor>
 
-      {/* W4 (3880, -720): CREAM FLIP — Polaroid 02 (foto3.jpg) "PONI DEPAN LUCU" */}
+      {/* W4 (3880, -720): CREAM — Polaroid 02 (foto3.jpg) "PONI DEPAN LUCU" */}
       <StationAnchor station={STATION_BY_ID.w4_poni_lucu} cam={cam}>
-        <ComicBurst frame={frame} triggerFrame={699} color={PALETTE.cobalt} size={820} rays={18} />
-        <ComicBurst frame={frame} triggerFrame={737} color={PALETTE.ink} size={860} rays={20} />
+        <ComicBurst frame={frame} triggerFrame={737} color={PALETTE.cobalt} size={800} rays={16} />
 
-        {/* Upper Title + Ribbon Piercing */}
-        <div
-          style={{
-            position: "relative",
-            display: "flex",
-            alignItems: "baseline",
-            gap: 20,
-            marginBottom: 22,
-          }}
-        >
-          <KineticToken
-            text="PONI"
+        <div style={{ marginBottom: 22 }}>
+          <WordByWordLine
             frame={frame}
-            startFrame={661}
-            fontSize={142}
-            color={PALETTE.ink}
-            activeBoost={kick.energy}
-          />
-          <div
-            style={{
-              backgroundColor: PALETTE.cobalt,
-              padding: "4px 28px",
-              boxShadow: `8px 8px 0px ${PALETTE.ink}`,
-              transform: `rotate(-3deg) scaleX(${w4Ribbon.toFixed(4)})`,
-              transformOrigin: "0% 50%",
-            }}
-          >
-            <span
-              style={{
-                fontFamily: FONTS.script,
-                fontSize: 74,
-                fontWeight: 700,
+            gap={20}
+            words={[
+              {
+                text: "PONI",
+                startFrame: 662,
+                color: PALETTE.ink,
+                fontSize: 138,
+                letterReveal: true,
+                staggerFrames: 2.5,
+              },
+              {
+                text: "depan",
+                startFrame: 716,
                 color: PALETTE.cream,
-                whiteSpace: "nowrap",
-              }}
-            >
-              depan
-            </span>
-          </div>
+                fontSize: 72,
+                variant: "script",
+                pillBg: PALETTE.cobalt,
+                pillBorder: PALETTE.ink,
+              },
+            ]}
+          />
         </div>
 
-        {/* 1:1 3D Orbiting Polaroid with foto3.jpg (wink + bangs centered!) */}
         <Polaroid3DCard
           slot={PHOTO_SLOTS.poniLucu}
           frame={frame}
-          startFrame={666}
+          startFrame={668}
           photoSize={470}
-          tiltZ={3.5}
-          orbitYDeg={10}
+          tiltZ={2.5}
+          orbitYDeg={6}
           shadowColor={PALETTE.cobalt}
           tapeColor={PALETTE.cobalt}
-          indexLabel="02 / 05"
         />
 
-        {/* Bouncy Accent Word "LUCU!" */}
-        <div style={{ marginTop: 18 }}>
-          <KineticToken
-            text="LUCU!"
+        <div style={{ marginTop: 20 }}>
+          <LetterByLetterText
+            text="LUCU"
             frame={frame}
-            startFrame={755}
+            startFrame={758}
+            staggerFrames={3}
             fontSize={146}
             color={PALETTE.cobalt}
-            rotateFrom={-8}
-            activeBoost={snare.energy}
           />
         </div>
       </StationAnchor>
 
-      {/* W5 (3520, 620): OPPOSED 210% KINETIC MARQUEE STORM — "GIGI GINGSUL SATU" */}
+      {/* W5 (3520, 620): COMPLETE LYRIC "GIGI GINGSUL SATU" (word-by-word + letter-by-letter) */}
       {frame <= 962 && (
         <StationAnchor station={STATION_BY_ID.w5_gingsul} cam={cam}>
-          <ComicBurst frame={frame} triggerFrame={856} color={PALETTE.cobalt} size={800} rays={18} />
+          <ComicBurst frame={frame} triggerFrame={856} color={PALETTE.cobalt} size={780} rays={16} />
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 22 }}>
             <KineticMarqueeBand
               text="GIGI GINGSUL SATU"
               separator="★"
               frame={frame}
               direction={-1}
-              speed={23}
+              speed={17}
               bgColor={PALETTE.ink}
               textColor={PALETTE.cream}
               accentColor={PALETTE.cobalt}
-              fontSize={82}
-              rotateDeg={-3}
-              widthPx={2250}
+              fontSize={76}
+              rotateDeg={-2.5}
+              widthPx={2200}
             />
 
+            {/* Clean non-overlapping 3-word lyric sequence: GIGI -> GINGSUL -> SATU */}
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                padding: "10px 0",
+                gap: 12,
+                padding: "12px 0",
               }}
             >
-              <KineticToken
+              <WordByWordLine
+                frame={frame}
+                gap={22}
+                words={[
+                  {
+                    text: "GIGI",
+                    startFrame: 846,
+                    color: PALETTE.cobalt,
+                    fontSize: 132,
+                    letterReveal: true,
+                    staggerFrames: 2.6,
+                  },
+                ]}
+              />
+              <LetterByLetterText
                 text="GINGSUL"
                 frame={frame}
-                startFrame={870}
-                fontSize={180}
+                startFrame={876}
+                staggerFrames={2.6}
+                fontSize={174}
                 color={PALETTE.ink}
-                activeBoost={kick.energy}
               />
-              <div style={{ display: "flex", alignItems: "baseline", gap: 22 }}>
-                <KineticToken
-                  text="satu"
-                  frame={frame}
-                  startFrame={910}
-                  fontSize={118}
-                  variant="script"
-                  color={PALETTE.cobalt}
-                  rotateFrom={-8}
-                />
-                <KineticToken
-                  text="LUCU."
-                  frame={frame}
-                  startFrame={922}
-                  fontSize={122}
-                  variant="outline"
-                  color={PALETTE.ink}
-                  strokeColor={PALETTE.ink}
-                />
-              </div>
+              <SpringPill
+                text="SATU"
+                frame={frame}
+                startFrame={912}
+                bgColor={PALETTE.cobalt}
+                textColor={PALETTE.cream}
+                borderColor={PALETTE.ink}
+                fontSize={88}
+                rotateDeg={-1.5}
+                letterReveal
+              />
             </div>
 
             <KineticMarqueeBand
               text="GIGI GINGSUL SATU"
-              separator="///"
+              separator="★"
               frame={frame}
               direction={1}
-              speed={25}
+              speed={18}
               bgColor={PALETTE.cobalt}
               textColor={PALETTE.cream}
               accentColor={PALETTE.ink}
-              fontSize={78}
-              rotateDeg={3}
-              widthPx={2250}
+              fontSize={74}
+              rotateDeg={2.5}
+              widthPx={2200}
             />
           </div>
         </StationAnchor>
       )}
 
-      {/* W6 (4880, 960): MIDNIGHT INK FLIP — Polaroid 03 (foto2.jpg) "SENYUM MALU-MALU" */}
+      {/* W6 (4880, 960): MIDNIGHT INK — Polaroid 03 (foto2.jpg) "SENYUM MALU-MALU" */}
       <StationAnchor station={STATION_BY_ID.w6_malu_malu} cam={cam}>
-        <ComicBurst frame={frame} triggerFrame={1012} color={PALETTE.cobalt} size={860} rays={22} />
+        <ComicBurst frame={frame} triggerFrame={1012} color={PALETTE.cobalt} size={820} rays={18} />
 
         <div style={{ marginBottom: 20 }}>
-          <KineticToken
+          <LetterByLetterText
             text="SENYUM"
             frame={frame}
-            startFrame={959}
-            fontSize={148}
+            startFrame={962}
+            staggerFrames={2.6}
+            fontSize={144}
             color={PALETTE.cream}
-            rotateFrom={-6}
-            activeBoost={kick.energy}
           />
         </div>
 
-        {/* 1:1 3D Orbiting Polaroid with foto2.jpg (shy sideways smile centered!) */}
         <Polaroid3DCard
           slot={PHOTO_SLOTS.maluMalu}
           frame={frame}
-          startFrame={966}
+          startFrame={968}
           photoSize={470}
-          tiltZ={-3}
-          orbitYDeg={9}
+          tiltZ={-2.5}
+          orbitYDeg={6}
           shadowColor={PALETTE.cobalt}
           tapeColor={PALETTE.cobalt}
-          indexLabel="03 / 05"
         />
 
         <div
           style={{
-            position: "relative",
-            marginTop: 18,
+            marginTop: 20,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
+            gap: 6,
           }}
         >
-          <KineticToken
-            text="malu-malu"
+          <WordByWordLine
             frame={frame}
-            startFrame={1026}
-            fontSize={114}
-            variant="script"
-            color={PALETTE.cobalt}
-            rotateFrom={6}
-            activeBoost={snare.energy}
+            gap={10}
+            words={[
+              {
+                text: "malu-",
+                startFrame: 1030,
+                color: PALETTE.cobalt,
+                fontSize: 108,
+                variant: "script",
+              },
+              {
+                text: "malu",
+                startFrame: 1070,
+                color: PALETTE.cream,
+                fontSize: 108,
+                variant: "script",
+              },
+            ]}
           />
           <InkPath
-            d="M 40 20 C 170 4, 340 28, 490 12"
+            d="M 40 18 C 170 4, 340 24, 480 10"
             frame={frame}
-            startFrame={1034}
-            durationFrames={26}
-            stroke={PALETTE.cream}
+            startFrame={1040}
+            durationFrames={34}
+            stroke={PALETTE.cobalt}
             strokeWidth={8}
-            width={530}
-            height={38}
+            width={520}
+            height={34}
           />
         </div>
       </StationAnchor>

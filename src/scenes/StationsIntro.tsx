@@ -1,15 +1,15 @@
 import React from "react";
 import { interpolate } from "remotion";
-import { EASINGS, FONTS, PALETTE, STATION_BY_ID } from "../presets/mvConfig";
+import { EASINGS, PALETTE, STATION_BY_ID } from "../presets/mvConfig";
 import { SampledCamera } from "../rig/WorldCamera";
-import { getKickPulse, getSnarePulse } from "../rig/beatHelpers";
 import {
   ComicBurst,
   InkPath,
-  KineticToken,
+  LetterByLetterText,
   MusicPlayer3DCard,
   SpringPill,
   StationAnchor,
+  WordByWordLine,
 } from "../components/KineticPrimitives";
 
 interface StationsProps {
@@ -19,23 +19,12 @@ interface StationsProps {
 
 /**
  * STATIONS W0 - W2 (Frames 0 .. 488):
- * W0: 3D Music Player UI Mockup ("Di kepala / kata antri", 0.00s..3.00s)
- * W1: Ribbon Piercing ("MASUK HATI", 2.92s..5.84s)
- * W2: "MALAH SALTING SENDIRI" (5.84s..8.14s) -> Cobalt Iris Zoom-Through (f477..f487) into Polaroids!
+ * W0: 3D Music Player UI ("DI KEPALA / KATA ANTRI", word-by-word + letter-by-letter)
+ * W1: Clean non-overlapping "MASUK" -> "HATI" (letter-by-letter, zero extra non-lyric words!)
+ * W2: "malah SALTING SENDIRI" (word-by-word + letter-by-letter) -> Cobalt Iris Zoom-Through
  */
 export const StationsIntro: React.FC<StationsProps> = ({ frame, cam }) => {
-  const kick = getKickPulse(frame);
-  const snare = getSnarePulse(frame);
-
-  // Ribbon sweep on W1 ("antri masuk")
-  const w1Ribbon = interpolate(frame, [190, 206], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: EASINGS.punchIn,
-  });
-
   // Expanding Cobalt Iris Mask right inside W2 Z-axis Zoom-Through (f478..f487)
-  // cam.scale already climbs to 3.55x so 0.04 -> 2.9 seals cleanly on f487!
   const irisScale = interpolate(frame, [478, 487], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -49,113 +38,94 @@ export const StationsIntro: React.FC<StationsProps> = ({ frame, cam }) => {
         <MusicPlayer3DCard frame={frame} />
       </StationAnchor>
 
-      {/* W1 (1180, -360): Ribbon Piercing "MASUK HATI" */}
+      {/* W1 (1180, -360): Clean stacked "MASUK" -> "HATI" — zero overlap, zero invented text */}
       <StationAnchor station={STATION_BY_ID.w1_masuk_hati} cam={cam}>
-        <ComicBurst frame={frame} triggerFrame={230} color={PALETTE.cobalt} size={780} rays={16} />
+        <ComicBurst frame={frame} triggerFrame={230} color={PALETTE.cobalt} size={760} rays={14} />
         <div
           style={{
-            position: "relative",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
+            gap: 18,
           }}
         >
-          <KineticToken
+          <LetterByLetterText
             text="MASUK"
             frame={frame}
-            startFrame={180}
-            fontSize={220}
+            startFrame={176}
+            staggerFrames={2.6}
+            fontSize={196}
             color={PALETTE.ink}
-            rotateFrom={-7}
-            activeBoost={kick.energy}
           />
-          {/* Cobalt Script Ribbon Piercing across MASUK / HATI */}
-          <div
-            style={{
-              position: "absolute",
-              top: "49%",
-              left: "50%",
-              backgroundColor: PALETTE.cobalt,
-              padding: "8px 50px",
-              boxShadow: `11px 11px 0px ${PALETTE.ink}`,
-              transform: `translate(-50%, -50%) rotate(-4.5deg) scaleX(${w1Ribbon.toFixed(4)})`,
-              transformOrigin: "0% 50%",
-              zIndex: 2,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: FONTS.script,
-                fontSize: 76,
-                fontWeight: 700,
-                color: PALETTE.cream,
-                whiteSpace: "nowrap",
-                lineHeight: 0.9,
-              }}
-            >
-              antri pelan-pelan
-            </span>
-          </div>
-          <KineticToken
-            text="HATI."
+          <LetterByLetterText
+            text="HATI"
             frame={frame}
             startFrame={216}
-            fontSize={230}
-            variant="outline"
-            color={PALETTE.ink}
-            strokeColor={PALETTE.ink}
-            rotateFrom={8}
-            activeBoost={snare.energy}
+            staggerFrames={3}
+            fontSize={214}
+            color={PALETTE.cobalt}
           />
         </div>
         <InkPath
-          d="M 48 24 C 195 6, 395 44, 560 16"
+          d="M 48 22 C 195 6, 395 36, 560 14"
           frame={frame}
-          startFrame={230}
-          durationFrames={26}
-          stroke={PALETTE.cobalt}
-          strokeWidth={11}
+          startFrame={232}
+          durationFrames={28}
+          stroke={PALETTE.ink}
+          strokeWidth={10}
           width={600}
-          height={50}
+          height={44}
+          style={{ marginTop: 14 }}
         />
       </StationAnchor>
 
-      {/* W2 (1180, -1480): "MALAH SALTING SENDIRI" -> Cobalt Iris Zoom-Through */}
+      {/* W2 (1180, -1480): Word-by-word + Letter-by-letter "malah SALTING SENDIRI" */}
       <StationAnchor station={STATION_BY_ID.w2_salting} cam={cam}>
-        <ComicBurst frame={frame} triggerFrame={367} color={PALETTE.cobalt} size={780} rays={18} />
-        <ComicBurst frame={frame} triggerFrame={444} color={PALETTE.ink} size={820} rays={18} />
-        <KineticToken
-          text="malah"
-          frame={frame}
-          startFrame={350}
-          fontSize={114}
-          variant="script"
-          color={PALETTE.cobalt}
-          rotateFrom={-10}
-        />
-        <KineticToken
-          text="SALTING"
-          frame={frame}
-          startFrame={365}
-          fontSize={205}
-          color={PALETTE.ink}
-          rotateFrom={5}
-          activeBoost={kick.energy}
-        />
-        <div style={{ marginTop: 14 }}>
-          <SpringPill
-            text="SENDIRI!"
+        <ComicBurst frame={frame} triggerFrame={367} color={PALETTE.cobalt} size={760} rays={16} />
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 14,
+          }}
+        >
+          <WordByWordLine
             frame={frame}
-            startFrame={418}
-            bgColor={PALETTE.cobalt}
-            textColor={PALETTE.cream}
-            borderColor={PALETTE.ink}
-            fontSize={106}
-            rotateDeg={-4}
+            words={[
+              {
+                text: "malah",
+                startFrame: 350,
+                color: PALETTE.cobalt,
+                fontSize: 108,
+                variant: "script",
+              },
+            ]}
           />
+          <LetterByLetterText
+            text="SALTING"
+            frame={frame}
+            startFrame={372}
+            staggerFrames={2.5}
+            fontSize={192}
+            color={PALETTE.ink}
+          />
+          <div style={{ marginTop: 8 }}>
+            <SpringPill
+              text="SENDIRI"
+              frame={frame}
+              startFrame={418}
+              bgColor={PALETTE.cobalt}
+              textColor={PALETTE.cream}
+              borderColor={PALETTE.ink}
+              fontSize={100}
+              rotateDeg={-2}
+              letterReveal
+            />
+          </div>
         </div>
 
-        {/* Expanding Cobalt Iris Portal Ring (f478..f487) swallowing camera into W3 Polaroid 01 */}
+        {/* Expanding Cobalt Iris Portal Ring (f478..f487) into Polaroid Chorus */}
         {irisScale > 0.002 && frame < 489 && (
           <div
             style={{
@@ -168,7 +138,7 @@ export const StationsIntro: React.FC<StationsProps> = ({ frame, cam }) => {
               marginTop: -110,
               borderRadius: "50%",
               backgroundColor: PALETTE.cobalt,
-              border: `16px solid ${PALETTE.ink}`,
+              border: `14px solid ${PALETTE.ink}`,
               transform: `scale(${interpolate(irisScale, [0, 1], [0.04, 2.9]).toFixed(3)})`,
               pointerEvents: "none",
             }}

@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { PALETTE, ThemeMode } from "../presets/mvConfig";
+import { ThemeMode } from "../presets/mvConfig";
 
 export interface PostProcessProps {
   frame: number;
@@ -12,10 +12,10 @@ export interface PostProcessProps {
 }
 
 /**
- * Optical Post-Processing Stack:
- * - Velocity-driven SVG directional motion blur (0 when holding, sharp streak on whip-pans)
- * - Transient 3-6 frame RGB Chromatic Aberration on impact peaks & zoom-throughs
- * - Subtle optical film grain + soft cobalt halation edge flash strictly on peak hits
+ * Refined Optical Post-Processing:
+ * - Velocity-driven SVG directional motion blur (0 during calm viewing)
+ * - Subtle transient RGB split strictly on peak whip-pans (no harsh visual fatigue)
+ * - Fine optical paper grain
  */
 export const PostProcess: React.FC<PostProcessProps> = ({
   frame,
@@ -26,8 +26,8 @@ export const PostProcess: React.FC<PostProcessProps> = ({
   children,
 }) => {
   const hasBlur = blurX > 0.4 || blurY > 0.4;
-  const hasRgb = rgbBurst > 0.08;
-  const rgbShiftPx = Number((rgbBurst * 6.8).toFixed(2));
+  const hasRgb = rgbBurst > 0.1;
+  const rgbShiftPx = Number((rgbBurst * 3.4).toFixed(2));
   const grainSeed = (Math.floor(frame / 2) % 41) + 1;
 
   return (
@@ -75,7 +75,6 @@ export const PostProcess: React.FC<PostProcessProps> = ({
         </defs>
       </svg>
 
-      {/* Main World Stage */}
       <AbsoluteFill
         style={{
           filter: hasBlur ? "url(#c3-dir-blur)" : undefined,
@@ -84,11 +83,10 @@ export const PostProcess: React.FC<PostProcessProps> = ({
         {children}
       </AbsoluteFill>
 
-      {/* Transient RGB Split (only active 3-6 frames on peaks) */}
       {hasRgb && (
         <AbsoluteFill
           style={{
-            opacity: Number((rgbBurst * 0.42).toFixed(3)),
+            opacity: Number((rgbBurst * 0.24).toFixed(3)),
             mixBlendMode: themeMode === "cream" ? "multiply" : "screen",
             filter: "url(#c3-rgb-split)",
             pointerEvents: "none",
@@ -98,10 +96,9 @@ export const PostProcess: React.FC<PostProcessProps> = ({
         </AbsoluteFill>
       )}
 
-      {/* Subtle Tactile Optical Film Grain */}
       <AbsoluteFill
         style={{
-          opacity: themeMode === "ink" ? 0.14 : 0.12,
+          opacity: themeMode === "ink" ? 0.13 : 0.1,
           mixBlendMode: themeMode === "ink" ? "overlay" : "multiply",
           pointerEvents: "none",
         }}
@@ -110,17 +107,6 @@ export const PostProcess: React.FC<PostProcessProps> = ({
           <rect width="100%" height="100%" filter="url(#c3-film-grain)" />
         </svg>
       </AbsoluteFill>
-
-      {/* Brief Cobalt Bloom Edge Flash strictly on Peak Impacts */}
-      {hasRgb && themeMode !== "cobalt" && (
-        <AbsoluteFill
-          style={{
-            background: `linear-gradient(125deg, ${PALETTE.cobalt}32 0%, transparent 38%, transparent 66%, ${PALETTE.cobalt}28 100%)`,
-            opacity: rgbBurst,
-            pointerEvents: "none",
-          }}
-        />
-      )}
     </AbsoluteFill>
   );
 };

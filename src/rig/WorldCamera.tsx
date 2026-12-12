@@ -77,8 +77,8 @@ export interface CameraFrameState {
 }
 
 /**
- * Computes WorldCamera pose + kick Z-punch + snare micro-tilt + velocity-driven directional blur.
- * Blur is strictly 0.0 during reading holds and spikes up to 28px during 1100px+ whip-pans & zooms.
+ * Computes WorldCamera pose + subtle rhythmic breath (gentle 2.5% kick lift, 0.9 deg snare flow)
+ * + velocity-driven directional motion blur strictly during fast whip-pans & zoom-throughs.
  */
 export function cameraVelocityBlur(
   frame: number,
@@ -92,26 +92,27 @@ export function cameraVelocityBlur(
   const dScale = Math.abs(baseCurr.scale - basePrev.scale);
   const dRot = Math.abs(baseCurr.rotZ - basePrev.rotZ);
 
-  const radialZoomBlur = dScale > 0.04 ? Math.min(18, (dScale - 0.04) * 65) : 0;
-  const rotBlur = dRot > 1.8 ? Math.min(10, (dRot - 1.8) * 1.5) : 0;
+  const radialZoomBlur = dScale > 0.05 ? Math.min(16, (dScale - 0.05) * 60) : 0;
+  const rotBlur = dRot > 2.2 ? Math.min(8, (dRot - 2.2) * 1.2) : 0;
 
   const blurX = Math.min(
-    28,
-    (dx > 5 ? (dx - 5) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.45
+    24,
+    (dx > 6 ? (dx - 6) * 0.25 : 0) + radialZoomBlur + rotBlur * 0.4
   );
   const blurY = Math.min(
-    28,
-    (dy > 5 ? (dy - 5) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.45
+    24,
+    (dy > 6 ? (dy - 6) * 0.25 : 0) + radialZoomBlur + rotBlur * 0.4
   );
 
   const kick = getKickPulse(frame);
   const snare = getSnarePulse(frame);
   const shake = getImpactShake(frame);
 
-  const zoomDamp = baseCurr.scale > 2.0 ? 0.18 : 1.0;
-  const scaleWithBeat = baseCurr.scale * (1 + kick.energy * 0.11 * zoomDamp);
+  // Subtle musical breathing instead of aggressive JJ bounce
+  const zoomDamp = baseCurr.scale > 2.0 ? 0.15 : 1.0;
+  const scaleWithBeat = baseCurr.scale * (1 + kick.energy * 0.025 * zoomDamp);
   const rotZWithBeat =
-    baseCurr.rotZ + snare.energy * snare.signedDirection * 3.8 + shake.rotZ;
+    baseCurr.rotZ + snare.energy * snare.signedDirection * 0.85 + shake.rotZ;
 
   return {
     curr: {
@@ -134,12 +135,6 @@ export interface WorldCameraProps {
   fgLayer: React.ReactNode;
 }
 
-/**
- * 3-Layer 2.5D/3D World-Space Parallax Camera Rig:
- * - Layer BG: 0.35x world parallax (Z: -450)
- * - Layer Mid: 1.0x world parallax (Z: 0) — 3D UI, Polaroid cards, lyrics, evolvePath ink spine
- * - Layer FG: 1.8x world parallax (Z: +200, DOF blurred 3.8px) — floating bokeh/stars/crosses
- */
 export const WorldCamera: React.FC<WorldCameraProps> = ({
   cam,
   bgLayer,
@@ -186,7 +181,6 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         overflow: "hidden",
       }}
     >
-      {/* Layer BG (0.35x parallax) */}
       <div
         style={{
           position: "absolute",
@@ -202,7 +196,6 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         {bgLayer}
       </div>
 
-      {/* Layer Mid (1.0x primary world plane) */}
       <div
         style={{
           position: "absolute",
@@ -218,7 +211,6 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         {midLayer}
       </div>
 
-      {/* Layer FG (1.8x parallax with shallow optical DOF blur) */}
       <div
         style={{
           position: "absolute",
