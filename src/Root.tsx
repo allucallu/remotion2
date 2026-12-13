@@ -1,6 +1,6 @@
 import React from "react";
 import { Composition } from "remotion";
-import { NeoPopSkyMintMV } from "./NeoPopSkyMintMV";
+import { SoftSocialUIV2 } from "./SoftSocialUIV2";
 import { VIDEO_CONFIG } from "./presets/mvConfig";
 
 export const RemotionRoot: React.FC = () => {
@@ -8,7 +8,7 @@ export const RemotionRoot: React.FC = () => {
     <>
       <Composition
         id={VIDEO_CONFIG.id}
-        component={NeoPopSkyMintMV}
+        component={SoftSocialUIV2}
         durationInFrames={VIDEO_CONFIG.durationInFrames}
         fps={VIDEO_CONFIG.fps}
         width={VIDEO_CONFIG.width}

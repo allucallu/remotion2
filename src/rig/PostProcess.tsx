@@ -10,10 +10,10 @@ export interface PostProcessProps {
 }
 
 /**
- * Neo-Pop Sky & Mint Optical Post-Process:
- * - Velocity-driven SVG directional motion blur (0px on holds, crisp streak on whip-pans)
- * - Brief 3-5 frame micro-RGB split (2-4px) strictly on Act 2 drops & whip peaks
- * - Soft cool-sky specular sheen + delicate fine tactile print grain
+ * Soft 3D Glassmorphic Optical Post-Process:
+ * - Velocity-driven directional SVG motion blur (0px on holds, crisp streak on whip-pans & zooms)
+ * - Brief 3-5 frame micro-RGB burst strictly on Station 3 drops & whip-pan peaks
+ * - Soft pastel OS specular light wash + fine matte screen grain
  */
 export const PostProcess: React.FC<PostProcessProps> = ({
   frame,
@@ -24,8 +24,8 @@ export const PostProcess: React.FC<PostProcessProps> = ({
 }) => {
   const hasBlur = blurX > 0.4 || blurY > 0.4;
   const hasRgb = rgbBurst > 0.1;
-  const rgbShiftPx = Number((rgbBurst * 3.6).toFixed(2));
-  const grainSeed = (Math.floor(frame / 2) % 31) + 1;
+  const rgbShiftPx = Number((rgbBurst * 3.4).toFixed(2));
+  const grainSeed = (Math.floor(frame / 3) % 29) + 1;
 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
@@ -36,13 +36,13 @@ export const PostProcess: React.FC<PostProcessProps> = ({
         aria-hidden="true"
       >
         <defs>
-          <filter id="neopop-dir-blur" x="-20%" y="-20%" width="140%" height="140%">
+          <filter id="ui-dir-blur" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur
               in="SourceGraphic"
               stdDeviation={`${blurX} ${blurY}`}
             />
           </filter>
-          <filter id="neopop-rgb-split" x="-10%" y="-10%" width="120%" height="120%">
+          <filter id="ui-rgb-split" x="-10%" y="-10%" width="120%" height="120%">
             <feColorMatrix
               in="SourceGraphic"
               type="matrix"
@@ -59,10 +59,10 @@ export const PostProcess: React.FC<PostProcessProps> = ({
             <feOffset in="cyanOnly" dx={-rgbShiftPx} dy={0} result="cyanShift" />
             <feBlend in="redShift" in2="cyanShift" mode="screen" />
           </filter>
-          <filter id="neopop-grain">
+          <filter id="ui-soft-grain">
             <feTurbulence
               type="fractalNoise"
-              baseFrequency="0.82"
+              baseFrequency="0.8"
               numOctaves={2}
               seed={grainSeed}
               stitchTiles="stitch"
@@ -74,7 +74,7 @@ export const PostProcess: React.FC<PostProcessProps> = ({
 
       <AbsoluteFill
         style={{
-          filter: hasBlur ? "url(#neopop-dir-blur)" : undefined,
+          filter: hasBlur ? "url(#ui-dir-blur)" : undefined,
         }}
       >
         {children}
@@ -83,9 +83,9 @@ export const PostProcess: React.FC<PostProcessProps> = ({
       {hasRgb && (
         <AbsoluteFill
           style={{
-            opacity: Number((rgbBurst * 0.25).toFixed(3)),
+            opacity: Number((rgbBurst * 0.22).toFixed(3)),
             mixBlendMode: "multiply",
-            filter: "url(#neopop-rgb-split)",
+            filter: "url(#ui-rgb-split)",
             pointerEvents: "none",
           }}
         >
@@ -93,16 +93,26 @@ export const PostProcess: React.FC<PostProcessProps> = ({
         </AbsoluteFill>
       )}
 
-      {/* Subtle Cool-Soft Print Grain */}
+      {/* Soft Pastel OS Specular Top-Left Sheen */}
       <AbsoluteFill
         style={{
-          opacity: 0.065,
+          background:
+            "radial-gradient(circle at 22% 16%, rgba(255,255,255,0.45) 0%, transparent 56%)",
+          mixBlendMode: "screen",
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Ultra-fine Frosted Screen Texture */}
+      <AbsoluteFill
+        style={{
+          opacity: 0.045,
           mixBlendMode: "multiply",
           pointerEvents: "none",
         }}
       >
         <svg width="100%" height="100%" aria-hidden="true">
-          <rect width="100%" height="100%" filter="url(#neopop-grain)" />
+          <rect width="100%" height="100%" filter="url(#ui-soft-grain)" />
         </svg>
       </AbsoluteFill>
     </AbsoluteFill>

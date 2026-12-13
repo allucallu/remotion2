@@ -1,4 +1,4 @@
-name: Render Neo-Pop Sky & Mint MV
+name: Render Soft 3D Social UI MV V2
 
 on:
   push:
@@ -75,14 +75,14 @@ jobs:
       - name: TypeScript typecheck
         run: npx tsc --noEmit
 
-      - name: Render NeoPopSkyMintMV (1080x1920, 60fps)
+      - name: Render SoftSocialUIV2 (1080x1920, 60fps)
         env:
           CRF_VAL: ${{ inputs.crf || '16' }}
           CONCURRENCY_VAL: ${{ inputs.concurrency || '75%' }}
         run: |
           mkdir -p out
-          OUT_FILE="out/neo-pop-sky-mint-mv.mp4"
-          npx remotion render src/index.ts NeoPopSkyMintMV "${OUT_FILE}" \
+          OUT_FILE="out/soft-social-ui-v2.mp4"
+          npx remotion render src/index.ts SoftSocialUIV2 "${OUT_FILE}" \
             --codec=h264 \
             --crf="${CRF_VAL}" \
             --pixel-format=yuv420p \
@@ -92,7 +92,7 @@ jobs:
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: neo-pop-sky-mint-mv-${{ github.run_number }}
-          path: out/neo-pop-sky-mint-mv.mp4
+          name: soft-social-ui-v2-${{ github.run_number }}
+          path: out/soft-social-ui-v2.mp4
           retention-days: 14
           if-no-files-found: error

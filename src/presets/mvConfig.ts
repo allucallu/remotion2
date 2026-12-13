@@ -1,49 +1,45 @@
 import { Easing } from "remotion";
-import { loadFont as loadBricolage } from "@remotion/google-fonts/BricolageGrotesque";
-import { loadFont as loadSyne } from "@remotion/google-fonts/Syne";
-import { loadFont as loadSatisfy } from "@remotion/google-fonts/Satisfy";
-import { loadFont as loadDMMono } from "@remotion/google-fonts/DMMono";
+import { loadFont as loadJakarta } from "@remotion/google-fonts/PlusJakartaSans";
+import { loadFont as loadNunito } from "@remotion/google-fonts/Nunito";
+import { loadFont as loadFraunces } from "@remotion/google-fonts/Fraunces";
 import beatmapRaw from "./beatmap.json";
 
-// 4 Brand-New Neo-Pop Fonts (strictly avoiding Montserrat, Caveat, Playfair Display, Bebas Neue, Fredoka)
-const bricolageLoaded = loadBricolage("normal", {
+// 3 Soft UI & Expressive Fonts (strictly avoiding Montserrat, Caveat, Playfair Display, Bebas Neue)
+const jakartaLoaded = loadJakarta("normal", {
+  weights: ["600", "700", "800"],
+  subsets: ["latin"],
+});
+
+const nunitoLoaded = loadNunito("normal", {
   weights: ["700", "800"],
   subsets: ["latin"],
 });
 
-const syneLoaded = loadSyne("normal", {
-  weights: ["700", "800"],
-  subsets: ["latin"],
-});
-
-const satisfyLoaded = loadSatisfy("normal", {
-  weights: ["400"],
-  subsets: ["latin"],
-});
-
-const dmMonoLoaded = loadDMMono("normal", {
-  weights: ["500"],
+const frauncesLoaded = loadFraunces("italic", {
+  weights: ["600", "700"],
   subsets: ["latin"],
 });
 
 export const FONTS = {
-  display: bricolageLoaded.fontFamily, // Display tegas & berkarakter (ExtraBold 800)
-  punch: syneLoaded.fontFamily,        // Punchline raksasa & marquee (ExtraBold 800)
-  script: satisfyLoaded.fontFamily,    // Handwritten halus untuk kata sambung emosional
-  mono: dmMonoLoaded.fontFamily,       // Micro-detail editorial di World Space
+  ui: jakartaLoaded.fontFamily,       // Primary Soft UI font (Search/Chat/Comment)
+  display: nunitoLoaded.fontFamily,   // Rounded ExtraBold punchline highlight
+  serif: frauncesLoaded.fontFamily,   // Soft romantic italic emphasis
 } as const;
 
-// Fresh Cool-Soft + Warm Pop Palette (Zero pure #000000, distinct from V1–V3)
+// Soft Pastel OS & Frosted Glass Palette (ZERO harsh #000000!)
 export const PALETTE = {
-  cloudMilk: "#F4F8FB",
-  mintIce: "#DFF3EC",
-  periwinkleSky: "#CFE2FF",
-  buttercream: "#FFF2C6",
-  coralRose: "#FF9EB5",
-  indigoSlate: "#1E2749",     // Primary deep indigo-slate ink (high contrast, soft)
-  skyCobalt: "#3F6AE0",       // Cool sky accent
-  mintDeep: "#1B8E73",        // Crisp mint accent
-  coralDeep: "#E05A7E",       // Legible warm coral accent for light backgrounds
+  cloudLavender: "#F3F0FA",
+  milkySky: "#EAF3FC",
+  blushCream: "#FDF1F4",
+  frostedGlass: "rgba(255, 255, 255, 0.84)",
+  frostedBorder: "rgba(255, 255, 255, 0.96)",
+  softPeriwinkle: "#B8CEFF",
+  softPeachPink: "#FFC7D8",
+  periwinkleDeep: "#5274E2",
+  roseDeep: "#E1618E",
+  slateNavy: "#24293D",               // Primary high-contrast soft slate ink
+  mutedSlate: "#68708C",              // Secondary soft icon/meta color
+  mintCheck: "#4BB89B",               // Soft double-checkmark accent
   pureWhite: "#FFFFFF",
 } as const;
 
@@ -70,7 +66,7 @@ export interface BeatmapData {
 export const BEATMAP: BeatmapData = beatmapRaw as BeatmapData;
 
 export const VIDEO_CONFIG = {
-  id: "NeoPopSkyMintMV",
+  id: "SoftSocialUIV2",
   width: 1080,
   height: 1920,
   fps: BEATMAP.meta.fps,
@@ -85,11 +81,10 @@ export const SAFE_CENTER = {
 } as const;
 
 export const EASINGS = {
-  whip: Easing.bezier(0.85, 0, 0.15, 1),
-  whipHard: Easing.bezier(0.9, 0, 0.1, 1),
+  whip: Easing.bezier(0.85, 0, 0.15, 1),   // Aggressive whip-pan S-curve
+  glide: Easing.bezier(0.76, 0, 0.24, 1),  // Silky 3D orbit glide curve
   punchIn: Easing.bezier(0.16, 1, 0.3, 1),
   snapOut: Easing.bezier(0.22, 1, 0.36, 1),
-  drift: Easing.bezier(0.32, 0.04, 0.68, 0.96),
 } as const;
 
 export interface PhotoSlot {
@@ -102,8 +97,7 @@ export interface PhotoSlot {
 }
 
 /**
- * Individually calibrated 1:1 dead-center face crops verified on all 5 photos.
- * Zero captions inside photo frames.
+ * Individually inspected & verified 1:1 dead-center face crops for all 8 photos.
  */
 export const PHOTOS = {
   foto1: {
@@ -161,117 +155,50 @@ export const PHOTOS = {
   },
 } satisfies Record<string, PhotoSlot>;
 
-export type ThemeKey = "cloud" | "mint" | "sky" | "butter";
-
-export interface NeoPopTheme {
-  key: ThemeKey;
-  bg: string;
+export interface SoftOSAtmosphere {
+  baseBg: string;
+  glowA: string;
+  glowB: string;
   accent: string;
-  secondaryBg: string;
-  ribbonColor: string;
-  gridColor: string;
-  strokeEcho: string;
 }
 
 /**
- * Crisp Neo-Pop Hard Color-Block Flips synced to Act changes & major beat kicks:
- * - Act 1 (f0..f1110): Cloud Milk White <-> Soft Mint-Ice
- * - Act 2 (f1110..f2188): Periwinkle Sky <-> Soft Buttercream <-> Soft Mint-Ice <-> Cloud Milk
+ * Living Soft Pastel OS Gradient Atmosphere shifting smoothly across the 3 UI Stations.
  */
-export function getNeoPopTheme(frame: number): NeoPopTheme {
-  // S1 (f342..f570): Soft Mint-Ice
-  if (frame >= 342 && frame < 570) {
+export function getOSAtmosphere(frame: number): SoftOSAtmosphere {
+  // Station 1: 3D Search Bar (Cloud Lavender + Milky Sky)
+  if (frame < 342) {
     return {
-      key: "mint",
-      bg: PALETTE.mintIce,
-      accent: PALETTE.mintDeep,
-      secondaryBg: PALETTE.buttercream,
-      ribbonColor: PALETTE.skyCobalt,
-      gridColor: "rgba(30, 39, 73, 0.055)",
-      strokeEcho: "rgba(30, 39, 73, 0.085)",
+      baseBg: PALETTE.cloudLavender,
+      glowA: "#DCE4FF",
+      glowB: "#FCE2EC",
+      accent: PALETTE.periwinkleDeep,
     };
   }
-  // S3 (f852..f1110): Soft Mint-Ice Pre-Drop Build
-  if (frame >= 852 && frame < 1110) {
+  // Station 2: 3D Chat Thread (Milky Sky + Soft Periwinkle + Blush Cream)
+  if (frame < 1110) {
     return {
-      key: "mint",
-      bg: PALETTE.mintIce,
-      accent: PALETTE.coralDeep,
-      secondaryBg: PALETTE.periwinkleSky,
-      ribbonColor: PALETTE.coralRose,
-      gridColor: "rgba(30, 39, 73, 0.055)",
-      strokeEcho: "rgba(30, 39, 73, 0.085)",
+      baseBg: PALETTE.milkySky,
+      glowA: "#D6E6FF",
+      glowB: "#FFE0EC",
+      accent: PALETTE.periwinkleDeep,
     };
   }
-  // S4 (f1110..f1353): ACT 2 DROP — Periwinkle Sky Hard Flip!
-  if (frame >= 1110 && frame < 1353) {
+  // Station 3A/3C: Social Feed Lavender-Sky
+  if ((frame >= 1110 && frame < 1353) || (frame >= 1624 && frame < 1891)) {
     return {
-      key: "sky",
-      bg: PALETTE.periwinkleSky,
-      accent: PALETTE.skyCobalt,
-      secondaryBg: PALETTE.coralRose,
-      ribbonColor: PALETTE.indigoSlate,
-      gridColor: "rgba(30, 39, 73, 0.065)",
-      strokeEcho: "rgba(30, 39, 73, 0.095)",
+      baseBg: PALETTE.cloudLavender,
+      glowA: "#D4DEFF",
+      glowB: "#FFDCE8",
+      accent: PALETTE.roseDeep,
     };
   }
-  // S5 (f1353..f1624): Soft Buttercream Hard Flip!
-  if (frame >= 1353 && frame < 1624) {
-    return {
-      key: "butter",
-      bg: PALETTE.buttercream,
-      accent: PALETTE.coralDeep,
-      secondaryBg: PALETTE.mintIce,
-      ribbonColor: PALETTE.skyCobalt,
-      gridColor: "rgba(30, 39, 73, 0.055)",
-      strokeEcho: "rgba(30, 39, 73, 0.085)",
-    };
-  }
-  // S6a (f1624..f1768): Pantun Part 1 — Soft Mint-Ice
-  if (frame >= 1624 && frame < 1768) {
-    return {
-      key: "mint",
-      bg: PALETTE.mintIce,
-      accent: PALETTE.mintDeep,
-      secondaryBg: PALETTE.coralRose,
-      ribbonColor: PALETTE.coralRose,
-      gridColor: "rgba(30, 39, 73, 0.06)",
-      strokeEcho: "rgba(30, 39, 73, 0.09)",
-    };
-  }
-  // S6b (f1768..f1891): Pantun Part 2 — Periwinkle Sky
-  if (frame >= 1768 && frame < 1891) {
-    return {
-      key: "sky",
-      bg: PALETTE.periwinkleSky,
-      accent: PALETTE.skyCobalt,
-      secondaryBg: PALETTE.buttercream,
-      ribbonColor: PALETTE.coralRose,
-      gridColor: "rgba(30, 39, 73, 0.065)",
-      strokeEcho: "rgba(30, 39, 73, 0.095)",
-    };
-  }
-  // S7a (f1891..f2030): Pantun Finale Part 1 — Soft Buttercream
-  if (frame >= 1891 && frame < 2030) {
-    return {
-      key: "butter",
-      bg: PALETTE.buttercream,
-      accent: PALETTE.coralDeep,
-      secondaryBg: PALETTE.periwinkleSky,
-      ribbonColor: PALETTE.mintDeep,
-      gridColor: "rgba(30, 39, 73, 0.06)",
-      strokeEcho: "rgba(30, 39, 73, 0.09)",
-    };
-  }
-  // S0 (f0..f342), S2 (f570..f852), S7b Finale (f2030..f2188): Clean Cloud Milk White
+  // Station 3B/3D: Warm Blush Cream + Soft Periwinkle
   return {
-    key: "cloud",
-    bg: PALETTE.cloudMilk,
-    accent: PALETTE.skyCobalt,
-    secondaryBg: PALETTE.mintIce,
-    ribbonColor: PALETTE.coralRose,
-    gridColor: "rgba(30, 39, 73, 0.05)",
-    strokeEcho: "rgba(30, 39, 73, 0.08)",
+    baseBg: PALETTE.blushCream,
+    glowA: "#FFDDE8",
+    glowB: "#DAE8FF",
+    accent: PALETTE.roseDeep,
   };
 }
 
@@ -283,7 +210,7 @@ export interface CamWaypoint {
   rotZ: number;
   rotX?: number;
   rotY?: number;
-  mode?: "whip" | "drift";
+  mode?: "whip" | "glide";
 }
 
 export interface WorldStation {
@@ -296,20 +223,23 @@ export interface WorldStation {
 }
 
 /**
- * 8 World-Space Stations across a sprawling Neo-Pop coordinate field (~4400 x 6200 px)
- * with real camera travel >= 950px..1500px between stations.
+ * 3 Major 3D Social UI Stations laid out in 3D World Space (~4400 x 5600 px):
+ * - Station 1: 3D Search Bar (0, 0)
+ * - Station 2: 3D Scrolling Chat Thread along X = 1480 (Y = 0 -> 760 -> 1520)
+ * - Station 3: 3D Social Feed & Live Comments (F1..F4 across X = 2960 -> 1460 -> 0)
  */
 export const WORLD_STATIONS: WorldStation[] = [
-  // ACT 1 (00:00 - 18:50): Playful Sky & Mint Verse
-  { id: "s0_ditunggu",   x: 0,     y: 0,     enterFrame: 0,    exitFrame: 342,  angleDeg: -2 },
-  { id: "s1_senyum",     x: 1320,  y: -360,  enterFrame: 342,  exitFrame: 570,  angleDeg: 3 },
-  { id: "s2_berjumpa",   x: 1320,  y: 1080,  enterFrame: 570,  exitFrame: 852,  angleDeg: -3 },
-  { id: "s3_tertunda",   x: -140,  y: 1520,  enterFrame: 852,  exitFrame: 1110, angleDeg: 2.5 },
-  // ACT 2 (18:50 - 36:47): Reff Pantun Drop & Velocity 1:1 Showcase
-  { id: "s4_bulan",      x: 1280,  y: 2660,  enterFrame: 1110, exitFrame: 1353, angleDeg: -3 },
-  { id: "s5_berdendang", x: 2680,  y: 2220,  enterFrame: 1353, exitFrame: 1624, angleDeg: 3 },
-  { id: "s6_pantun",     x: 2680,  y: 3680,  enterFrame: 1624, exitFrame: 1891, angleDeg: -2.5 },
-  { id: "s7_finale",     x: 1240,  y: 4420,  enterFrame: 1891, exitFrame: 2188, angleDeg: 1.5 },
+  // Station 1 (00:00 - 05:70): 3D Frosted Search Bar
+  { id: "ui_search",  x: 0,    y: 0,    enterFrame: 0,    exitFrame: 342,  angleDeg: 0 },
+  // Station 2 (05:70 - 18:50): 3D Scrolling Chat Thread (3 vertical clusters)
+  { id: "ui_chat_1",  x: 1480, y: 0,    enterFrame: 342,  exitFrame: 570,  angleDeg: 0 },
+  { id: "ui_chat_2",  x: 1480, y: 820,  enterFrame: 570,  exitFrame: 852,  angleDeg: 0 },
+  { id: "ui_chat_3",  x: 1480, y: 1640, enterFrame: 852,  exitFrame: 1110, angleDeg: 0 },
+  // Station 3 (18:50 - 36:47): 3D Social Feed & Live Comment Cascade (4 feed stations)
+  { id: "ui_feed_1",  x: 2980, y: 1640, enterFrame: 1110, exitFrame: 1353, angleDeg: 0 },
+  { id: "ui_feed_2",  x: 2980, y: 3060, enterFrame: 1353, exitFrame: 1624, angleDeg: 0 },
+  { id: "ui_feed_3",  x: 1460, y: 3560, enterFrame: 1624, exitFrame: 1891, angleDeg: 0 },
+  { id: "ui_feed_4",  x: 0,    y: 3960, enterFrame: 1891, exitFrame: 2188, angleDeg: 0 },
 ];
 
 export const STATION_BY_ID: Record<string, WorldStation> = Object.fromEntries(
@@ -317,49 +247,51 @@ export const STATION_BY_ID: Record<string, WorldStation> = Object.fromEntries(
 );
 
 /**
- * 24-Waypoint Kinetic Camera Choreography (60fps, 2188 frames):
- * - Real 1100px–1500px whip-pans with Easing.bezier(0.85, 0, 0.15, 1)
- * - rotZ swings -12 deg to +14 deg + subtle 3D orbit tilts
- * - Z-Axis Zoom-Through (scale 0.90 -> 3.15x) across f1084..f1109 right into Act 2 Drop!
+ * 24-Waypoint Cinematic 3D Social UI Camera Choreography:
+ * - True 3D perspective tilts: rotX (-16..+18 deg), rotY (-20..+20 deg), rotZ (-10..+12 deg)
+ * - Station 1: 3D tilted Search Bar -> Whip-Pan Right +1480px to Chat Thread
+ * - Station 2: Smooth 3D downward scrolling glide + oscillating rotY (-18 -> +17 -> -16 -> 0 deg)
+ * - Transition (~18.1s..18.5s): Z-Axis Zoom-Through (scale 0.90 -> 3.25x) through Chat Photo Card!
+ * - Station 3: Aggressive whip-pans (>= 1400px) & 3D orbit-tilts across 4 Social Feed cards!
  */
 export const CAMERA_WAYPOINTS: CamWaypoint[] = [
-  // S0 (0..342): Masked Baseline Slam-Up "Yang ditunggu kini telah datang" -> Whip-Pan Right (+1320, -360)
-  { frame: 0,    x: -55,   y: -35,  scale: 0.92, rotZ: -7,  rotX: 5,  rotY: -8,  mode: "drift" },
-  { frame: 180,  x: 10,    y: 5,    scale: 1.02, rotZ: -2,  rotX: -2, rotY: 6,   mode: "drift" },
-  { frame: 330,  x: 40,    y: 25,   scale: 1.08, rotZ: 2,   rotX: 2,  rotY: 10,  mode: "whip" },
+  // Station 1: 3D Frosted Search Bar (rotX 16, rotY -14 -> smooth 3D orbit -> whip right)
+  { frame: 0,    x: -35,  y: -25,  scale: 0.90, rotZ: -5,  rotX: 16,  rotY: -15, mode: "glide" },
+  { frame: 185,  x: 10,   y: 5,    scale: 1.00, rotZ: -1,  rotX: 9,   rotY: 8,   mode: "glide" },
+  { frame: 328,  x: 25,   y: 20,   scale: 1.06, rotZ: 3,   rotX: 4,   rotY: 14,  mode: "whip" },
 
-  // S1 (342..570): Beat-Snap Stagger Grid + foto1 3D Spin -> Whip-Pan Down (+1440 Y)
-  { frame: 342,  x: 1290,  y: -380, scale: 0.98, rotZ: 12,  rotX: -6, rotY: 14,  mode: "drift" },
-  { frame: 558,  x: 1350,  y: -335, scale: 1.07, rotZ: 3,   rotX: 4,  rotY: -10, mode: "whip" },
+  // Station 2A: 3D Chat Cluster 1 (foto6) — swings rotY -18 -> +8 while descending!
+  { frame: 342,  x: 1480, y: -25,  scale: 0.98, rotZ: 9,   rotX: 14,  rotY: -18, mode: "glide" },
+  { frame: 556,  x: 1480, y: 20,   scale: 1.02, rotZ: 2,   rotX: 6,   rotY: 10,  mode: "glide" },
 
-  // S2 (570..852): 3D Flip-In per Word + foto3 3D Spin -> Whip-Pan Left-Down (-1460, +440)
-  { frame: 570,  x: 1345,  y: 1060, scale: 0.96, rotZ: -11, rotX: 7,  rotY: -14, mode: "drift" },
-  { frame: 840,  x: 1295,  y: 1105, scale: 1.07, rotZ: -2,  rotX: -4, rotY: 10,  mode: "whip" },
+  // Station 2B: 3D Chat Cluster 2 (foto7) — silky 3D glide down +820px, rotY swings +18 -> -12!
+  { frame: 576,  x: 1480, y: 800,  scale: 0.98, rotZ: -8,  rotX: -12, rotY: 18,  mode: "glide" },
+  { frame: 838,  x: 1480, y: 840,  scale: 1.02, rotZ: -2,  rotX: -4,  rotY: -11, mode: "glide" },
 
-  // S3 (852..1110): Active-Word Pop & Recede + foto5 3D Spin -> Anticipation (f1084) -> Z-Zoom-Through 3.15x (f1109)!
-  { frame: 852,  x: -115,  y: 1500, scale: 0.98, rotZ: 11,  rotX: -5, rotY: 12,  mode: "drift" },
-  { frame: 1078, x: -140,  y: 1520, scale: 1.04, rotZ: 4,   rotX: 0,  rotY: 0,   mode: "whip" },
-  { frame: 1088, x: -140,  y: 1520, scale: 0.90, rotZ: 10,  rotX: 0,  rotY: 0,   mode: "whip" },
-  { frame: 1109, x: -140,  y: 1520, scale: 3.15, rotZ: 0,   rotX: 0,  rotY: 0,   mode: "whip" },
+  // Station 2C: 3D Chat Cluster 3 (foto5) -> Anticipation -> Z-Axis Zoom-Through 3.25x through photo!
+  { frame: 858,  x: 1480, y: 1625, scale: 0.99, rotZ: 8,   rotX: 12,  rotY: -16, mode: "glide" },
+  { frame: 1076, x: 1480, y: 1645, scale: 1.03, rotZ: 3,   rotX: 4,   rotY: -4,  mode: "whip" },
+  { frame: 1088, x: 1480, y: 1645, scale: 0.90, rotZ: 8,   rotX: 0,   rotY: 0,   mode: "whip" },
+  { frame: 1109, x: 1480, y: 1645, scale: 3.25, rotZ: 0,   rotX: 0,   rotY: 0,   mode: "whip" },
 
-  // S4 (1110..1353): ACT 2 DROP! Periwinkle Sky + Ribbon-Split Cascade + Velocity foto2->foto4->foto1 -> Whip-Pan Right-Up (+1400, -440)
-  { frame: 1110, x: 1280,  y: 2660, scale: 1.24, rotZ: -12, rotX: 6,  rotY: -14, mode: "drift" },
-  { frame: 1126, x: 1265,  y: 2650, scale: 0.98, rotZ: -4,  rotX: 2,  rotY: -6,  mode: "drift" },
-  { frame: 1341, x: 1310,  y: 2680, scale: 1.08, rotZ: 3,   rotX: -4, rotY: 12,  mode: "whip" },
+  // Station 3A: Feed 1 (foto2 -> foto4 -> foto1) -> Whip-Pan Down +1420px
+  { frame: 1110, x: 2980, y: 1640, scale: 1.18, rotZ: -10, rotX: -10, rotY: 18,  mode: "glide" },
+  { frame: 1128, x: 2980, y: 1640, scale: 0.98, rotZ: -3,  rotX: -4,  rotY: 9,   mode: "glide" },
+  { frame: 1341, x: 2980, y: 1660, scale: 1.04, rotZ: 3,   rotX: 6,   rotY: -12, mode: "whip" },
 
-  // S5 (1353..1624): Soft Buttercream + Slam-Up & 3D Flip + Velocity foto5->foto3 -> Whip-Pan Down (+1460 Y)
-  { frame: 1353, x: 2655,  y: 2200, scale: 1.12, rotZ: 13,  rotX: -6, rotY: 14,  mode: "drift" },
-  { frame: 1370, x: 2665,  y: 2210, scale: 0.98, rotZ: 4,   rotX: -2, rotY: 6,   mode: "drift" },
-  { frame: 1612, x: 2705,  y: 2245, scale: 1.07, rotZ: -2,  rotX: 4,  rotY: -10, mode: "whip" },
+  // Station 3B: Feed 2 (foto3 + foto6 twin social posts) -> Diagonal Whip (-1520, +500)
+  { frame: 1353, x: 2980, y: 3040, scale: 1.12, rotZ: 10,  rotX: 11,  rotY: -17, mode: "glide" },
+  { frame: 1372, x: 2980, y: 3055, scale: 0.98, rotZ: 3,   rotX: 5,   rotY: -7,  mode: "glide" },
+  { frame: 1612, x: 2980, y: 3075, scale: 1.04, rotZ: -3,  rotX: -5,  rotY: 11,  mode: "whip" },
 
-  // S6 (1624..1891): PANTUN DROP! Mint -> Sky + Stagger Grid & Ribbon Cascade + Velocity foto4->foto2->foto1 -> Diagonal Whip (-1440, +740)
-  { frame: 1624, x: 2705,  y: 3660, scale: 1.14, rotZ: -11, rotX: 6,  rotY: -14, mode: "drift" },
-  { frame: 1642, x: 2690,  y: 3670, scale: 0.98, rotZ: -3,  rotX: 2,  rotY: -5,  mode: "drift" },
-  { frame: 1879, x: 2655,  y: 3705, scale: 1.07, rotZ: 3,   rotX: -4, rotY: 12,  mode: "whip" },
+  // Station 3C: Feed 3 Pantun (foto4 -> foto7 -> foto2) -> Whip-Pan Left-Down (-1460, +400)
+  { frame: 1624, x: 1460, y: 3545, scale: 1.12, rotZ: -10, rotX: -9,  rotY: 17,  mode: "glide" },
+  { frame: 1642, x: 1460, y: 3555, scale: 0.98, rotZ: -3,  rotX: -4,  rotY: 7,   mode: "glide" },
+  { frame: 1879, x: 1460, y: 3575, scale: 1.04, rotZ: 3,   rotX: 5,   rotY: -11, mode: "whip" },
 
-  // S7 (1891..2188): PANTUN FINALE! Buttercream -> Cloud Milk + Active-Word Pop + 3-Card Trio Showcase -> wide heroic pull-out
-  { frame: 1891, x: 1265,  y: 4405, scale: 1.12, rotZ: 10,  rotX: 4,  rotY: 10,  mode: "drift" },
-  { frame: 1914, x: 1250,  y: 4415, scale: 0.98, rotZ: 3,   rotX: 2,  rotY: 4,   mode: "drift" },
-  { frame: 2080, x: 1240,  y: 4425, scale: 1.01, rotZ: -1,  rotX: 0,  rotY: -4,  mode: "drift" },
-  { frame: 2188, x: 1200,  y: 4455, scale: 0.92, rotZ: -4,  rotX: -2, rotY: -8,  mode: "drift" },
+  // Station 3D: Feed 4 Grand Finale (foto1 + foto5 + foto8 waving!) -> Heroic 3D pull-out
+  { frame: 1891, x: 0,    y: 3945, scale: 1.10, rotZ: 9,   rotX: 9,   rotY: -15, mode: "glide" },
+  { frame: 1916, x: 0,    y: 3960, scale: 0.98, rotZ: 2,   rotX: 4,   rotY: -5,  mode: "glide" },
+  { frame: 2090, x: 0,    y: 3965, scale: 1.00, rotZ: -1,  rotX: 1,   rotY: 4,   mode: "glide" },
+  { frame: 2188, x: -20,  y: 3990, scale: 0.91, rotZ: -3,  rotX: -2,  rotY: 8,   mode: "glide" },
 ];

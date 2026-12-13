@@ -46,7 +46,7 @@ export function sampleCamera(frame: number, wps: CamWaypoint[]): SampledCamera {
 
   const isWhip = (a.mode ?? "whip") === "whip";
   const t = interpolate(frame, [a.frame, b.frame], [0, 1], {
-    easing: isWhip ? EASINGS.whip : EASINGS.drift,
+    easing: isWhip ? EASINGS.whip : EASINGS.glide,
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -82,30 +82,30 @@ export function cameraVelocityBlur(
   const dScale = Math.abs(baseCurr.scale - basePrev.scale);
   const dRot = Math.abs(baseCurr.rotZ - basePrev.rotZ);
 
-  const radialZoomBlur = dScale > 0.04 ? Math.min(18, (dScale - 0.04) * 62) : 0;
-  const rotBlur = dRot > 1.8 ? Math.min(8, (dRot - 1.8) * 1.3) : 0;
+  const radialZoomBlur = dScale > 0.04 ? Math.min(18, (dScale - 0.04) * 60) : 0;
+  const rotBlur = dRot > 1.8 ? Math.min(8, (dRot - 1.8) * 1.2) : 0;
 
   const blurX = Math.min(
-    26,
-    (dx > 5 ? (dx - 5) * 0.26 : 0) + radialZoomBlur + rotBlur * 0.4
+    24,
+    (dx > 5 ? (dx - 5) * 0.24 : 0) + radialZoomBlur + rotBlur * 0.4
   );
   const blurY = Math.min(
-    26,
-    (dy > 5 ? (dy - 5) * 0.26 : 0) + radialZoomBlur + rotBlur * 0.4
+    24,
+    (dy > 5 ? (dy - 5) * 0.24 : 0) + radialZoomBlur + rotBlur * 0.4
   );
 
   const kick = getKickPulse(frame);
   const snare = getSnarePulse(frame);
   const shake = getDropRecoilShake(frame);
 
-  const isAct2 = frame >= 1110;
-  const kickGain = isAct2 ? 0.026 : 0.015;
-  const zoomDamp = baseCurr.scale > 1.9 ? 0.14 : 1.0;
+  const isFeed = frame >= 1110;
+  const kickGain = isFeed ? 0.036 : 0.018;
+  const zoomDamp = baseCurr.scale > 1.8 ? 0.14 : 1.0;
 
   const scaleWithBeat = baseCurr.scale * (1 + kick.energy * kickGain * zoomDamp);
   const rotZWithBeat =
     baseCurr.rotZ +
-    snare.energy * snare.signedDirection * (isAct2 ? 0.72 : 0.42) +
+    snare.energy * snare.signedDirection * (isFeed ? 1.0 : 0.5) +
     shake.rotZ;
 
   return {
@@ -129,6 +129,12 @@ export interface WorldCameraProps {
   fgLayer: React.ReactNode;
 }
 
+/**
+ * 3D Perspective WorldCamera (perspective: 950px) for Soft Glassmorphic Social UI:
+ * - Layer BG (0.35x parallax + subtle DOF blur on distant out-of-focus glass cards)
+ * - Layer Mid (1.0x parallax, preserve-3d): Search Bar, Chat Thread, Live Comment & Post Feed
+ * - Layer FG (1.8x parallax + 4.5px shallow DOF blur): Floating pastel hearts, sparkles & reactions
+ */
 export const WorldCamera: React.FC<WorldCameraProps> = ({
   cam,
   bgLayer,
@@ -141,8 +147,8 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
   const bgScale = 0.78 + cam.scale * 0.24;
   const bgTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
-    `rotateX(${(cam.rotX * 0.35).toFixed(2)}deg)`,
-    `rotateY(${(cam.rotY * 0.35).toFixed(2)}deg)`,
+    `rotateX(${(cam.rotX * 0.42).toFixed(2)}deg)`,
+    `rotateY(${(cam.rotY * 0.42).toFixed(2)}deg)`,
     `rotateZ(${(-cam.rotZ * 0.48).toFixed(2)}deg)`,
     `scale(${bgScale.toFixed(4)})`,
     `translate3d(${(-cam.x * 0.35).toFixed(2)}px, ${(-cam.y * 0.35).toFixed(2)}px, 0px)`,
@@ -170,7 +176,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
       style={{
         position: "absolute",
         inset: 0,
-        perspective: 960,
+        perspective: 950,
         perspectiveOrigin: `${cx}px ${cy}px`,
         overflow: "hidden",
       }}
@@ -214,7 +220,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
           height: 0,
           transformOrigin: "0px 0px",
           transform: fgTransform,
-          filter: "blur(3.8px)",
+          filter: "blur(4.5px)",
           pointerEvents: "none",
         }}
       >
