@@ -99,13 +99,13 @@ export function cameraVelocityBlur(
   const shake = getDropRecoilShake(frame);
 
   const isAct2 = frame >= 1110;
-  const kickGain = isAct2 ? 0.062 : 0.032;
+  const kickGain = isAct2 ? 0.026 : 0.015;
   const zoomDamp = baseCurr.scale > 1.9 ? 0.14 : 1.0;
 
   const scaleWithBeat = baseCurr.scale * (1 + kick.energy * kickGain * zoomDamp);
   const rotZWithBeat =
     baseCurr.rotZ +
-    snare.energy * snare.signedDirection * (isAct2 ? 1.8 : 0.9) +
+    snare.energy * snare.signedDirection * (isAct2 ? 0.72 : 0.42) +
     shake.rotZ;
 
   return {

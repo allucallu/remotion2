@@ -140,6 +140,25 @@ export const PHOTOS = {
     offsetX: -3,
     offsetY: 4,
   },
+  foto6: {
+    id: "foto6",
+    src: "assets/photos/foto6.jpg",
+    focalPoint: "50% 31%",
+    cropZoom: 1.12,
+  },
+  foto7: {
+    id: "foto7",
+    src: "assets/photos/foto7.jpg",
+    focalPoint: "51% 4%",
+    cropZoom: 1.05,
+  },
+  foto8: {
+    id: "foto8",
+    src: "assets/photos/foto8.jpg",
+    focalPoint: "48% 5%",
+    cropZoom: 1.06,
+    offsetY: 3,
+  },
 } satisfies Record<string, PhotoSlot>;
 
 export type ThemeKey = "cloud" | "mint" | "sky" | "butter";

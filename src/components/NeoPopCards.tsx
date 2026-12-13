@@ -157,13 +157,13 @@ export const StickerPhotoCard: React.FC<StickerPhotoCardProps> = ({
     : 0;
 
   const liveRotY =
-    spinY + Math.sin(local * 0.04) * 5 + snare.energy * snare.signedDirection * 3;
-  const liveRotX = Math.cos(local * 0.035) * 3.5;
+    spinY + Math.sin(local * 0.038) * 3.8 + snare.energy * snare.signedDirection * 1.1;
+  const liveRotX = Math.cos(local * 0.032) * 2.4;
 
   const ox = slot.offsetX ?? 0;
   const oy = slot.offsetY ?? 0;
-  const innerZoom = slot.cropZoom * (1 + kick.energy * 0.04);
-  const innerTileTransform = `translate3d(${(shake.x * 0.55).toFixed(1)}px, ${(shake.y * 0.55).toFixed(1)}px, 0px) rotate(${(shake.rotZ * 0.7).toFixed(2)}deg)`;
+  const innerZoom = slot.cropZoom * (1 + kick.energy * 0.014);
+  const innerTileTransform = `translate3d(${(shake.x * 0.25).toFixed(1)}px, ${(shake.y * 0.25).toFixed(1)}px, 0px) rotate(${(shake.rotZ * 0.35).toFixed(2)}deg)`;
 
   return (
     <div

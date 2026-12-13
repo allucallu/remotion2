@@ -27,10 +27,12 @@ interface ActProps {
 
 /**
  * BABAK 1 (00:00 - 18:50, Frames 0 .. 1110) — Playful Sky & Mint Verse:
+ * Fixed-height top / center-photo / bottom slots ensure 0.00px vertical jump
+ * on photo frames when lyrics appear above or below!
  * - S0 (f0..f342): Mechanic 1 (Masked Baseline Slam-Up) "Yang ditunggu / kini telah DATANG!"
- * - S1 (f342..f570): Mechanic 2 (Beat-Snap Stagger Grid) + foto1 3D rotateY Card-Spin "Yang menunggu / lagi SENYUM-SENYUM"
- * - S2 (f570..f852): Mechanic 3 (3D Flip-In per Word) + foto3 3D rotateY Card-Spin "Sebenarnya hati / tak sabar BERJUMPA"
- * - S3 (f852..f1110): Mechanic 4 (Active-Word Pop & Recede) + foto5 3D rotateY Card-Spin -> Zoom-Through 3.15x into ACT 2!
+ * - S1 (f342..f570): Mechanic 2 (Beat-Snap Stagger Grid) + foto6 3D rotateY Card-Spin
+ * - S2 (f570..f852): Mechanic 3 (3D Flip-In per Word) + foto7 3D rotateY Card-Spin
+ * - S3 (f852..f1110): Mechanic 4 (Active-Word Pop & Recede) + foto5 3D rotateY Card-Spin -> Zoom-Through 3.15x!
  */
 export const Act1Stations: React.FC<ActProps> = ({ frame, cam }) => {
   const kick = getKickPulse(frame);
@@ -38,7 +40,7 @@ export const Act1Stations: React.FC<ActProps> = ({ frame, cam }) => {
   // Rhythmic Neo-Pop equalizer bars alive from frame 0 during intro beats (f0..f342)
   const introBars = [0.55, 0.9, 0.65, 1.0, 0.72, 0.88, 0.58].map((b, i) => {
     const wave = Math.abs(Math.sin(frame * 0.17 + i * 0.8));
-    return Math.min(1, b * 0.35 + wave * 0.35 + kick.energy * 0.42);
+    return Math.min(1, b * 0.35 + wave * 0.35 + kick.energy * 0.36);
   });
 
   // Expanding Periwinkle Sky Portal during Z-Axis Zoom-Through (f1092..f1109)
@@ -56,13 +58,15 @@ export const Act1Stations: React.FC<ActProps> = ({ frame, cam }) => {
           <div
             style={{
               position: "relative",
+              height: 490,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              gap: 20,
+              justifyContent: "flex-start",
+              gap: 22,
             }}
           >
-            {/* Playful Neo-Pop Beat Bars active immediately at f0..f78 (zero dead frames!) */}
+            {/* Playful Neo-Pop Beat Bars active immediately at f0..f78 */}
             <div
               style={{
                 display: "flex",
@@ -109,55 +113,70 @@ export const Act1Stations: React.FC<ActProps> = ({ frame, cam }) => {
               style={{ position: "absolute", right: -58, top: 8 }}
             />
 
-            {/* Word-by-Word Masked Baseline Slam-Up */}
-            <MaskedSlamWords
-              frame={frame}
-              gap={18}
-              words={[
-                { text: "Yang", startFrame: 76, fontSize: 74, color: PALETTE.coralDeep, variant: "script" },
-                { text: "DITUNGGU", startFrame: 103, fontSize: 94, color: PALETTE.indigoSlate, variant: "display" },
-              ]}
-            />
+            <div style={{ height: 105, display: "flex", alignItems: "center" }}>
+              <MaskedSlamWords
+                frame={frame}
+                gap={18}
+                words={[
+                  { text: "Yang", startFrame: 76, fontSize: 74, color: PALETTE.coralDeep, variant: "script" },
+                  { text: "DITUNGGU", startFrame: 103, fontSize: 92, color: PALETTE.indigoSlate, variant: "display" },
+                ]}
+              />
+            </div>
 
-            <MaskedSlamWords
-              frame={frame}
-              gap={18}
-              words={[
-                { text: "KINI", startFrame: 198, fontSize: 82, color: PALETTE.skyCobalt, variant: "display" },
-                { text: "telah", startFrame: 230, fontSize: 74, color: PALETTE.indigoSlate, variant: "script" },
-              ]}
-            />
+            <div style={{ height: 95, display: "flex", alignItems: "center" }}>
+              <MaskedSlamWords
+                frame={frame}
+                gap={18}
+                words={[
+                  { text: "KINI", startFrame: 198, fontSize: 82, color: PALETTE.skyCobalt, variant: "display" },
+                  { text: "telah", startFrame: 230, fontSize: 74, color: PALETTE.indigoSlate, variant: "script" },
+                ]}
+              />
+            </div>
 
-            <MaskedSlamWords
-              frame={frame}
-              words={[
-                {
-                  text: "DATANG!",
-                  startFrame: 272,
-                  fontSize: 76,
-                  variant: "punch",
-                  badgeBg: PALETTE.buttercream,
-                  badgeTextColor: PALETTE.indigoSlate,
-                },
-              ]}
-            />
+            <div style={{ height: 118, display: "flex", alignItems: "center" }}>
+              <MaskedSlamWords
+                frame={frame}
+                words={[
+                  {
+                    text: "DATANG!",
+                    startFrame: 272,
+                    fontSize: 76,
+                    variant: "punch",
+                    badgeBg: PALETTE.buttercream,
+                    badgeTextColor: PALETTE.indigoSlate,
+                  },
+                ]}
+              />
+            </div>
           </div>
         </StationAnchor>
       )}
 
-      {/* S1 (1320, -360): Soft Mint-Ice — MECHANIC 2: Beat-Snap Stagger Grid + foto1 3D Card-Spin */}
+      {/* S1 (1320, -360): Soft Mint-Ice — MECHANIC 2: Beat-Snap Stagger Grid + foto6 (Bright Smile!) */}
       {frame >= 328 && frame <= 586 && (
         <StationAnchor station={STATION_BY_ID.s1_senyum} cam={cam}>
-          <div style={{ marginBottom: 16 }}>
+          {/* Fixed-height top lyric slot */}
+          <div
+            style={{
+              height: 190,
+              marginBottom: 20,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "flex-end",
+              alignItems: "center",
+            }}
+          >
             <BeatSnapGridWords
               frame={frame}
-              width={700}
+              width={690}
               words={[
-                { text: "Yang", startFrame: 372, fontSize: 64, color: PALETTE.mintDeep, variant: "script", tiltDeg: -6 },
+                { text: "Yang", startFrame: 372, fontSize: 62, color: PALETTE.mintDeep, variant: "script", tiltDeg: -6 },
                 {
                   text: "MENUNGGU",
                   startFrame: 384,
-                  fontSize: 72,
+                  fontSize: 70,
                   variant: "display",
                   badgeBg: PALETTE.buttercream,
                   badgeTextColor: PALETTE.indigoSlate,
@@ -167,19 +186,38 @@ export const Act1Stations: React.FC<ActProps> = ({ frame, cam }) => {
             />
           </div>
 
-          {/* 1:1 Double-Border Sticker Card entering via 3D rotateY Card-Spin */}
-          <StickerPhotoCard
-            slot={PHOTOS.foto1}
-            frame={frame}
-            startFrame={348}
-            photoSize={400}
-            tiltZ={-2.5}
-            outerBorderColor={PALETTE.periwinkleSky}
-            starColor={PALETTE.buttercream}
-            spin3D
-          />
+          {/* Fixed-position 1:1 Center Photo Slot (0px jump when lyrics appear!) */}
+          <div
+            style={{
+              height: 440,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <StickerPhotoCard
+              slot={PHOTOS.foto6}
+              frame={frame}
+              startFrame={348}
+              photoSize={395}
+              tiltZ={-2.5}
+              outerBorderColor={PALETTE.periwinkleSky}
+              starColor={PALETTE.buttercream}
+              spin3D
+            />
+          </div>
 
-          <div style={{ marginTop: 22 }}>
+          {/* Fixed-height bottom lyric slot */}
+          <div
+            style={{
+              height: 190,
+              marginTop: 20,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "flex-start",
+              alignItems: "center",
+            }}
+          >
             <BeatSnapGridWords
               frame={frame}
               width={680}
@@ -200,36 +238,56 @@ export const Act1Stations: React.FC<ActProps> = ({ frame, cam }) => {
         </StationAnchor>
       )}
 
-      {/* S2 (1320, 1080): Cloud Milk White — MECHANIC 3: 3D Flip-In per Word + foto3 3D Card-Spin */}
+      {/* S2 (1320, 1080): Cloud Milk White — MECHANIC 3: 3D Flip-In per Word + foto7 (Glasses Cheek Pose!) */}
       {frame >= 556 && frame <= 868 && (
         <StationAnchor station={STATION_BY_ID.s2_berjumpa} cam={cam}>
-          <div style={{ marginBottom: 18 }}>
+          <div
+            style={{
+              height: 150,
+              marginBottom: 20,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "flex-end",
+              alignItems: "center",
+            }}
+          >
             <FlipIn3DWords
               frame={frame}
               gap={16}
               words={[
-                { text: "SEBENARNYA", startFrame: 579, fontSize: 70, color: PALETTE.indigoSlate, variant: "display" },
-                { text: "hati", startFrame: 674, fontSize: 72, color: PALETTE.coralDeep, variant: "script" },
+                { text: "SEBENARNYA", startFrame: 579, fontSize: 68, color: PALETTE.indigoSlate, variant: "display" },
+                { text: "hati", startFrame: 674, fontSize: 70, color: PALETTE.coralDeep, variant: "script" },
               ]}
             />
           </div>
 
-          <StickerPhotoCard
-            slot={PHOTOS.foto3}
-            frame={frame}
-            startFrame={576}
-            photoSize={410}
-            tiltZ={2.5}
-            outerBorderColor={PALETTE.mintIce}
-            starColor={PALETTE.periwinkleSky}
-            spin3D
-          />
+          <div
+            style={{
+              height: 440,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <StickerPhotoCard
+              slot={PHOTOS.foto7}
+              frame={frame}
+              startFrame={576}
+              photoSize={400}
+              tiltZ={2.5}
+              outerBorderColor={PALETTE.mintIce}
+              starColor={PALETTE.periwinkleSky}
+              spin3D
+            />
+          </div>
 
           <div
             style={{
-              marginTop: 18,
+              height: 195,
+              marginTop: 20,
               display: "flex",
               flexDirection: "column",
+              justifyContent: "flex-start",
               alignItems: "center",
               gap: 12,
             }}
@@ -238,11 +296,11 @@ export const Act1Stations: React.FC<ActProps> = ({ frame, cam }) => {
               frame={frame}
               gap={16}
               words={[
-                { text: "TAK", startFrame: 736, fontSize: 52, color: PALETTE.skyCobalt, variant: "mono" },
+                { text: "TAK", startFrame: 736, fontSize: 50, color: PALETTE.skyCobalt, variant: "mono" },
                 {
                   text: "SABAR",
                   startFrame: 749,
-                  fontSize: 68,
+                  fontSize: 66,
                   variant: "display",
                   badgeBg: PALETTE.buttercream,
                   badgeTextColor: PALETTE.indigoSlate,
@@ -269,36 +327,56 @@ export const Act1Stations: React.FC<ActProps> = ({ frame, cam }) => {
       {/* S3 (-140, 1520): Soft Mint-Ice — MECHANIC 4: Active-Word Pop & Recede + foto5 -> Z-Zoom-Through 3.15x! */}
       {frame >= 838 && frame <= 1114 && (
         <StationAnchor station={STATION_BY_ID.s3_tertunda} cam={cam}>
-          <div style={{ marginBottom: 16 }}>
+          <div
+            style={{
+              height: 145,
+              marginBottom: 20,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "flex-end",
+              alignItems: "center",
+            }}
+          >
             <ActiveWordPopLine
               frame={frame}
               activeColor={PALETTE.skyCobalt}
               activeGlow={PALETTE.buttercream}
               gap={18}
               words={[
-                { text: "Namun", startFrame: 855, endFrame: 910, fontSize: 62, variant: "script" },
-                { text: "ADA", startFrame: 910, endFrame: 929, fontSize: 68, variant: "display" },
-                { text: "SESUATU", startFrame: 929, endFrame: 1002, fontSize: 74, variant: "display", color: PALETTE.coralDeep },
+                { text: "Namun", startFrame: 855, endFrame: 910, fontSize: 60, variant: "script" },
+                { text: "ADA", startFrame: 910, endFrame: 929, fontSize: 66, variant: "display" },
+                { text: "SESUATU", startFrame: 929, endFrame: 1002, fontSize: 70, variant: "display", color: PALETTE.coralDeep },
               ]}
             />
           </div>
 
-          <StickerPhotoCard
-            slot={PHOTOS.foto5}
-            frame={frame}
-            startFrame={858}
-            photoSize={405}
-            tiltZ={-2}
-            outerBorderColor={PALETTE.buttercream}
-            starColor={PALETTE.coralRose}
-            spin3D
-          />
+          <div
+            style={{
+              height: 440,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <StickerPhotoCard
+              slot={PHOTOS.foto5}
+              frame={frame}
+              startFrame={858}
+              photoSize={400}
+              tiltZ={-2}
+              outerBorderColor={PALETTE.buttercream}
+              starColor={PALETTE.coralRose}
+              spin3D
+            />
+          </div>
 
           <div
             style={{
-              marginTop: 18,
+              height: 190,
+              marginTop: 20,
               display: "flex",
               flexDirection: "column",
+              justifyContent: "flex-start",
               alignItems: "center",
               gap: 10,
             }}
@@ -309,8 +387,8 @@ export const Act1Stations: React.FC<ActProps> = ({ frame, cam }) => {
               activeGlow={PALETTE.periwinkleSky}
               gap={18}
               words={[
-                { text: "yang", startFrame: 1002, endFrame: 1023, fontSize: 58, variant: "script" },
-                { text: "BUAT", startFrame: 1023, endFrame: 1041, fontSize: 66, variant: "display" },
+                { text: "yang", startFrame: 1002, endFrame: 1023, fontSize: 56, variant: "script" },
+                { text: "BUAT", startFrame: 1023, endFrame: 1041, fontSize: 64, variant: "display" },
               ]}
             />
             <ActiveWordPopLine

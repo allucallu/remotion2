@@ -71,8 +71,8 @@ export function getSnarePulse(frame: number): BeatPulseResult & {
 }
 
 /**
- * Beat-Punch Recoil (scale 1.0 -> 1.16 in 2 frames, exponential settle)
- * specifically synced to Act 2 Velocity 1:1 Photo cuts and major kicks.
+ * Gentle Beat-Pop Cushion (scale 1.0 -> 1.055) — reduced jedag-jedug,
+ * keeping photo cards crisp, lively, and comfortable to watch.
  */
 export function getKickRecoilScale(
   frame: number,
@@ -83,21 +83,21 @@ export function getKickRecoilScale(
     const dt = frame - cf;
     if (dt >= 0 && dt <= 16) {
       const env =
-        dt < 2
-          ? interpolate(dt, [0, 2], [0.5, 1], {
+        dt < 3
+          ? interpolate(dt, [0, 3], [0.45, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
               easing: Easing.bezier(0.16, 1, 0.3, 1),
             })
-          : interpolate(dt, [2, 16], [1, 0], {
+          : interpolate(dt, [3, 16], [1, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
-              easing: Easing.bezier(0.14, 0.88, 0.24, 1),
+              easing: Easing.bezier(0.18, 0.88, 0.28, 1),
             });
       if (env > maxBoost) maxBoost = env;
     }
   }
-  return 1 + maxBoost * 0.16;
+  return 1 + maxBoost * 0.055;
 }
 
 /**
@@ -138,7 +138,7 @@ export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
 }
 
 /**
- * Controlled Beat-Drop Recoil Shake strictly on Act 2 velocity kicks (wrapped in MotionTile 3x3).
+ * Subtle Soft Micro-Cushion Shake strictly on main drop peaks (toned down 70% vs harsh JJ).
  */
 export function getDropRecoilShake(frame: number): {
   x: number;
@@ -146,14 +146,10 @@ export function getDropRecoilShake(frame: number): {
   rotZ: number;
 } {
   const impacts = [
-    { start: 1110, dur: 14, amp: 13 },
-    { start: 1213, dur: 10, amp: 10 },
-    { start: 1312, dur: 10, amp: 10 },
-    { start: 1475, dur: 10, amp: 9 },
-    { start: 1606, dur: 12, amp: 11 },
-    { start: 1737, dur: 10, amp: 10 },
-    { start: 1836, dur: 10, amp: 9 },
-    { start: 2130, dur: 12, amp: 11 },
+    { start: 1110, dur: 12, amp: 4.5 },
+    { start: 1606, dur: 10, amp: 3.5 },
+    { start: 1836, dur: 10, amp: 3.2 },
+    { start: 2130, dur: 11, amp: 3.8 },
   ];
 
   let x = 0;
@@ -166,11 +162,11 @@ export function getDropRecoilShake(frame: number): {
       const decay = interpolate(dt, [0, ev.dur], [1, 0], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
-        easing: Easing.bezier(0.16, 1, 0.3, 1),
+        easing: Easing.bezier(0.18, 1, 0.32, 1),
       });
-      x += Math.sin(dt * 2.1 + ev.start) * ev.amp * decay;
-      y += Math.cos(dt * 2.4 + ev.start * 0.5) * ev.amp * 0.7 * decay;
-      rotZ += Math.sin(dt * 2.2 + ev.start) * 1.3 * decay;
+      x += Math.sin(dt * 1.6 + ev.start) * ev.amp * decay;
+      y += Math.cos(dt * 1.9 + ev.start * 0.5) * ev.amp * 0.65 * decay;
+      rotZ += Math.sin(dt * 1.7 + ev.start) * 0.45 * decay;
     }
   }
 

@@ -31,31 +31,14 @@ const BG_SYNE_ECHOES: Array<{
   { id: "e3", text: "TERTUNDA", x: -45, y: 540, rot: 4, size: 270 },
   { id: "e4", text: "BICARA", x: 455, y: 940, rot: -5, size: 290 },
   { id: "e5", text: "BERDENDANG", x: 945, y: 780, rot: 4, size: 250 },
-  { id: "e6", text: "PANTUN", x: 940, y: 1295, rot: -4, size: 290 },
+  { id: "e6", text: "LADANG", x: 940, y: 1295, rot: -4, size: 290 },
   { id: "e7", text: "LAGI!", x: 435, y: 1560, rot: 4, size: 300 },
-];
-
-// Subtle DM Mono editorial registration marks living strictly in World Space (move with camera, NEVER fixed HUD!)
-const WORLD_MONO_MARKS: Array<{
-  id: string;
-  label: string;
-  x: number;
-  y: number;
-}> = [
-  { id: "m0", label: "+ 110 BPM", x: -320, y: -440 },
-  { id: "m1", label: "+ 01 // SKY", x: 1020, y: -820 },
-  { id: "m2", label: "+ 02 // MINT", x: 1620, y: 620 },
-  { id: "m3", label: "+ 03 // SYNC", x: -450, y: 1090 },
-  { id: "m4", label: "+ ACT II // DROP", x: 950, y: 2190 },
-  { id: "m5", label: "+ 05 // SUARA", x: 2350, y: 1750 },
-  { id: "m6", label: "+ 06 // PANTUN", x: 2960, y: 3200 },
-  { id: "m7", label: "+ FINALE // 60FPS", x: 920, y: 3960 },
 ];
 
 /**
  * Layer BG (0.35x parallax):
- * Crisp Neo-Pop architectural dot/line grid + floating Sky/Mint/Buttercream orbs
- * + colossal Syne 800 outline echoes.
+ * Crisp Neo-Pop architectural grid + floating Sky/Mint/Buttercream orbs
+ * + colossal Syne 800 lyric outline echoes (ZERO non-lyric metadata labels!).
  */
 export const NeoPopBgLayer: React.FC<LayerProps> = ({ frame, cam, theme }) => {
   const kick = getKickPulse(frame);
@@ -103,13 +86,13 @@ export const NeoPopBgLayer: React.FC<LayerProps> = ({ frame, cam, theme }) => {
               borderRadius: "50%",
               background: `radial-gradient(circle, ${orbColor} 0%, transparent 72%)`,
               opacity: 0.72,
-              transform: `translate(-50%, -50%) scale(${(1 + kick.energy * 0.05).toFixed(4)})`,
+              transform: `translate(-50%, -50%) scale(${(1 + kick.energy * 0.03).toFixed(4)})`,
             }}
           />
         );
       })}
 
-      {/* Giant Syne Outline Stroke Echoes */}
+      {/* Giant Syne Lyric Outline Stroke Echoes */}
       {BG_SYNE_ECHOES.map((echo) => {
         if (
           Math.abs(echo.x - bgCamX) > 1950 ||
@@ -148,9 +131,9 @@ const WORLD_RIBBON_PATH =
   "M -260 -120 C 420 -180, 740 -360, 1320 -360 C 1760 -360, 1520 560, 1320 1080 C 1100 1620, 420 1320, -140 1520 C -520 1660, 760 2280, 1280 2660 C 1860 3080, 2240 2220, 2680 2220 C 3140 2220, 2860 3180, 2680 3680 C 2480 4220, 1780 4240, 1240 4420";
 
 /**
- * Mid-Layer Wavy Bezier Ribbon (@remotion/paths evolvePath) + World-Space DM Mono Markers.
+ * Mid-Layer Wavy Bezier Ribbon (@remotion/paths evolvePath) — pure visual path, ZERO non-lyric labels.
  */
-export const NeoPopMidDecor: React.FC<LayerProps> = ({ frame, cam, theme }) => {
+export const NeoPopMidDecor: React.FC<LayerProps> = ({ frame, theme }) => {
   const progress = interpolate(frame, [0, 2140], [0.03, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -193,32 +176,6 @@ export const NeoPopMidDecor: React.FC<LayerProps> = ({ frame, cam, theme }) => {
           opacity={0.76}
         />
       </svg>
-
-      {/* World-Space DM Mono Editorial Micro-Details (drift past with camera, NEVER fixed HUD) */}
-      {WORLD_MONO_MARKS.map((m) => {
-        if (Math.abs(m.x - cam.x) > 1600 || Math.abs(m.y - cam.y) > 1900) {
-          return null;
-        }
-        return (
-          <div
-            key={m.id}
-            style={{
-              position: "absolute",
-              left: m.x,
-              top: m.y,
-              fontFamily: FONTS.mono,
-              fontWeight: 500,
-              fontSize: 22,
-              letterSpacing: "0.12em",
-              color: PALETTE.indigoSlate,
-              opacity: 0.42,
-              whiteSpace: "nowrap",
-            }}
-          >
-            {m.label}
-          </div>
-        );
-      })}
     </div>
   );
 };
