@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate } from "remotion";
-import { CamWaypoint, EASINGS_V3, SAFE_CENTER } from "../presets/v3Config";
-import { getDreamyFloatSway, getKickPulse, getSnarePulse } from "./beatHelpers";
+import { CamWaypoint, EASINGS, SAFE_CENTER } from "../presets/mvConfig";
+import { getDropRecoilShake, getKickPulse, getSnarePulse } from "./beatHelpers";
 
 export interface SampledCamera {
   frame: number;
@@ -44,9 +44,9 @@ export function sampleCamera(frame: number, wps: CamWaypoint[]): SampledCamera {
   const a = wps[i];
   const b = wps[i + 1];
 
-  const isSilky = (a.mode ?? "silky") === "silky";
+  const isWhip = (a.mode ?? "whip") === "whip";
   const t = interpolate(frame, [a.frame, b.frame], [0, 1], {
-    easing: isSilky ? EASINGS_V3.silky : EASINGS_V3.float,
+    easing: isWhip ? EASINGS.whip : EASINGS.drift,
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -70,10 +70,6 @@ export interface CameraFrameState {
   velocitySpeed: number;
 }
 
-/**
- * Silky velocity-driven directional motion blur (smooth & dreamy, max 16px, 0px on holds)
- * + gentle musical heartbeat breath on kicks.
- */
 export function cameraVelocityBlur(
   frame: number,
   wps: CamWaypoint[]
@@ -84,43 +80,45 @@ export function cameraVelocityBlur(
   const dx = Math.abs(baseCurr.x - basePrev.x);
   const dy = Math.abs(baseCurr.y - basePrev.y);
   const dScale = Math.abs(baseCurr.scale - basePrev.scale);
+  const dRot = Math.abs(baseCurr.rotZ - basePrev.rotZ);
 
-  const radialSoftBlur = dScale > 0.03 ? Math.min(12, (dScale - 0.03) * 42) : 0;
+  const radialZoomBlur = dScale > 0.04 ? Math.min(18, (dScale - 0.04) * 62) : 0;
+  const rotBlur = dRot > 1.8 ? Math.min(8, (dRot - 1.8) * 1.3) : 0;
 
   const blurX = Math.min(
-    16,
-    (dx > 6 ? (dx - 6) * 0.16 : 0) + radialSoftBlur
+    26,
+    (dx > 5 ? (dx - 5) * 0.26 : 0) + radialZoomBlur + rotBlur * 0.4
   );
   const blurY = Math.min(
-    16,
-    (dy > 6 ? (dy - 6) * 0.16 : 0) + radialSoftBlur
+    26,
+    (dy > 5 ? (dy - 5) * 0.26 : 0) + radialZoomBlur + rotBlur * 0.4
   );
 
   const kick = getKickPulse(frame);
   const snare = getSnarePulse(frame);
-  const sway = getDreamyFloatSway(frame);
+  const shake = getDropRecoilShake(frame);
 
-  const isChorus = frame >= 714;
-  const breathGain = isChorus ? 0.034 : 0.02;
-  const zoomDamp = baseCurr.scale > 1.7 ? 0.12 : 1.0;
+  const isAct2 = frame >= 1110;
+  const kickGain = isAct2 ? 0.062 : 0.032;
+  const zoomDamp = baseCurr.scale > 1.9 ? 0.14 : 1.0;
 
-  const scaleWithBreath = baseCurr.scale * (1 + kick.energy * breathGain * zoomDamp);
-  const rotZWithSway =
+  const scaleWithBeat = baseCurr.scale * (1 + kick.energy * kickGain * zoomDamp);
+  const rotZWithBeat =
     baseCurr.rotZ +
-    snare.energy * snare.signedDirection * (isChorus ? 0.9 : 0.45) +
-    sway.rotZ * 0.5;
+    snare.energy * snare.signedDirection * (isAct2 ? 1.8 : 0.9) +
+    shake.rotZ;
 
   return {
     curr: {
       ...baseCurr,
-      x: baseCurr.x + sway.x * 0.6,
-      y: baseCurr.y + sway.y * 0.6,
-      scale: scaleWithBreath,
-      rotZ: rotZWithSway,
+      x: baseCurr.x + shake.x,
+      y: baseCurr.y + shake.y,
+      scale: scaleWithBeat,
+      rotZ: rotZWithBeat,
     },
     blurX: Number(blurX.toFixed(2)),
     blurY: Number(blurY.toFixed(2)),
-    velocitySpeed: Math.hypot(dx, dy) + dScale * 180,
+    velocitySpeed: Math.hypot(dx, dy) + dScale * 210,
   };
 }
 
@@ -131,12 +129,6 @@ export interface WorldCameraProps {
   fgLayer: React.ReactNode;
 }
 
-/**
- * Silky-Bouncy 3-Layer WorldCamera:
- * - BG (0.35x parallax): Soft glowing bokeh clouds & giant rounded script/display outlines
- * - Mid (1.0x parallax): Wavy pastel Bezier ribbons, dreamy lyrics, 1:1 rounded photo frames
- * - FG (1.8x parallax + 4.4px DOF blur): Floating pastel 4-point sparkles, tiny hearts, bokeh orbs
- */
 export const WorldCamera: React.FC<WorldCameraProps> = ({
   cam,
   bgLayer,
@@ -146,12 +138,12 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
   const cx = SAFE_CENTER.x;
   const cy = SAFE_CENTER.y;
 
-  const bgScale = 0.8 + cam.scale * 0.22;
+  const bgScale = 0.78 + cam.scale * 0.24;
   const bgTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
     `rotateX(${(cam.rotX * 0.35).toFixed(2)}deg)`,
     `rotateY(${(cam.rotY * 0.35).toFixed(2)}deg)`,
-    `rotateZ(${(-cam.rotZ * 0.45).toFixed(2)}deg)`,
+    `rotateZ(${(-cam.rotZ * 0.48).toFixed(2)}deg)`,
     `scale(${bgScale.toFixed(4)})`,
     `translate3d(${(-cam.x * 0.35).toFixed(2)}px, ${(-cam.y * 0.35).toFixed(2)}px, 0px)`,
   ].join(" ");
@@ -168,7 +160,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
   const fgScale = 0.54 + cam.scale * 0.48;
   const fgTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
-    `rotateZ(${(-cam.rotZ * 1.18).toFixed(2)}deg)`,
+    `rotateZ(${(-cam.rotZ * 1.2).toFixed(2)}deg)`,
     `scale(${fgScale.toFixed(4)})`,
     `translate3d(${(-cam.x * 1.8).toFixed(2)}px, ${(-cam.y * 1.8).toFixed(2)}px, 0px)`,
   ].join(" ");
@@ -178,7 +170,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
       style={{
         position: "absolute",
         inset: 0,
-        perspective: 980,
+        perspective: 960,
         perspectiveOrigin: `${cx}px ${cy}px`,
         overflow: "hidden",
       }}
@@ -222,7 +214,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
           height: 0,
           transformOrigin: "0px 0px",
           transform: fgTransform,
-          filter: "blur(4.4px)",
+          filter: "blur(3.8px)",
           pointerEvents: "none",
         }}
       >

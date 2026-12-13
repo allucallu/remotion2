@@ -1,34 +1,31 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { getKickPulse } from "./beatHelpers";
 
 export interface PostProcessProps {
   frame: number;
   blurX: number;
   blurY: number;
+  rgbBurst: number;
   children: React.ReactNode;
 }
 
 /**
- * V3 Soft Dreamy Optical Post-Process:
- * - Silky directional SVG motion blur strictly driven by camera velocity (0px on holds)
- * - Warm cotton-candy bloom / halation glow breathing softly on beats (zero harsh RGB glitch!)
- * - Delicate warm pastel sunlight wash + ultra-fine silky paper warmth
+ * Neo-Pop Sky & Mint Optical Post-Process:
+ * - Velocity-driven SVG directional motion blur (0px on holds, crisp streak on whip-pans)
+ * - Brief 3-5 frame micro-RGB split (2-4px) strictly on Act 2 drops & whip peaks
+ * - Soft cool-sky specular sheen + delicate fine tactile print grain
  */
 export const PostProcess: React.FC<PostProcessProps> = ({
   frame,
   blurX,
   blurY,
+  rgbBurst,
   children,
 }) => {
-  const hasBlur = blurX > 0.35 || blurY > 0.35;
-  const kick = getKickPulse(frame);
-  const grainSeed = (Math.floor(frame / 3) % 29) + 1;
-
-  // Living warm pastel light leak drifting softly along the edges
-  const leakX = 24 + Math.sin(frame * 0.016) * 16;
-  const leakY = 18 + Math.cos(frame * 0.014) * 12;
-  const leakOpacity = 0.24 + kick.energy * 0.08;
+  const hasBlur = blurX > 0.4 || blurY > 0.4;
+  const hasRgb = rgbBurst > 0.1;
+  const rgbShiftPx = Number((rgbBurst * 3.6).toFixed(2));
+  const grainSeed = (Math.floor(frame / 2) % 31) + 1;
 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
@@ -39,16 +36,33 @@ export const PostProcess: React.FC<PostProcessProps> = ({
         aria-hidden="true"
       >
         <defs>
-          <filter id="v3-silky-blur" x="-18%" y="-18%" width="136%" height="136%">
+          <filter id="neopop-dir-blur" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur
               in="SourceGraphic"
               stdDeviation={`${blurX} ${blurY}`}
             />
           </filter>
-          <filter id="v3-warm-grain">
+          <filter id="neopop-rgb-split" x="-10%" y="-10%" width="120%" height="120%">
+            <feColorMatrix
+              in="SourceGraphic"
+              type="matrix"
+              values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+              result="redOnly"
+            />
+            <feOffset in="redOnly" dx={rgbShiftPx} dy={0} result="redShift" />
+            <feColorMatrix
+              in="SourceGraphic"
+              type="matrix"
+              values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"
+              result="cyanOnly"
+            />
+            <feOffset in="cyanOnly" dx={-rgbShiftPx} dy={0} result="cyanShift" />
+            <feBlend in="redShift" in2="cyanShift" mode="screen" />
+          </filter>
+          <filter id="neopop-grain">
             <feTurbulence
               type="fractalNoise"
-              baseFrequency="0.78"
+              baseFrequency="0.82"
               numOctaves={2}
               seed={grainSeed}
               stitchTiles="stitch"
@@ -58,43 +72,37 @@ export const PostProcess: React.FC<PostProcessProps> = ({
         </defs>
       </svg>
 
-      {/* Main Content with Velocity-Driven Silky Directional Blur */}
       <AbsoluteFill
         style={{
-          filter: hasBlur ? "url(#v3-silky-blur)" : undefined,
+          filter: hasBlur ? "url(#neopop-dir-blur)" : undefined,
         }}
       >
         {children}
       </AbsoluteFill>
 
-      {/* Soft Warm Dreamy Halation / Cotton-Candy Sunlight Leak */}
-      <AbsoluteFill
-        style={{
-          background: `radial-gradient(circle at ${leakX.toFixed(1)}% ${leakY.toFixed(1)}%, rgba(255, 240, 184, ${leakOpacity.toFixed(3)}) 0%, rgba(255, 214, 231, ${(leakOpacity * 0.65).toFixed(3)}) 34%, transparent 68%)`,
-          mixBlendMode: "screen",
-          pointerEvents: "none",
-        }}
-      />
+      {hasRgb && (
+        <AbsoluteFill
+          style={{
+            opacity: Number((rgbBurst * 0.25).toFixed(3)),
+            mixBlendMode: "multiply",
+            filter: "url(#neopop-rgb-split)",
+            pointerEvents: "none",
+          }}
+        >
+          {children}
+        </AbsoluteFill>
+      )}
 
-      {/* Second Soft Peach-Lavender Rim Bloom at Lower Opposite Corner */}
+      {/* Subtle Cool-Soft Print Grain */}
       <AbsoluteFill
         style={{
-          background: `radial-gradient(circle at ${(100 - leakX).toFixed(1)}% ${(88 - leakY * 0.5).toFixed(1)}%, rgba(234, 224, 255, ${(0.22 + kick.energy * 0.07).toFixed(3)}) 0%, rgba(255, 227, 204, 0.14) 36%, transparent 66%)`,
-          mixBlendMode: "screen",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Ultra-fine Dreamy Warm Texture */}
-      <AbsoluteFill
-        style={{
-          opacity: 0.055,
+          opacity: 0.065,
           mixBlendMode: "multiply",
           pointerEvents: "none",
         }}
       >
         <svg width="100%" height="100%" aria-hidden="true">
-          <rect width="100%" height="100%" filter="url(#v3-warm-grain)" />
+          <rect width="100%" height="100%" filter="url(#neopop-grain)" />
         </svg>
       </AbsoluteFill>
     </AbsoluteFill>

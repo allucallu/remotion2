@@ -28,7 +28,7 @@ const TILE_OFFSETS: Array<{
 
 /**
  * 3x3 Mirrored MotionTile wrapper guaranteeing zero black edge leaks
- * on every photo card and backdrop surface during beat-drop shake or rotation.
+ * on every photo card and backdrop surface during beat-drop recoil, shake, or rotation.
  */
 export const MotionTile: React.FC<MotionTileProps> = ({
   width,

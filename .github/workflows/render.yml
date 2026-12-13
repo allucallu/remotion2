@@ -1,4 +1,4 @@
-name: Render Sweet Dream V3 MV
+name: Render Neo-Pop Sky & Mint MV
 
 on:
   push:
@@ -8,8 +8,6 @@ on:
       - "**/*.md"
       - "qa_stills/**"
       - "qa_output/**"
-      - "qa_stills_v2/**"
-      - "qa_output_v2/**"
   workflow_dispatch:
     inputs:
       crf:
@@ -77,14 +75,14 @@ jobs:
       - name: TypeScript typecheck
         run: npx tsc --noEmit
 
-      - name: Render SweetDreamV3 (1080x1920, 60fps)
+      - name: Render NeoPopSkyMintMV (1080x1920, 60fps)
         env:
           CRF_VAL: ${{ inputs.crf || '16' }}
           CONCURRENCY_VAL: ${{ inputs.concurrency || '75%' }}
         run: |
           mkdir -p out
-          OUT_FILE="out/sweet-dream-v3.mp4"
-          npx remotion render src/index.ts SweetDreamV3 "${OUT_FILE}" \
+          OUT_FILE="out/neo-pop-sky-mint-mv.mp4"
+          npx remotion render src/index.ts NeoPopSkyMintMV "${OUT_FILE}" \
             --codec=h264 \
             --crf="${CRF_VAL}" \
             --pixel-format=yuv420p \
@@ -94,7 +92,7 @@ jobs:
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sweet-dream-v3-${{ github.run_number }}
-          path: out/sweet-dream-v3.mp4
+          name: neo-pop-sky-mint-mv-${{ github.run_number }}
+          path: out/neo-pop-sky-mint-mv.mp4
           retention-days: 14
           if-no-files-found: error
