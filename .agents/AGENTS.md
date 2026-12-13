@@ -31,3 +31,7 @@ Gunakan panduan ini untuk membuat footage stock bernilai jual tinggi (*high-sell
 
 ## 4. Alur Kerja Produksi Sistematis
 - Gunakan komponen dan variabel yang terorganisasi agar satu konsep dasar dapat dikembangkan menjadi puluhan variasi warna, arah gerakan, dan penempatan kamera tanpa menulis ulang kode dari nol.
+
+## 5. Proteksi Preset Lokal Saat Pembersihan Proyek (WAJIB)
+- **DILARANG KERAS** menghapus atau memodifikasi isi `src/local-presets/`, `public/local-presets/`, maupun loader [src/loadLocalPresets.tsx](src/loadLocalPresets.tsx) setiap kali pengguna meminta membersihkan proyek untuk membuat video baru.
+- Saat mereset `src/Root.tsx`, tetap pertahankan pemanggilan `<LocalPresetsFolder />` agar seluruh preset lokal tetap tampil di Remotion Studio lokal sambil tetap aman untuk build/render GitHub Actions.

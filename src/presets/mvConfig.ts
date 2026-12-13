@@ -1,46 +1,42 @@
 import { Easing } from "remotion";
-import { loadFont as loadJakarta } from "@remotion/google-fonts/PlusJakartaSans";
-import { loadFont as loadNunito } from "@remotion/google-fonts/Nunito";
 import { loadFont as loadFraunces } from "@remotion/google-fonts/Fraunces";
+import { loadFont as loadDancingScript } from "@remotion/google-fonts/DancingScript";
+import { loadFont as loadIBMPlexMono } from "@remotion/google-fonts/IBMPlexMono";
 import beatmapRaw from "./beatmap.json";
 
-// 3 Soft UI & Expressive Fonts (strictly avoiding Montserrat, Caveat, Playfair Display, Bebas Neue)
-const jakartaLoaded = loadJakarta("normal", {
-  weights: ["600", "700", "800"],
+// 3 Tactile Scrapbook / Paper-Zine Fonts (zero Montserrat, Caveat, Playfair Display, Bebas Neue)
+const frauncesLoaded = loadFraunces("normal", {
+  weights: ["800", "900"],
   subsets: ["latin"],
 });
 
-const nunitoLoaded = loadNunito("normal", {
-  weights: ["700", "800"],
-  subsets: ["latin"],
-});
-
-const frauncesLoaded = loadFraunces("italic", {
+const dancingLoaded = loadDancingScript("normal", {
   weights: ["600", "700"],
   subsets: ["latin"],
 });
 
+const plexMonoLoaded = loadIBMPlexMono("normal", {
+  weights: ["500", "600"],
+  subsets: ["latin"],
+});
+
 export const FONTS = {
-  ui: jakartaLoaded.fontFamily,       // Primary Soft UI font (Search/Chat/Comment)
-  display: nunitoLoaded.fontFamily,   // Rounded ExtraBold punchline highlight
-  serif: frauncesLoaded.fontFamily,   // Soft romantic italic emphasis
+  headline: frauncesLoaded.fontFamily,  // Bold sculptural editorial serif (ExtraBold / Black)
+  journal: dancingLoaded.fontFamily,    // Warm flowing fountain-pen journal handwriting
+  mono: plexMonoLoaded.fontFamily,      // Crisp printed editorial World-Space details
 } as const;
 
-// Soft Pastel OS & Frosted Glass Palette (ZERO harsh #000000!)
+// Soft Pastel Scrapbook / Paper-Zine Palette (ZERO harsh #000000!)
 export const PALETTE = {
-  cloudLavender: "#F3F0FA",
-  milkySky: "#EAF3FC",
-  blushCream: "#FDF1F4",
-  frostedGlass: "rgba(255, 255, 255, 0.84)",
-  frostedBorder: "rgba(255, 255, 255, 0.96)",
-  softPeriwinkle: "#B8CEFF",
-  softPeachPink: "#FFC7D8",
-  periwinkleDeep: "#5274E2",
-  roseDeep: "#E1618E",
-  slateNavy: "#24293D",               // Primary high-contrast soft slate ink
-  mutedSlate: "#68708C",              // Secondary soft icon/meta color
-  mintCheck: "#4BB89B",               // Soft double-checkmark accent
-  pureWhite: "#FFFFFF",
+  warmIvory: "#F6EFE4",       // Tactile cream paper base
+  paperCream: "#FFFBF4",      // Bright torn-paper photo backing
+  espressoCocoa: "#2D2321",   // Primary warm dark ink
+  mutedCocoa: "#6E5D57",      // Editorial mono ink
+  coralMarker: "#E87A6D",     // Soft Terracotta Coral guide marker & accent
+  pastelSage: "#BDD6C5",      // Washi tape & Stabilo sage
+  dustyLavender: "#D8CCF0",   // Washi tape & Stabilo lavender
+  warmButter: "#F9E2A8",      // Washi tape & Stabilo butter yellow
+  softBlush: "#F5D0C5",       // Subtle watercolor paper wash
 } as const;
 
 export interface BeatEntry {
@@ -66,7 +62,7 @@ export interface BeatmapData {
 export const BEATMAP: BeatmapData = beatmapRaw as BeatmapData;
 
 export const VIDEO_CONFIG = {
-  id: "SoftSocialUIV2",
+  id: "PastelScrapbookZineMV",
   width: 1080,
   height: 1920,
   fps: BEATMAP.meta.fps,
@@ -81,10 +77,10 @@ export const SAFE_CENTER = {
 } as const;
 
 export const EASINGS = {
-  whip: Easing.bezier(0.85, 0, 0.15, 1),   // Aggressive whip-pan S-curve
-  glide: Easing.bezier(0.76, 0, 0.24, 1),  // Silky 3D orbit glide curve
+  whip: Easing.bezier(0.85, 0, 0.15, 1),   // Sharp Alight Motion whip S-curve
   punchIn: Easing.bezier(0.16, 1, 0.3, 1),
   snapOut: Easing.bezier(0.22, 1, 0.36, 1),
+  drift: Easing.bezier(0.32, 0.04, 0.68, 0.96),
 } as const;
 
 export interface PhotoSlot {
@@ -97,7 +93,7 @@ export interface PhotoSlot {
 }
 
 /**
- * Individually inspected & verified 1:1 dead-center face crops for all 8 photos.
+ * Individually calibrated 1:1 dead-center face crops verified on all 8 photos.
  */
 export const PHOTOS = {
   foto1: {
@@ -155,53 +151,6 @@ export const PHOTOS = {
   },
 } satisfies Record<string, PhotoSlot>;
 
-export interface SoftOSAtmosphere {
-  baseBg: string;
-  glowA: string;
-  glowB: string;
-  accent: string;
-}
-
-/**
- * Living Soft Pastel OS Gradient Atmosphere shifting smoothly across the 3 UI Stations.
- */
-export function getOSAtmosphere(frame: number): SoftOSAtmosphere {
-  // Station 1: 3D Search Bar (Cloud Lavender + Milky Sky)
-  if (frame < 342) {
-    return {
-      baseBg: PALETTE.cloudLavender,
-      glowA: "#DCE4FF",
-      glowB: "#FCE2EC",
-      accent: PALETTE.periwinkleDeep,
-    };
-  }
-  // Station 2: 3D Chat Thread (Milky Sky + Soft Periwinkle + Blush Cream)
-  if (frame < 1110) {
-    return {
-      baseBg: PALETTE.milkySky,
-      glowA: "#D6E6FF",
-      glowB: "#FFE0EC",
-      accent: PALETTE.periwinkleDeep,
-    };
-  }
-  // Station 3A/3C: Social Feed Lavender-Sky
-  if ((frame >= 1110 && frame < 1353) || (frame >= 1624 && frame < 1891)) {
-    return {
-      baseBg: PALETTE.cloudLavender,
-      glowA: "#D4DEFF",
-      glowB: "#FFDCE8",
-      accent: PALETTE.roseDeep,
-    };
-  }
-  // Station 3B/3D: Warm Blush Cream + Soft Periwinkle
-  return {
-    baseBg: PALETTE.blushCream,
-    glowA: "#FFDDE8",
-    glowB: "#DAE8FF",
-    accent: PALETTE.roseDeep,
-  };
-}
-
 export interface CamWaypoint {
   frame: number;
   x: number;
@@ -210,7 +159,7 @@ export interface CamWaypoint {
   rotZ: number;
   rotX?: number;
   rotY?: number;
-  mode?: "whip" | "glide";
+  mode?: "whip" | "drift";
 }
 
 export interface WorldStation {
@@ -223,23 +172,20 @@ export interface WorldStation {
 }
 
 /**
- * 3 Major 3D Social UI Stations laid out in 3D World Space (~4400 x 5600 px):
- * - Station 1: 3D Search Bar (0, 0)
- * - Station 2: 3D Scrolling Chat Thread along X = 1480 (Y = 0 -> 760 -> 1520)
- * - Station 3: 3D Social Feed & Live Comments (F1..F4 across X = 2960 -> 1460 -> 0)
+ * 8 Scrapbook Stations spread across ONE continuous 6000x8000 px World Paper Canvas!
+ * Real travel distances 1350px–1850px between consecutive stations along the coral marker path.
  */
 export const WORLD_STATIONS: WorldStation[] = [
-  // Station 1 (00:00 - 05:70): 3D Frosted Search Bar
-  { id: "ui_search",  x: 0,    y: 0,    enterFrame: 0,    exitFrame: 342,  angleDeg: 0 },
-  // Station 2 (05:70 - 18:50): 3D Scrolling Chat Thread (3 vertical clusters)
-  { id: "ui_chat_1",  x: 1480, y: 0,    enterFrame: 342,  exitFrame: 570,  angleDeg: 0 },
-  { id: "ui_chat_2",  x: 1480, y: 820,  enterFrame: 570,  exitFrame: 852,  angleDeg: 0 },
-  { id: "ui_chat_3",  x: 1480, y: 1640, enterFrame: 852,  exitFrame: 1110, angleDeg: 0 },
-  // Station 3 (18:50 - 36:47): 3D Social Feed & Live Comment Cascade (4 feed stations)
-  { id: "ui_feed_1",  x: 2980, y: 1640, enterFrame: 1110, exitFrame: 1353, angleDeg: 0 },
-  { id: "ui_feed_2",  x: 2980, y: 3060, enterFrame: 1353, exitFrame: 1624, angleDeg: 0 },
-  { id: "ui_feed_3",  x: 1460, y: 3560, enterFrame: 1624, exitFrame: 1891, angleDeg: 0 },
-  { id: "ui_feed_4",  x: 0,    y: 3960, enterFrame: 1891, exitFrame: 2188, angleDeg: 0 },
+  // BABAK 1 (00:00 - 18:50): Scrapbook Journey
+  { id: "z0_ditunggu",   x: 1100, y: 900,  enterFrame: 0,    exitFrame: 342,  angleDeg: -2.5 },
+  { id: "z1_senyum",     x: 2560, y: 1520, enterFrame: 342,  exitFrame: 570,  angleDeg: 3 },
+  { id: "z2_berjumpa",   x: 4040, y: 2380, enterFrame: 570,  exitFrame: 852,  angleDeg: -3 },
+  { id: "z3_tertunda",   x: 2480, y: 3340, enterFrame: 852,  exitFrame: 1110, angleDeg: 2.5 },
+  // BABAK 2 (18:50 - 36:47): Reff Pantun Climax + Track Matte Clipped-Photo Typography
+  { id: "z4_ngomong",    x: 4160, y: 4480, enterFrame: 1110, exitFrame: 1353, angleDeg: -3 },
+  { id: "z5_suara",      x: 2460, y: 5520, enterFrame: 1353, exitFrame: 1624, angleDeg: 2.5 },
+  { id: "z6_pantun",     x: 4120, y: 6520, enterFrame: 1624, exitFrame: 1891, angleDeg: -2.5 },
+  { id: "z7_finale",     x: 2480, y: 7420, enterFrame: 1891, exitFrame: 2188, angleDeg: 1.5 },
 ];
 
 export const STATION_BY_ID: Record<string, WorldStation> = Object.fromEntries(
@@ -247,51 +193,49 @@ export const STATION_BY_ID: Record<string, WorldStation> = Object.fromEntries(
 );
 
 /**
- * 24-Waypoint Cinematic 3D Social UI Camera Choreography:
- * - True 3D perspective tilts: rotX (-16..+18 deg), rotY (-20..+20 deg), rotZ (-10..+12 deg)
- * - Station 1: 3D tilted Search Bar -> Whip-Pan Right +1480px to Chat Thread
- * - Station 2: Smooth 3D downward scrolling glide + oscillating rotY (-18 -> +17 -> -16 -> 0 deg)
- * - Transition (~18.1s..18.5s): Z-Axis Zoom-Through (scale 0.90 -> 3.25x) through Chat Photo Card!
- * - Station 3: Aggressive whip-pans (>= 1400px) & 3D orbit-tilts across 4 Social Feed cards!
+ * 25-Waypoint Continuous Paper-Zine Camera Choreography (60fps, 2188 frames):
+ * - Chases the tip of the continuous Soft Terracotta Coral marker line (evolvePath)
+ * - Real 1350px..1950px sweeps, rotZ -14 deg to +15 deg, Easing.bezier(0.85, 0, 0.15, 1)
+ * - Zoom-Out & Rapid Whip Transition (scale 0.85 -> 2.45 -> 1.14) right into Act 2 at f1085..f1110!
  */
 export const CAMERA_WAYPOINTS: CamWaypoint[] = [
-  // Station 1: 3D Frosted Search Bar (rotX 16, rotY -14 -> smooth 3D orbit -> whip right)
-  { frame: 0,    x: -35,  y: -25,  scale: 0.90, rotZ: -5,  rotX: 16,  rotY: -15, mode: "glide" },
-  { frame: 185,  x: 10,   y: 5,    scale: 1.00, rotZ: -1,  rotX: 9,   rotY: 8,   mode: "glide" },
-  { frame: 328,  x: 25,   y: 20,   scale: 1.06, rotZ: 3,   rotX: 4,   rotY: 14,  mode: "whip" },
+  // Z0 (0..342): "Yang ditunggu / kini telah DATANG!" -> Whip Right-Down (+1460, +620)
+  { frame: 0,    x: 1050, y: 860,  scale: 0.90, rotZ: -8,  mode: "drift" },
+  { frame: 185,  x: 1100, y: 900,  scale: 1.01, rotZ: -2,  mode: "drift" },
+  { frame: 328,  x: 1140, y: 925,  scale: 1.07, rotZ: 3,   mode: "whip" },
 
-  // Station 2A: 3D Chat Cluster 1 (foto6) — swings rotY -18 -> +8 while descending!
-  { frame: 342,  x: 1480, y: -25,  scale: 0.98, rotZ: 9,   rotX: 14,  rotY: -18, mode: "glide" },
-  { frame: 556,  x: 1480, y: 20,   scale: 1.02, rotZ: 2,   rotX: 6,   rotY: 10,  mode: "glide" },
+  // Z1 (342..570): foto6 torn-paper "Yang menunggu / lagi senyum-senyum" -> Whip (+1480, +860)
+  { frame: 342,  x: 2530, y: 1500, scale: 0.98, rotZ: 12,  mode: "drift" },
+  { frame: 556,  x: 2590, y: 1545, scale: 1.05, rotZ: 2,   mode: "whip" },
 
-  // Station 2B: 3D Chat Cluster 2 (foto7) — silky 3D glide down +820px, rotY swings +18 -> -12!
-  { frame: 576,  x: 1480, y: 800,  scale: 0.98, rotZ: -8,  rotX: -12, rotY: 18,  mode: "glide" },
-  { frame: 838,  x: 1480, y: 840,  scale: 1.02, rotZ: -2,  rotX: -4,  rotY: -11, mode: "glide" },
+  // Z2 (570..852): foto7 torn-paper "Sebenarnya hati / tak sabar berjumpa" -> Whip Left-Down (-1560, +960)
+  { frame: 570,  x: 4010, y: 2355, scale: 0.97, rotZ: -13, mode: "drift" },
+  { frame: 838,  x: 4065, y: 2405, scale: 1.05, rotZ: -2,  mode: "whip" },
 
-  // Station 2C: 3D Chat Cluster 3 (foto5) -> Anticipation -> Z-Axis Zoom-Through 3.25x through photo!
-  { frame: 858,  x: 1480, y: 1625, scale: 0.99, rotZ: 8,   rotX: 12,  rotY: -16, mode: "glide" },
-  { frame: 1076, x: 1480, y: 1645, scale: 1.03, rotZ: 3,   rotX: 4,   rotY: -4,  mode: "whip" },
-  { frame: 1088, x: 1480, y: 1645, scale: 0.90, rotZ: 8,   rotX: 0,   rotY: 0,   mode: "whip" },
-  { frame: 1109, x: 1480, y: 1645, scale: 3.25, rotZ: 0,   rotX: 0,   rotY: 0,   mode: "whip" },
+  // Z3 (852..1110): foto5 torn-paper "Namun ada sesuatu / yang buat tertunda" -> Zoom-Out (0.85) + Aggressive Whip into Act 2!
+  { frame: 852,  x: 2510, y: 3320, scale: 0.98, rotZ: 13,  mode: "drift" },
+  { frame: 1072, x: 2480, y: 3340, scale: 1.03, rotZ: 3,   mode: "whip" },
+  { frame: 1090, x: 2480, y: 3340, scale: 0.85, rotZ: 14,  mode: "whip" },
+  { frame: 1106, x: 3350, y: 3920, scale: 1.85, rotZ: -6,  mode: "whip" },
 
-  // Station 3A: Feed 1 (foto2 -> foto4 -> foto1) -> Whip-Pan Down +1420px
-  { frame: 1110, x: 2980, y: 1640, scale: 1.18, rotZ: -10, rotX: -10, rotY: 18,  mode: "glide" },
-  { frame: 1128, x: 2980, y: 1640, scale: 0.98, rotZ: -3,  rotX: -4,  rotY: 9,   mode: "glide" },
-  { frame: 1341, x: 2980, y: 1660, scale: 1.04, rotZ: 3,   rotX: 6,   rotY: -12, mode: "whip" },
+  // Z4 (1110..1353): ACT 2 TRACK MATTE "NGOMONG" + foto2 & foto4 -> Whip Left-Down (-1700, +1040)
+  { frame: 1110, x: 4160, y: 4480, scale: 1.18, rotZ: -12, mode: "drift" },
+  { frame: 1126, x: 4150, y: 4475, scale: 0.99, rotZ: -4,  mode: "drift" },
+  { frame: 1339, x: 4185, y: 4500, scale: 1.05, rotZ: 2,   mode: "whip" },
 
-  // Station 3B: Feed 2 (foto3 + foto6 twin social posts) -> Diagonal Whip (-1520, +500)
-  { frame: 1353, x: 2980, y: 3040, scale: 1.12, rotZ: 10,  rotX: 11,  rotY: -17, mode: "glide" },
-  { frame: 1372, x: 2980, y: 3055, scale: 0.98, rotZ: 3,   rotX: 5,   rotY: -7,  mode: "glide" },
-  { frame: 1612, x: 2980, y: 3075, scale: 1.04, rotZ: -3,  rotX: -5,  rotY: 11,  mode: "whip" },
+  // Z5 (1353..1624): Twin foto3 & foto6 + TRACK MATTE "SUARA!" -> Whip Right-Down (+1660, +1000)
+  { frame: 1353, x: 2485, y: 5500, scale: 1.12, rotZ: 13,  mode: "drift" },
+  { frame: 1370, x: 2470, y: 5510, scale: 0.98, rotZ: 3,   mode: "drift" },
+  { frame: 1610, x: 2440, y: 5540, scale: 1.05, rotZ: -2,  mode: "whip" },
 
-  // Station 3C: Feed 3 Pantun (foto4 -> foto7 -> foto2) -> Whip-Pan Left-Down (-1460, +400)
-  { frame: 1624, x: 1460, y: 3545, scale: 1.12, rotZ: -10, rotX: -9,  rotY: 17,  mode: "glide" },
-  { frame: 1642, x: 1460, y: 3555, scale: 0.98, rotZ: -3,  rotX: -4,  rotY: 7,   mode: "glide" },
-  { frame: 1879, x: 1460, y: 3575, scale: 1.04, rotZ: 3,   rotX: 5,   rotY: -11, mode: "whip" },
+  // Z6 (1624..1891): PANTUN SPREAD (foto4, foto7, foto2) -> Whip Left-Down (-1640, +900)
+  { frame: 1624, x: 4145, y: 6500, scale: 1.14, rotZ: -13, mode: "drift" },
+  { frame: 1642, x: 4130, y: 6512, scale: 0.98, rotZ: -3,  mode: "drift" },
+  { frame: 1877, x: 4100, y: 6540, scale: 1.05, rotZ: 3,   mode: "whip" },
 
-  // Station 3D: Feed 4 Grand Finale (foto1 + foto5 + foto8 waving!) -> Heroic 3D pull-out
-  { frame: 1891, x: 0,    y: 3945, scale: 1.10, rotZ: 9,   rotX: 9,   rotY: -15, mode: "glide" },
-  { frame: 1916, x: 0,    y: 3960, scale: 0.98, rotZ: 2,   rotX: 4,   rotY: -5,  mode: "glide" },
-  { frame: 2090, x: 0,    y: 3965, scale: 1.00, rotZ: -1,  rotX: 1,   rotY: 4,   mode: "glide" },
-  { frame: 2188, x: -20,  y: 3990, scale: 0.91, rotZ: -3,  rotX: -2,  rotY: 8,   mode: "glide" },
+  // Z7 (1891..2188): GRAND SCRAPBOOK FINALE (foto1, foto5, foto8 + TRACK MATTE "LAGI!") -> Heroic pull-out
+  { frame: 1891, x: 2510, y: 7400, scale: 1.12, rotZ: 11,  mode: "drift" },
+  { frame: 1916, x: 2490, y: 7415, scale: 0.98, rotZ: 2,   mode: "drift" },
+  { frame: 2085, x: 2480, y: 7420, scale: 1.00, rotZ: -1,  mode: "drift" },
+  { frame: 2188, x: 2450, y: 7445, scale: 0.91, rotZ: -3,  mode: "drift" },
 ];

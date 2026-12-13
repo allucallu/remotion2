@@ -9,3 +9,9 @@ out/
 *.webm
 reverensi/
 calon/
+
+# Local-only MV presets (never pushed to GitHub)
+src/local-presets/*
+!src/local-presets/.gitkeep
+public/local-presets/*
+!public/local-presets/.gitkeep

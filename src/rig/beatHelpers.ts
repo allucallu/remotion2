@@ -51,7 +51,7 @@ function findLatestBeat(
         });
 
   return {
-    energy: attack * Math.min(1, 0.32 + beat.strength * 0.75),
+    energy: attack * Math.min(1, 0.32 + beat.strength * 0.76),
     strength: beat.strength,
     framesSince: dt,
     beatIndex: latestIdx,
@@ -71,10 +71,10 @@ export function getSnarePulse(frame: number): BeatPulseResult & {
 }
 
 /**
- * Beat-Punch Recoil (scale 1.0 -> 1.13 in 2 frames, crisp damped settle)
- * synced to Station 3 Social Feed photo drops & like-heart bursts.
+ * Act 2 Pantun Beat-Punch Recoil (scale 1.0 -> 1.14 in 2 frames, crisp settle)
+ * synced to kicks on torn-paper photo spreads.
  */
-export function getFeedRecoilScale(
+export function getScrapbookRecoilScale(
   frame: number,
   hitFrames: number[]
 ): number {
@@ -92,23 +92,23 @@ export function getFeedRecoilScale(
           : interpolate(dt, [2, 16], [1, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
-              easing: Easing.bezier(0.14, 0.88, 0.24, 1),
+              easing: Easing.bezier(0.15, 0.88, 0.26, 1),
             });
       if (env > maxBoost) maxBoost = env;
     }
   }
-  return 1 + maxBoost * 0.13;
+  return 1 + maxBoost * 0.14;
 }
 
 /**
- * Brief 3-5 frame Micro-RGB burst strictly on Station 3 drop & whip-pan peaks.
+ * Subtle brief micro-RGB split strictly on Act 2 heavy whip-pans & drop kicks (3-5 frames).
  */
 export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
   const peaks: Array<{ peak: number; halfWidth: number; weight: number }> = [
-    { peak: 1111, halfWidth: 4, weight: 0.95 },
-    { peak: 1312, halfWidth: 3, weight: 0.7 },
-    { peak: 1606, halfWidth: 4, weight: 0.8 },
-    { peak: 1836, halfWidth: 3, weight: 0.75 },
+    { peak: 1111, halfWidth: 4, weight: 0.9 },
+    { peak: 1312, halfWidth: 3, weight: 0.65 },
+    { peak: 1606, halfWidth: 4, weight: 0.78 },
+    { peak: 1836, halfWidth: 3, weight: 0.72 },
     { peak: 2130, halfWidth: 4, weight: 0.85 },
   ];
 
@@ -126,8 +126,8 @@ export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
     }
   }
 
-  if (velocitySpeed > 105) {
-    const velBurst = Math.min(0.6, (velocitySpeed - 105) / 190);
+  if (velocitySpeed > 110) {
+    const velBurst = Math.min(0.55, (velocitySpeed - 110) / 210);
     if (velBurst > burst) burst = velBurst;
   }
 
@@ -135,7 +135,7 @@ export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
 }
 
 /**
- * Controlled Beat-Drop Recoil Shake strictly on Station 3 main drops (wrapped in MotionTile 3x3).
+ * Controlled tactile drop shake strictly on Act 2 kicks (wrapped in MotionTile 3x3).
  */
 export function getDropRecoilShake(frame: number): {
   x: number;
@@ -143,11 +143,11 @@ export function getDropRecoilShake(frame: number): {
   rotZ: number;
 } {
   const impacts = [
-    { start: 1110, dur: 12, amp: 8 },
+    { start: 1110, dur: 12, amp: 8.5 },
     { start: 1312, dur: 9, amp: 5.5 },
     { start: 1606, dur: 10, amp: 6.5 },
     { start: 1836, dur: 9, amp: 5.5 },
-    { start: 2130, dur: 11, amp: 6.5 },
+    { start: 2130, dur: 11, amp: 7.0 },
   ];
 
   let x = 0;
@@ -162,9 +162,9 @@ export function getDropRecoilShake(frame: number): {
         extrapolateRight: "clamp",
         easing: Easing.bezier(0.16, 1, 0.3, 1),
       });
-      x += Math.sin(dt * 1.9 + ev.start) * ev.amp * decay;
-      y += Math.cos(dt * 2.2 + ev.start * 0.5) * ev.amp * 0.65 * decay;
-      rotZ += Math.sin(dt * 2.0 + ev.start) * 0.85 * decay;
+      x += Math.sin(dt * 2.0 + ev.start) * ev.amp * decay;
+      y += Math.cos(dt * 2.3 + ev.start * 0.5) * ev.amp * 0.68 * decay;
+      rotZ += Math.sin(dt * 2.1 + ev.start) * 0.9 * decay;
     }
   }
 

@@ -1,19 +1,21 @@
 import React from "react";
 import { Composition } from "remotion";
-import { SoftSocialUIV2 } from "./SoftSocialUIV2";
+import { PastelScrapbookZineMV } from "./PastelScrapbookZineMV";
 import { VIDEO_CONFIG } from "./presets/mvConfig";
+import { LocalPresetsFolder } from "./loadLocalPresets";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
         id={VIDEO_CONFIG.id}
-        component={SoftSocialUIV2}
+        component={PastelScrapbookZineMV}
         durationInFrames={VIDEO_CONFIG.durationInFrames}
         fps={VIDEO_CONFIG.fps}
         width={VIDEO_CONFIG.width}
         height={VIDEO_CONFIG.height}
       />
+      <LocalPresetsFolder />
     </>
   );
 };
