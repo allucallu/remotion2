@@ -37,21 +37,22 @@ function findLatestBeat(
       beatIndex: latestIdx,
     };
   }
+  // Sharp 3-frame attack, elastic exponential settle
   const attack =
-    dt < 2
-      ? interpolate(dt, [0, 2], [0.45, 1], {
+    dt < 3
+      ? interpolate(dt, [0, 3], [0.42, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
           easing: Easing.bezier(0.16, 1, 0.3, 1),
         })
-      : interpolate(dt, [2, windowFrames], [1, 0], {
+      : interpolate(dt, [3, windowFrames], [1, 0], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
-          easing: Easing.bezier(0.16, 0.88, 0.28, 1),
+          easing: Easing.bezier(0.14, 0.88, 0.24, 1),
         });
 
   return {
-    energy: attack * Math.min(1, 0.35 + beat.strength * 0.78),
+    energy: attack * Math.min(1, 0.42 + beat.strength * 0.72),
     strength: beat.strength,
     framesSince: dt,
     beatIndex: latestIdx,
@@ -59,77 +60,101 @@ function findLatestBeat(
 }
 
 export function getKickPulse(frame: number): BeatPulseResult {
-  return findLatestBeat(frame, KICKS, 15);
+  return findLatestBeat(frame, KICKS, 16);
 }
 
 export function getSnarePulse(frame: number): BeatPulseResult & {
   signedDirection: number;
 } {
-  const res = findLatestBeat(frame, SNARES, 13);
+  const res = findLatestBeat(frame, SNARES, 14);
   const signedDirection = res.beatIndex % 2 === 0 ? 1 : -1;
   return { ...res, signedDirection };
 }
 
 /**
- * Act 3 Chorus 132.51 BPM kick hits for 1:1 Velocity Showcase & beat-punch recoil (1.0 -> 1.16)
+ * Babak 3 Soft Velocity / JJ Kick Hits (132.51 BPM):
+ * Every hit drives a photo cut + scale 1.0 -> 1.22 beat-punch recoil + 3D swing!
  */
-export const ACT3_KICK_HITS = [
-  1916, 1937, 1995, 2033, 2114, 2142, 2231, 2265, 2319, 2365,
+export const VELOCITY_KICK_HITS = [
+  1916, 1962, 1995, 2033, 2078, 2114, 2142, 2188, 2231, 2265, 2319, 2365,
 ];
 
-export function getChorusPunchScale(frame: number): number {
+export function getVelocityDropPunch(frame: number): number {
   let maxBoost = 0;
-  for (const cf of ACT3_KICK_HITS) {
+  for (const cf of VELOCITY_KICK_HITS) {
     const dt = frame - cf;
-    if (dt >= 0 && dt <= 15) {
+    if (dt >= 0 && dt <= 16) {
       const env =
-        dt < 2
-          ? interpolate(dt, [0, 2], [0.45, 1], {
+        dt < 3
+          ? interpolate(dt, [0, 3], [0.45, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
               easing: Easing.bezier(0.16, 1, 0.3, 1),
             })
-          : interpolate(dt, [2, 15], [1, 0], {
+          : interpolate(dt, [3, 16], [1, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
-              easing: Easing.bezier(0.12, 0.88, 0.24, 1),
+              easing: Easing.bezier(0.14, 0.88, 0.24, 1),
             });
       if (env > maxBoost) maxBoost = env;
     }
   }
-  return 1 + maxBoost * 0.16;
+  return 1 + maxBoost * 0.22;
 }
 
 /**
- * Subtle Micro-RGB Split (2px-4px, strictly 4 frames) on peak chorus kicks & whip transitions.
+ * Dreamy White-Peach Flash Bloom (3-5 frames) strictly at Whip-Pan & Zoom-Through peaks.
  */
-export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
-  const peaks: Array<{ peak: number; halfWidth: number; weight: number }> = [
-    { peak: 864, halfWidth: 3, weight: 0.65 },
-    { peak: 1476, halfWidth: 3, weight: 0.65 },
-    { peak: 1917, halfWidth: 4, weight: 1.0 },
-    { peak: 2033, halfWidth: 4, weight: 0.95 },
-    { peak: 2142, halfWidth: 3, weight: 0.85 },
-    { peak: 2265, halfWidth: 4, weight: 0.95 },
-    { peak: 2319, halfWidth: 4, weight: 1.0 },
-  ];
+const FLASH_BLOOM_PEAKS = [
+  { peak: 155, half: 5, intensity: 0.92 },
+  { peak: 355, half: 4, intensity: 0.78 },
+  { peak: 585, half: 4, intensity: 0.78 },
+  { peak: 783, half: 4, intensity: 0.78 },
+  { peak: 1018, half: 5, intensity: 0.95 },
+  { peak: 1238, half: 5, intensity: 0.92 },
+  { peak: 1443, half: 4, intensity: 0.82 },
+  { peak: 1662, half: 5, intensity: 0.92 },
+  { peak: 1916, half: 6, intensity: 1.0 },
+  { peak: 2114, half: 4, intensity: 0.72 },
+  { peak: 2319, half: 4, intensity: 0.78 },
+];
 
-  let burst = 0;
-  for (const ev of peaks) {
+export function getFlashBloomIntensity(frame: number): number {
+  let peakVal = 0;
+  for (const ev of FLASH_BLOOM_PEAKS) {
     const dist = Math.abs(frame - ev.peak);
-    if (dist <= ev.halfWidth) {
-      const val =
-        interpolate(dist, [0, ev.halfWidth], [1, 0], {
+    if (dist <= ev.half) {
+      const v =
+        interpolate(dist, [0, ev.half], [1, 0], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
           easing: Easing.bezier(0.22, 1, 0.36, 1),
-        }) * ev.weight;
+        }) * ev.intensity;
+      if (v > peakVal) peakVal = v;
+    }
+  }
+  return peakVal;
+}
+
+/**
+ * Micro-RGB Split (3px-5px, strictly 4 frames) on chorus kick impacts & fast whip peaks.
+ */
+export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
+  let burst = 0;
+  for (const cf of VELOCITY_KICK_HITS) {
+    const dist = Math.abs(frame - cf);
+    if (dist <= 4) {
+      const val = interpolate(dist, [0, 4], [1, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.bezier(0.2, 1, 0.36, 1),
+      });
       if (val > burst) burst = val;
     }
   }
 
-  if (velocitySpeed > 110) {
-    const velBurst = Math.min(0.6, (velocitySpeed - 110) / 190);
+  if (velocitySpeed > 95) {
+    const velBurst = Math.min(0.85, (velocitySpeed - 95) / 160);
     if (velBurst > burst) burst = velBurst;
   }
 
@@ -137,36 +162,32 @@ export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
 }
 
 /**
- * Controlled Editorial Beat-Drop Impact Shake strictly on Chorus peaks (wrapped in MotionTile 3x3).
+ * Babak 3 Velocity / JJ Dynamic 3D Shake & Swing (wrapped in MotionTile 3x3 mirrored).
  */
-export function getCinemaShake(frame: number): {
+export function getVelocityShake(frame: number): {
   x: number;
   y: number;
   rotZ: number;
 } {
-  const impacts = [
-    { start: 1916, dur: 11, amp: 10 },
-    { start: 2033, dur: 11, amp: 11 },
-    { start: 2142, dur: 9, amp: 8 },
-    { start: 2265, dur: 10, amp: 10 },
-    { start: 2319, dur: 12, amp: 12 },
-  ];
+  if (frame < 1916) return { x: 0, y: 0, rotZ: 0 };
 
   let x = 0;
   let y = 0;
   let rotZ = 0;
 
-  for (const ev of impacts) {
-    const dt = frame - ev.start;
-    if (dt >= 0 && dt <= ev.dur) {
-      const decay = interpolate(dt, [0, ev.dur], [1, 0], {
+  for (let i = 0; i < VELOCITY_KICK_HITS.length; i++) {
+    const start = VELOCITY_KICK_HITS[i];
+    const dt = frame - start;
+    if (dt >= 0 && dt <= 14) {
+      const decay = interpolate(dt, [0, 14], [1, 0], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
         easing: Easing.bezier(0.16, 1, 0.3, 1),
       });
-      x += Math.sin(dt * 2.1 + ev.start) * ev.amp * decay;
-      y += Math.cos(dt * 2.5 + ev.start * 0.5) * ev.amp * 0.7 * decay;
-      rotZ += Math.sin(dt * 2.2 + ev.start) * 1.15 * decay;
+      const dir = i % 2 === 0 ? 1 : -1;
+      x += Math.sin(dt * 2.1 + i) * 16 * decay;
+      y += Math.cos(dt * 2.4 + i) * 12 * decay;
+      rotZ += dir * 3.8 * decay;
     }
   }
 

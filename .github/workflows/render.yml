@@ -14,11 +14,11 @@ on:
       composition:
         description: "Remotion composition ID to render"
         required: false
-        default: "PorcelainEditorialMV"
+        default: "Iridescent3DMV"
       output_name:
         description: "Output MP4 filename (without path)"
         required: false
-        default: "porcelain-editorial-mv.mp4"
+        default: "iridescent-3d-mv.mp4"
 
 concurrency:
   group: render-${{ github.ref }}
@@ -59,8 +59,8 @@ jobs:
 
       - name: Render MP4 video
         env:
-          COMPOSITION_ID: ${{ github.event.inputs.composition || 'PorcelainEditorialMV' }}
-          OUTPUT_FILE: ${{ github.event.inputs.output_name || 'porcelain-editorial-mv.mp4' }}
+          COMPOSITION_ID: ${{ github.event.inputs.composition || 'Iridescent3DMV' }}
+          OUTPUT_FILE: ${{ github.event.inputs.output_name || 'iridescent-3d-mv.mp4' }}
         run: |
           mkdir -p out
           npx remotion render "$COMPOSITION_ID" "out/$OUTPUT_FILE" --codec=h264 --crf=18 --pixel-format=yuv420p --concurrency=4

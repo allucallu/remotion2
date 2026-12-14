@@ -2,10 +2,10 @@ import React from "react";
 import { interpolate } from "remotion";
 import { CamWaypoint, EASINGS, SAFE_CENTER } from "../presets/mvConfig";
 import {
-  getChorusPunchScale,
-  getCinemaShake,
   getKickPulse,
   getSnarePulse,
+  getVelocityDropPunch,
+  getVelocityShake,
 } from "./beatHelpers";
 
 export interface SampledCamera {
@@ -75,6 +75,11 @@ export interface CameraFrameState {
   velocitySpeed: number;
 }
 
+/**
+ * Computes real per-frame Alight Motion directional motion blur (up to 26px)
+ * from linear pan velocity, Z-zoom speed, and 3D orbit angular speed,
+ * plus 132.51 BPM Beat-Punch Recoil (1.0 -> 1.20 in Acts 1-2, 1.0 -> 1.22 in Act 3).
+ */
 export function cameraVelocityBlur(
   frame: number,
   wps: CamWaypoint[]
@@ -85,36 +90,39 @@ export function cameraVelocityBlur(
   const dx = Math.abs(baseCurr.x - basePrev.x);
   const dy = Math.abs(baseCurr.y - basePrev.y);
   const dScale = Math.abs(baseCurr.scale - basePrev.scale);
-  const dRot = Math.abs(baseCurr.rotZ - basePrev.rotZ);
+  const dRot = Math.abs(baseCurr.rotZ - basePrev.rotZ) + Math.abs(baseCurr.rotY - basePrev.rotY) * 0.6;
 
-  const radialZoomBlur = dScale > 0.035 ? Math.min(18, (dScale - 0.035) * 62) : 0;
-  const rotBlur = dRot > 1.8 ? Math.min(9, (dRot - 1.8) * 1.3) : 0;
+  const radialZoomBlur = dScale > 0.03 ? Math.min(22, (dScale - 0.03) * 58) : 0;
+  const rotBlur = dRot > 1.8 ? Math.min(10, (dRot - 1.8) * 1.4) : 0;
 
   const blurX = Math.min(
     26,
-    (dx > 5 ? (dx - 5) * 0.27 : 0) + radialZoomBlur + rotBlur * 0.45
+    (dx > 4 ? (dx - 4) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.5
   );
   const blurY = Math.min(
     26,
-    (dy > 5 ? (dy - 5) * 0.27 : 0) + radialZoomBlur + rotBlur * 0.45
+    (dy > 4 ? (dy - 4) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.5
   );
 
   const kick = getKickPulse(frame);
   const snare = getSnarePulse(frame);
-  const shake = getCinemaShake(frame);
-  const chorusPunch = frame >= 1916 ? getChorusPunchScale(frame) : 1;
+  const shake = getVelocityShake(frame);
+  const isAct3 = frame >= 1916;
 
-  const isChorus = frame >= 1916;
-  const kickGain = isChorus ? 0.03 : 0.035;
-  const zoomDamp = baseCurr.scale > 1.9 ? 0.14 : 1.0;
+  // Dampen extra kick bounce during 4.2x zoom-throughs so portal remains crisp
+  const zoomDamp = baseCurr.scale > 1.75 ? 0.12 : 1.0;
 
-  const scaleWithBeat =
-    baseCurr.scale *
-    (1 + kick.energy * kickGain * zoomDamp) *
-    (1 + (chorusPunch - 1) * zoomDamp);
+  // Acts 1-2: lively kick recoil up to ~1.12x on stage (+ extra on hero cards for 1.20x total feel)
+  // Act 3: full Velocity Drop punch handled inside showcase + subtle camera pulse
+  const act12KickPunch = isAct3 ? 1 : 1 + kick.energy * 0.085 * zoomDamp;
+  const act3CamPunch = isAct3
+    ? 1 + (getVelocityDropPunch(frame) - 1) * 0.34 * zoomDamp
+    : 1;
+
+  const scaleWithBeat = baseCurr.scale * act12KickPunch * act3CamPunch;
   const rotZWithBeat =
     baseCurr.rotZ +
-    snare.energy * snare.signedDirection * (isChorus ? 1.8 : 0.85) +
+    snare.energy * snare.signedDirection * (isAct3 ? 2.4 : 1.35) +
     shake.rotZ;
 
   return {
@@ -127,7 +135,7 @@ export function cameraVelocityBlur(
     },
     blurX: Number(blurX.toFixed(2)),
     blurY: Number(blurY.toFixed(2)),
-    velocitySpeed: Math.hypot(dx, dy) + dScale * 220,
+    velocitySpeed: Math.hypot(dx, dy) + dScale * 240,
   };
 }
 
@@ -138,6 +146,12 @@ export interface WorldCameraProps {
   fgLayer: React.ReactNode;
 }
 
+/**
+ * True 3-Layer Depth Sandwich 3D Stage (perspective: 850px):
+ * - BG (0.35x parallax, Z-depth plane)
+ * - Mid (1.0x parallax, preserve-3d hero objects, CDs, acrylic cards, lyrics)
+ * - FG (1.8x parallax, optical DOF blur 5px floating glass bokeh & light prisms)
+ */
 export const WorldCamera: React.FC<WorldCameraProps> = ({
   cam,
   bgLayer,
@@ -150,9 +164,9 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
   const bgScale = 0.78 + cam.scale * 0.24;
   const bgTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
-    `rotateX(${(cam.rotX * 0.35).toFixed(2)}deg)`,
-    `rotateY(${(cam.rotY * 0.35).toFixed(2)}deg)`,
-    `rotateZ(${(-cam.rotZ * 0.45).toFixed(2)}deg)`,
+    `rotateX(${(cam.rotX * 0.32).toFixed(2)}deg)`,
+    `rotateY(${(cam.rotY * 0.32).toFixed(2)}deg)`,
+    `rotateZ(${(-cam.rotZ * 0.4).toFixed(2)}deg)`,
     `scale(${bgScale.toFixed(4)})`,
     `translate3d(${(-cam.x * 0.35).toFixed(2)}px, ${(-cam.y * 0.35).toFixed(2)}px, 0px)`,
   ].join(" ");
@@ -166,10 +180,10 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
     `translate3d(${(-cam.x).toFixed(2)}px, ${(-cam.y).toFixed(2)}px, 0px)`,
   ].join(" ");
 
-  const fgScale = 0.54 + cam.scale * 0.48;
+  const fgScale = 0.56 + cam.scale * 0.46;
   const fgTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
-    `rotateZ(${(-cam.rotZ * 1.2).toFixed(2)}deg)`,
+    `rotateZ(${(-cam.rotZ * 1.15).toFixed(2)}deg)`,
     `scale(${fgScale.toFixed(4)})`,
     `translate3d(${(-cam.x * 1.8).toFixed(2)}px, ${(-cam.y * 1.8).toFixed(2)}px, 0px)`,
   ].join(" ");
@@ -179,11 +193,12 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
       style={{
         position: "absolute",
         inset: 0,
-        perspective: 900,
+        perspective: 850,
         perspectiveOrigin: `${cx}px ${cy}px`,
         overflow: "hidden",
       }}
     >
+      {/* LAYER 1: BG Parallax (0.35x) */}
       <div
         style={{
           position: "absolute",
@@ -199,6 +214,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         {bgLayer}
       </div>
 
+      {/* LAYER 2: MID 3D Hero Stage (1.0x, preserve-3d) */}
       <div
         style={{
           position: "absolute",
@@ -214,6 +230,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         {midLayer}
       </div>
 
+      {/* LAYER 3: FG Parallax (1.8x + real optical DOF blur) */}
       <div
         style={{
           position: "absolute",
@@ -223,7 +240,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
           height: 0,
           transformOrigin: "0px 0px",
           transform: fgTransform,
-          filter: "blur(3.6px)",
+          filter: "blur(5px)",
           pointerEvents: "none",
         }}
       >
