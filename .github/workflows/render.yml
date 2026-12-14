@@ -1,32 +1,28 @@
-name: Render Velvet Cinema Split-Panel MV
+name: Render Remotion Video
 
 on:
   push:
     branches:
       - main
+      - master
     paths-ignore:
-      - "**/*.md"
+      - "**.md"
       - "qa_stills/**"
       - "qa_output/**"
   workflow_dispatch:
     inputs:
-      crf:
-        description: "H.264 CRF quality (lower = sharper, 16-20 recommended)"
+      composition:
+        description: "Remotion composition ID to render"
         required: false
-        default: "16"
-        type: string
-      concurrency:
-        description: "Remotion render concurrency (e.g. 50% or 75%)"
+        default: "PorcelainEditorialMV"
+      output_name:
+        description: "Output MP4 filename (without path)"
         required: false
-        default: "75%"
-        type: string
+        default: "porcelain-editorial-mv.mp4"
 
 concurrency:
-  group: render-mv-${{ github.ref }}
+  group: render-${{ github.ref }}
   cancel-in-progress: true
-
-permissions:
-  contents: read
 
 jobs:
   render:
@@ -37,56 +33,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
+          node-version: "20"
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify required MV assets exist
+      - name: Verify required audio, beatmap, and photos exist
         run: |
-          if [ ! -f "public/assets/musik.mp3" ]; then
-            echo "ERROR: public/assets/musik.mp3 not found."
-            exit 1
-          fi
-          if [ ! -f "src/presets/beatmap.json" ]; then
-            echo "ERROR: src/presets/beatmap.json not found."
-            exit 1
-          fi
+          test -f public/assets/musik.mp3 || (echo "Missing public/assets/musik.mp3" && exit 1)
+          test -f src/presets/beatmap.json || (echo "Missing src/presets/beatmap.json" && exit 1)
+          ls public/assets/photos/*.jpg >/dev/null 2>&1 || (echo "Missing photos in public/assets/photos/" && exit 1)
 
-      - name: Cache Remotion Chrome Headless Shell
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Cache Chromium headless shell
         uses: actions/cache@v4
         with:
           path: node_modules/.remotion
           key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Ensure Remotion browser binary
-        run: npx remotion browser ensure
-
-      - name: TypeScript typecheck
-        run: npx tsc --noEmit
-
-      - name: Render VelvetCinemaMV (1080x1920, 60fps)
+      - name: Render MP4 video
         env:
-          CRF_VAL: ${{ inputs.crf || '16' }}
-          CONCURRENCY_VAL: ${{ inputs.concurrency || '75%' }}
+          COMPOSITION_ID: ${{ github.event.inputs.composition || 'PorcelainEditorialMV' }}
+          OUTPUT_FILE: ${{ github.event.inputs.output_name || 'porcelain-editorial-mv.mp4' }}
         run: |
           mkdir -p out
-          OUT_FILE="out/velvet-cinema-mv.mp4"
-          npx remotion render src/index.ts VelvetCinemaMV "${OUT_FILE}" \
-            --codec=h264 \
-            --crf="${CRF_VAL}" \
-            --pixel-format=yuv420p \
-            --concurrency="${CONCURRENCY_VAL}" \
-            --overwrite
+          npx remotion render "$COMPOSITION_ID" "out/$OUTPUT_FILE" --codec=h264 --crf=18 --pixel-format=yuv420p --concurrency=4
 
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: velvet-cinema-mv-${{ github.run_number }}
-          path: out/velvet-cinema-mv.mp4
+          name: rendered-mv-${{ github.run_number }}
+          path: out/*.mp4
           retention-days: 14
-          if-no-files-found: error

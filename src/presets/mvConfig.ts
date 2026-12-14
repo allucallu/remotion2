@@ -1,33 +1,7 @@
-import { Easing } from "remotion";
 import { loadFont as loadBarlowCondensed } from "@remotion/google-fonts/BarlowCondensed";
 import { loadFont as loadInstrumentSerif } from "@remotion/google-fonts/InstrumentSerif";
+import { Easing } from "remotion";
 import beatmapRaw from "./beatmap.json";
-
-// 2 Pure Editorial-Cinema Fonts (ZERO script/handwritten, ZERO old fonts)
-const barlowLoaded = loadBarlowCondensed("normal", {
-  weights: ["800", "900"],
-  subsets: ["latin"],
-});
-
-const instrumentLoaded = loadInstrumentSerif("italic", {
-  weights: ["400"],
-  subsets: ["latin"],
-});
-
-export const FONTS = {
-  architect: barlowLoaded.fontFamily, // Architectural Black 900 display & Z-tunnels
-  romance: instrumentLoaded.fontFamily, // Delicate high-fashion italic serif contrast
-} as const;
-
-// "Velvet Dusk Cinema" Palette — Dark Romantic Soft-Brutal (Luminance >= 20 so zero false edgeVoid!)
-export const PALETTE = {
-  velvetPlum: "#16121C",      // Primary dark velvet plum-charcoal canvas
-  deepAubergine: "#221A2C",   // Secondary deep aubergine stage tone
-  champagne: "#F5E6D3",       // Warm champagne cream primary ink & Act 3 bright floor
-  dustyRose: "#E898A8",       // Velvet dusty rose accent & inversion panels
-  periwinkleMist: "#A9B8F8",  // Soft periwinkle mist emotional accent
-  velvetMid: "#30243D",       // Architectural subtle hairline / panel contrast
-} as const;
 
 export interface BeatEntry {
   sec: number;
@@ -45,34 +19,187 @@ export interface BeatmapData {
     bpm: number;
     beatIntervalSec: number;
   };
-  drops: Array<{ sec: number; frame: number; energyJump: number }>;
   beats: BeatEntry[];
+  drops: Array<{ sec: number; frame: number; energyRatio: number }>;
+  lyrics: Array<{
+    text: string;
+    startSec: number;
+    endSec: number;
+    startFrame: number;
+    endFrame: number;
+  }>;
 }
 
-export const BEATMAP: BeatmapData = beatmapRaw as BeatmapData;
+export const BEATMAP = beatmapRaw as unknown as BeatmapData;
 
-export const VIDEO_CONFIG = {
-  id: "VelvetCinemaMV",
-  width: 1080,
-  height: 1920,
-  fps: BEATMAP.meta.fps,
-  durationInFrames: BEATMAP.meta.durationInFrames, // 2403 frames (40.046s @ 60fps)
-  audioSrc: "assets/musik.mp3",
+const barlowFont = loadBarlowCondensed("normal", {
+  weights: ["800", "900"],
+  subsets: ["latin"],
+});
+
+const instrumentFont = loadInstrumentSerif("italic", {
+  weights: ["400"],
+  subsets: ["latin"],
+});
+
+export const FONTS = {
+  architect: barlowFont.fontFamily,
+  romance: instrumentFont.fontFamily,
 } as const;
 
-// Geometric center of TikTok/Reels 9:16 safe zone (6%..88% X, 10%..82% Y)
+/**
+ * Soft Luxury Porcelain & Silk Rose Palette (100% Bright & Warm, NO dark mode)
+ */
+export const PALETTE = {
+  porcelain: "#F7F4F1",
+  porcelainPure: "#FCFBF9",
+  silkSand: "#EAE0D5",
+  dustyRose: "#ECC3CC",
+  dustyRoseDeep: "#C97C8E",
+  periwinkleMist: "#D6DFF2",
+  periwinkleDeep: "#7E93C4",
+  mochaPlum: "#33282E",
+  mochaSoft: "#6D5B65",
+} as const;
+
+export const VIDEO_CONFIG = {
+  id: "PorcelainEditorialMV",
+  width: 1080,
+  height: 1920,
+  fps: BEATMAP.meta.fps, // 60
+  durationInFrames: BEATMAP.meta.durationInFrames, // 2403
+  audioPath: "assets/musik.mp3",
+} as const;
+
+/**
+ * TikTok / Reels 9:16 Safe Zone Center:
+ * Top 10% (192px), Right 12% (130px -> x <= 950px), Bottom 18% (346px -> y <= 1574px)
+ */
 export const SAFE_CENTER = {
-  x: 507,
-  y: 870,
+  x: 496,
+  y: 896,
 } as const;
 
 export const EASINGS = {
-  whip: Easing.bezier(0.85, 0, 0.15, 1),   // Razor-sharp cinema whip S-curve
-  whipHard: Easing.bezier(0.9, 0, 0.1, 1),
-  punchIn: Easing.bezier(0.16, 1, 0.3, 1), // Instant beat impact + silky brake
-  snapOut: Easing.bezier(0.22, 1, 0.36, 1),
-  drift: Easing.bezier(0.32, 0.04, 0.68, 0.96),
+  whip: Easing.bezier(0.85, 0, 0.15, 1),
+  punchIn: Easing.bezier(0.16, 1, 0.3, 1),
+  drift: Easing.bezier(0.37, 0, 0.63, 1),
 } as const;
+
+/**
+ * Individually inspected 1:1 face framing for all 8 local photos in public/assets/photos/
+ * Every photo uses aspectRatio: '1 / 1', overflow: 'hidden', objectFit: 'cover'
+ * plus individual focalPoint (objectPosition), cropZoom, and fine shiftX/shiftY.
+ */
+export interface EditorialPhotoItem {
+  id: string;
+  src: string;
+  focalPoint: string;
+  cropZoom: number;
+  shiftX?: number;
+  shiftY?: number;
+  toneBg: string;
+}
+
+export const PHOTOS: Record<string, EditorialPhotoItem> = {
+  p1: {
+    id: "p1",
+    src: "assets/photos/foto1.jpg",
+    focalPoint: "50% 18%",
+    cropZoom: 1.08,
+    shiftX: 0,
+    shiftY: 0,
+    toneBg: PALETTE.silkSand,
+  },
+  p2: {
+    id: "p2",
+    src: "assets/photos/foto2.jpg",
+    focalPoint: "59% 16%",
+    cropZoom: 1.28,
+    shiftX: -7,
+    shiftY: 2,
+    toneBg: PALETTE.dustyRose,
+  },
+  p3: {
+    id: "p3",
+    src: "assets/photos/foto3.jpg",
+    focalPoint: "50% 10%",
+    cropZoom: 1.05,
+    shiftX: 0,
+    shiftY: 0,
+    toneBg: PALETTE.periwinkleMist,
+  },
+  p4: {
+    id: "p4",
+    src: "assets/photos/foto4.jpg",
+    focalPoint: "48% 20%",
+    cropZoom: 1.08,
+    shiftX: 2,
+    shiftY: 0,
+    toneBg: PALETTE.silkSand,
+  },
+  p5: {
+    id: "p5",
+    src: "assets/photos/foto5.jpg",
+    focalPoint: "54% 4%",
+    cropZoom: 1.12,
+    shiftX: -3,
+    shiftY: 1,
+    toneBg: PALETTE.dustyRose,
+  },
+  p6: {
+    id: "p6",
+    src: "assets/photos/foto6.jpg",
+    focalPoint: "50% 32%",
+    cropZoom: 1.14,
+    shiftX: 0,
+    shiftY: 0,
+    toneBg: PALETTE.periwinkleMist,
+  },
+  p7: {
+    id: "p7",
+    src: "assets/photos/foto7.jpg",
+    focalPoint: "52% 4%",
+    cropZoom: 1.1,
+    shiftX: -2,
+    shiftY: 0,
+    toneBg: PALETTE.silkSand,
+  },
+  p8: {
+    id: "p8",
+    src: "assets/photos/foto8.jpg",
+    focalPoint: "48% 2%",
+    cropZoom: 1.12,
+    shiftX: 2,
+    shiftY: 2,
+    toneBg: PALETTE.dustyRose,
+  },
+};
+
+export interface EditorialStation {
+  id: string;
+  x: number;
+  y: number;
+  rotZ: number;
+  act: 1 | 2 | 3;
+}
+
+export const STATIONS: EditorialStation[] = [
+  { id: "e0_intro", x: 0, y: 0, rotZ: 0, act: 1 },
+  { id: "e1_makeup", x: 1380, y: -260, rotZ: -5, act: 1 },
+  { id: "e2_lipstik", x: 2660, y: 460, rotZ: 5, act: 1 },
+  { id: "e3_lembut", x: 1340, y: 1220, rotZ: -4, act: 1 },
+  { id: "e4_puja", x: -160, y: 1780, rotZ: 4, act: 1 },
+  { id: "e5_peduli", x: 1440, y: 2820, rotZ: -5, act: 2 },
+  { id: "e6_langit", x: 2880, y: 2360, rotZ: 5, act: 2 },
+  { id: "e7_mencuri", x: 2880, y: 3820, rotZ: -4, act: 2 },
+  { id: "e8_rinduku", x: 1380, y: 4620, rotZ: 3, act: 2 },
+  { id: "e9_cantik", x: 1380, y: 6040, rotZ: -3, act: 3 },
+  { id: "e10_segalanya", x: 2840, y: 6460, rotZ: 3, act: 3 },
+];
+
+export const STATION_BY_ID: Record<string, EditorialStation> =
+  Object.fromEntries(STATIONS.map((s) => [s.id, s]));
 
 export interface CamWaypoint {
   frame: number;
@@ -85,92 +212,66 @@ export interface CamWaypoint {
   mode?: "whip" | "drift";
 }
 
-export interface WorldStation {
-  id: string;
-  x: number;
-  y: number;
-  enterFrame: number;
-  exitFrame: number;
-  angleDeg: number;
-}
-
 /**
- * 10 Architectural Cinema Stations spanning a vast dark Velvet World Space (~4800 x 6800 px):
- * - Act 1 (00:00 - 17:00): C0..C3 (Split-Curtain & Slit-Mask Tracking Snap)
- * - Act 2 (17:00 - 31:85): C4..C7 (3D Z-Tunnel Echoes & Venetian Blind Slices)
- * - Act 3 (31:85 - 40:05): C8..C9 (Hard Color-Inversion Chorus Explosion & Dual Marquee)
- */
-export const WORLD_STATIONS: WorldStation[] = [
-  // ACT 1: Intro + Verse 2 (00:00 - 17:00)
-  { id: "c0_makeup",     x: 0,     y: 0,     enterFrame: 0,    exitFrame: 362,  angleDeg: 0 },
-  { id: "c1_lipstik",    x: 1380,  y: -320,  enterFrame: 362,  exitFrame: 592,  angleDeg: 0 },
-  { id: "c2_lembut",     x: 1380,  y: 1120,  enterFrame: 592,  exitFrame: 790,  angleDeg: 0 },
-  { id: "c3_puja",       x: -120,  y: 1580,  enterFrame: 790,  exitFrame: 1020, angleDeg: 0 },
-  // ACT 2: Emotional Pre-Chorus 3D Z-Tunnels & Venetian Slices (17:00 - 31:85)
-  { id: "c4_peduli",     x: 1420,  y: 2640,  enterFrame: 1020, exitFrame: 1238, angleDeg: 0 },
-  { id: "c5_langit",     x: 2860,  y: 2200,  enterFrame: 1238, exitFrame: 1450, angleDeg: 0 },
-  { id: "c6_mencuri",    x: 2860,  y: 3660,  enterFrame: 1450, exitFrame: 1664, angleDeg: 0 },
-  { id: "c7_rinduku",    x: 1380,  y: 4460,  enterFrame: 1664, exitFrame: 1916, angleDeg: 0 },
-  // ACT 3: Hard Color-Inversion Chorus Climax (31:85 - 40:05)
-  { id: "c8_cantik",     x: 0,     y: 5480,  enterFrame: 1916, exitFrame: 2104, angleDeg: 0 },
-  { id: "c9_segalanya",  x: 1480,  y: 6220,  enterFrame: 2104, exitFrame: 2403, angleDeg: 0 },
-];
-
-export const STATION_BY_ID: Record<string, WorldStation> = Object.fromEntries(
-  WORLD_STATIONS.map((s) => [s.id, s])
-);
-
-/**
- * 26-Waypoint Velvet Cinema Camera Choreography (60fps, 2403 frames @ 132.51 BPM):
- * - Real 1300px..1650px whip-pans with Easing.bezier(0.85, 0, 0.15, 1)
- * - Continuous kinetic drift inside every hold (zero static frames > 0.35s!)
- * - Forward Z-Tunnel fly-through zoom surges on "PEDULI" (c4) and "MENCURI" (c6)
- * - Aggressive Portal Zoom-Burst right at f1908..f1924 into bright Champagne/Rose Chorus!
+ * 28 World-Space Camera Waypoints:
+ * - >= 900px-1650px real travel between stations
+ * - Sharp whip-pan Easing.bezier(0.85, 0, 0.15, 1) transitions
+ * - Continuous kinetic drift during lyric reads (zero static frames > 0.35s)
+ * - Z-Axis Zoom-Through (scale 1.0 -> 2.85x) into Act 3 Expanding Slit Portal
  */
 export const CAMERA_WAYPOINTS: CamWaypoint[] = [
-  // C0 (0..362): Intro + "Bukan karena MAKE UP di WAJAHMU" -> Whip Right (+1380, -320)
-  { frame: 0,    x: -50,   y: -30,  scale: 0.90, rotZ: -5,  rotX: 4,   rotY: -6,  mode: "drift" },
-  { frame: 158,  x: 0,     y: 0,    scale: 1.00, rotZ: -1,  rotX: 0,   rotY: 4,   mode: "drift" },
-  { frame: 350,  x: 40,    y: 25,   scale: 1.08, rotZ: 3,   rotX: -2,  rotY: 8,   mode: "whip" },
+  // E0: Intro Curtain Reveal + Photo 1 (f0..f148)
+  { frame: 0, x: 0, y: 160, scale: 1.22, rotZ: -7, rotX: 6, mode: "whip" },
+  { frame: 26, x: 0, y: 0, scale: 1.0, rotZ: -1.5, rotX: 2, mode: "drift" },
+  { frame: 146, x: 55, y: -38, scale: 1.07, rotZ: 2.0, rotX: 0, mode: "whip" },
 
-  // C1 (362..592): "Atau LIPSTIK MERAH itu (di bibirmu)" -> Whip Down (+1440 Y)
-  { frame: 362,  x: 1355,  y: -340, scale: 0.97, rotZ: 10,  rotX: -4,  rotY: 12,  mode: "drift" },
-  { frame: 580,  x: 1405,  y: -295, scale: 1.07, rotZ: 2,   rotX: 3,   rotY: -8,  mode: "whip" },
+  // E1: "Bukan karena MAKE UP di WAJAHMU" + Photo 2 (f160..f352)
+  { frame: 162, x: 1380, y: -260, scale: 0.96, rotZ: -6.5, mode: "drift" },
+  { frame: 256, x: 1380, y: -260, scale: 1.04, rotZ: -3.0, mode: "drift" },
+  { frame: 348, x: 1440, y: -230, scale: 1.12, rotZ: -1.5, mode: "whip" },
 
-  // C2 (592..790): "Lembut HATI tutur KATA" -> Whip Left-Down (-1500, +460)
-  { frame: 592,  x: 1400,  y: 1100, scale: 0.97, rotZ: -10, rotX: 5,   rotY: -12, mode: "drift" },
-  { frame: 778,  x: 1355,  y: 1140, scale: 1.07, rotZ: -2,  rotX: -3,  rotY: 9,   mode: "whip" },
+  // E2: "Atau LIPSTIK MERAH itu" + Photo 3 (f366..f580)
+  { frame: 368, x: 2660, y: 460, scale: 0.96, rotZ: 6.5, mode: "drift" },
+  { frame: 482, x: 2660, y: 460, scale: 1.03, rotZ: 3.5, mode: "drift" },
+  { frame: 578, x: 2610, y: 505, scale: 1.11, rotZ: 2.0, mode: "whip" },
 
-  // C3 (790..1020): "Terciptalah CINTA yang ku PUJA" -> Whip into Act 2 (+1540, +1060)
-  { frame: 790,  x: -95,   y: 1560, scale: 0.96, rotZ: 11,  rotX: -4,  rotY: 12,  mode: "drift" },
-  { frame: 1008, x: -145,  y: 1605, scale: 1.09, rotZ: 2,   rotX: 2,   rotY: -8,  mode: "whip" },
+  // E3: "Lembut HATI tutur KATA" (f596..f778)
+  { frame: 598, x: 1340, y: 1220, scale: 0.98, rotZ: -5.5, mode: "drift" },
+  { frame: 776, x: 1295, y: 1260, scale: 1.1, rotZ: -1.5, mode: "whip" },
 
-  // C4 (1020..1238): ACT 2 Z-TUNNEL #1 "Tak PEDULIIII" — relentless forward tunnel surge!
-  { frame: 1020, x: 1420,  y: 2640, scale: 0.90, rotZ: -8,  rotX: 6,   rotY: -8,  mode: "drift" },
-  { frame: 1226, x: 1420,  y: 2640, scale: 1.24, rotZ: 4,   rotX: -4,  rotY: 8,   mode: "whip" },
+  // E4: "Terciptalah CINTA yang ku PUJA" + Photo 4 (f794..f1008)
+  { frame: 796, x: -160, y: 1780, scale: 0.95, rotZ: 5.5, mode: "drift" },
+  { frame: 912, x: -160, y: 1780, scale: 1.03, rotZ: 2.5, mode: "drift" },
+  { frame: 1006, x: -115, y: 1830, scale: 1.14, rotZ: 0.5, mode: "whip" },
 
-  // C5 (1238..1450): Venetian Slice -> "Langit MENERTAWAKANKU" -> Whip Down (+1460 Y)
-  { frame: 1238, x: 2840,  y: 2180, scale: 0.96, rotZ: 11,  rotX: -5,  rotY: 12,  mode: "drift" },
-  { frame: 1438, x: 2885,  y: 2225, scale: 1.09, rotZ: 2,   rotX: 3,   rotY: -9,  mode: "whip" },
+  // === ACT 2: VENETIAN BLIND PHOTO SLICES & 3D Z-TUNNEL ===
+  // E5: "Tak PEDULI" + Photo 5 Venetian Blind (f1024..f1232)
+  { frame: 1026, x: 1440, y: 2820, scale: 0.95, rotZ: -6.5, rotX: 7, mode: "drift" },
+  { frame: 1206, x: 1440, y: 2820, scale: 1.14, rotZ: -2.0, rotX: 2, mode: "whip" },
+  { frame: 1232, x: 1510, y: 2820, scale: 2.35, rotZ: -10, rotX: 0, mode: "whip" },
 
-  // C6 (1450..1664): ACT 2 Z-TUNNEL #2 "Kau MENCURIIII" — relentless forward tunnel surge!
-  { frame: 1450, x: 2860,  y: 3660, scale: 0.90, rotZ: 9,   rotX: -6,  rotY: 10,  mode: "drift" },
-  { frame: 1652, x: 2860,  y: 3660, scale: 1.25, rotZ: -4,  rotX: 4,   rotY: -8,  mode: "whip" },
+  // E6: "Langit MENERTAWAKANKU" 3D Z-Tunnel (f1248..f1442)
+  { frame: 1250, x: 2880, y: 2360, scale: 0.96, rotZ: 6.5, rotY: -6, mode: "drift" },
+  { frame: 1418, x: 2880, y: 2360, scale: 1.12, rotZ: 2.5, rotY: 4, mode: "whip" },
+  { frame: 1442, x: 2880, y: 2430, scale: 2.3, rotZ: 10, rotY: 0, mode: "whip" },
 
-  // C7 (1664..1916): Venetian Slice -> "HATIKU MIMPIKU semua RINDUKU" -> Anticipation -> Portal Zoom!
-  { frame: 1664, x: 1405,  y: 4440, scale: 0.97, rotZ: -11, rotX: 4,   rotY: -10, mode: "drift" },
-  { frame: 1888, x: 1380,  y: 4460, scale: 1.06, rotZ: -2,  rotX: 0,   rotY: 0,   mode: "whip" },
-  { frame: 1904, x: 1380,  y: 4460, scale: 0.88, rotZ: -9,  rotX: 0,   rotY: 0,   mode: "whip" },
-  { frame: 1915, x: 1380,  y: 4460, scale: 2.60, rotZ: 0,   rotX: 0,   rotY: 0,   mode: "whip" },
+  // E7: "Kau MENCURI" + Photo 6 Venetian Blind (f1458..f1658)
+  { frame: 1460, x: 2880, y: 3820, scale: 0.95, rotZ: -5.5, rotX: -6, mode: "drift" },
+  { frame: 1632, x: 2880, y: 3820, scale: 1.14, rotZ: -1.5, rotX: -1, mode: "whip" },
+  { frame: 1658, x: 2820, y: 3880, scale: 2.28, rotZ: -11, rotX: 0, mode: "whip" },
 
-  // C8 (1916..2104): ACT 3 HARD COLOR-INVERSION CHORUS "Karena kamu CANTIK" -> Whip (+1480, +740)
-  { frame: 1916, x: 0,     y: 5480, scale: 1.22, rotZ: 12,  rotX: -5,  rotY: 12,  mode: "drift" },
-  { frame: 1934, x: 0,     y: 5480, scale: 0.99, rotZ: 3,   rotX: -2,  rotY: 5,   mode: "drift" },
-  { frame: 2092, x: 35,    y: 5505, scale: 1.08, rotZ: -3,  rotX: 3,   rotY: -8,  mode: "whip" },
+  // E8: "HATIKU / MIMPIKU / semua RINDUKU" + Photo 7 -> Z-Zoom Portal (f1674..f1916)
+  { frame: 1676, x: 1380, y: 4620, scale: 0.95, rotZ: 4.5, mode: "drift" },
+  { frame: 1872, x: 1380, y: 4620, scale: 1.12, rotZ: 0.5, mode: "whip" },
+  { frame: 1916, x: 1380, y: 4620, scale: 2.85, rotZ: -12, mode: "whip" },
 
-  // C9 (2104..2403): ACT 3 FINALE "Kan ku BERI SEGALANYA apa yang ku PUNYA" -> Heroic pull-out
-  { frame: 2104, x: 1460,  y: 6200, scale: 1.16, rotZ: -11, rotX: 5,   rotY: -11, mode: "drift" },
-  { frame: 2124, x: 1475,  y: 6212, scale: 0.99, rotZ: -3,  rotX: 2,   rotY: -4,  mode: "drift" },
-  { frame: 2300, x: 1480,  y: 6220, scale: 1.04, rotZ: 1,   rotX: 0,   rotY: 4,   mode: "drift" },
-  { frame: 2403, x: 1510,  y: 6250, scale: 0.93, rotZ: 4,   rotX: -2,  rotY: 8,   mode: "drift" },
+  // === ACT 3: EXPANDING SLIT PORTAL + 1:1 VELOCITY SHOWCASE ===
+  // E9: "Karena kamu CANTIK" + Velocity Showcase (f1922..f2104)
+  { frame: 1924, x: 1380, y: 6040, scale: 0.96, rotZ: -4.5, mode: "drift" },
+  { frame: 2096, x: 1410, y: 6040, scale: 1.07, rotZ: -1.0, mode: "whip" },
+
+  // E10: "Kan ku BERI SEGALANYA apa yang ku PUNYA" + Finale Velocity Showcase (f2114..f2403)
+  { frame: 2116, x: 2840, y: 6460, scale: 0.96, rotZ: 4.5, mode: "drift" },
+  { frame: 2308, x: 2840, y: 6460, scale: 1.05, rotZ: 1.5, mode: "drift" },
+  { frame: 2403, x: 2860, y: 6440, scale: 1.14, rotZ: -1.5, mode: "drift" },
 ];
