@@ -6,27 +6,28 @@ export interface PostProcessProps {
   blurX: number;
   blurY: number;
   rgbBurst: number;
+  isInvertedChorus: boolean;
   children: React.ReactNode;
 }
 
 /**
- * Tactile Paper-Zine Optical Post-Process:
- * - Velocity-driven SVG directional motion blur (0px on holds, sharp streak on whip-pans)
- * - Brief 3-5 frame micro-RGB burst strictly on Act 2 drops & whip peaks
- * - Genuine tactile paper fiber texture via SVG feTurbulence (mix-blend-mode: multiply, opacity 0.21)
+ * Velvet Dusk Cinema Optical Post-Process:
+ * - Velocity-driven directional SVG motion blur (sharp on whip-pans & Z-zooms, 0px on holds)
+ * - Micro-RGB split (3px-5px, strictly 4 frames) on chorus impact peaks
+ * - Soft theatrical warm concert-stage halation glow + subtle 35mm cinema film grain (feTurbulence, opacity 0.12)
  */
 export const PostProcess: React.FC<PostProcessProps> = ({
   frame,
   blurX,
   blurY,
   rgbBurst,
+  isInvertedChorus,
   children,
 }) => {
   const hasBlur = blurX > 0.4 || blurY > 0.4;
   const hasRgb = rgbBurst > 0.1;
-  const rgbShiftPx = Number((rgbBurst * 3.2).toFixed(2));
-  // Subtle slow paper fiber seed shift every 4 frames for authentic stop-motion paper zine feel
-  const fiberSeed = (Math.floor(frame / 4) % 19) + 1;
+  const rgbShiftPx = Number((rgbBurst * 4.5).toFixed(2));
+  const grainSeed = (Math.floor(frame / 2) % 37) + 1;
 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
@@ -37,13 +38,13 @@ export const PostProcess: React.FC<PostProcessProps> = ({
         aria-hidden="true"
       >
         <defs>
-          <filter id="zine-dir-blur" x="-20%" y="-20%" width="140%" height="140%">
+          <filter id="cinema-dir-blur" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur
               in="SourceGraphic"
               stdDeviation={`${blurX} ${blurY}`}
             />
           </filter>
-          <filter id="zine-rgb-split" x="-10%" y="-10%" width="120%" height="120%">
+          <filter id="cinema-rgb-split" x="-10%" y="-10%" width="120%" height="120%">
             <feColorMatrix
               in="SourceGraphic"
               type="matrix"
@@ -60,25 +61,22 @@ export const PostProcess: React.FC<PostProcessProps> = ({
             <feOffset in="cyanOnly" dx={-rgbShiftPx} dy={0} result="cyanShift" />
             <feBlend in="redShift" in2="cyanShift" mode="screen" />
           </filter>
-          <filter id="zine-paper-fibers">
+          <filter id="cinema-film-grain">
             <feTurbulence
               type="fractalNoise"
-              baseFrequency="0.68"
-              numOctaves={3}
-              seed={fiberSeed}
+              baseFrequency="0.86"
+              numOctaves={2}
+              seed={grainSeed}
               stitchTiles="stitch"
             />
-            <feColorMatrix
-              type="matrix"
-              values="0.28 0 0 0 0.70  0 0.26 0 0 0.68  0 0 0.22 0 0.63  0 0 0 1 0"
-            />
+            <feColorMatrix type="saturate" values="0" />
           </filter>
         </defs>
       </svg>
 
       <AbsoluteFill
         style={{
-          filter: hasBlur ? "url(#zine-dir-blur)" : undefined,
+          filter: hasBlur ? "url(#cinema-dir-blur)" : undefined,
         }}
       >
         {children}
@@ -87,9 +85,9 @@ export const PostProcess: React.FC<PostProcessProps> = ({
       {hasRgb && (
         <AbsoluteFill
           style={{
-            opacity: Number((rgbBurst * 0.22).toFixed(3)),
-            mixBlendMode: "multiply",
-            filter: "url(#zine-rgb-split)",
+            opacity: Number((rgbBurst * 0.34).toFixed(3)),
+            mixBlendMode: isInvertedChorus ? "multiply" : "screen",
+            filter: "url(#cinema-rgb-split)",
             pointerEvents: "none",
           }}
         >
@@ -97,16 +95,27 @@ export const PostProcess: React.FC<PostProcessProps> = ({
         </AbsoluteFill>
       )}
 
-      {/* Tactile Warm Paper Fiber Texture (feTurbulence + multiply, opacity 0.21) */}
+      {/* Soft Warm Stage Halation Wash */}
       <AbsoluteFill
         style={{
-          opacity: 0.21,
-          mixBlendMode: "multiply",
+          background: isInvertedChorus
+            ? "radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.34) 0%, transparent 66%)"
+            : "radial-gradient(circle at 50% 38%, rgba(232, 152, 168, 0.14) 0%, rgba(169, 184, 248, 0.06) 44%, transparent 74%)",
+          mixBlendMode: "screen",
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Fine 35mm Cinema Film Grain (feTurbulence, opacity 0.12) */}
+      <AbsoluteFill
+        style={{
+          opacity: 0.12,
+          mixBlendMode: isInvertedChorus ? "multiply" : "overlay",
           pointerEvents: "none",
         }}
       >
         <svg width="100%" height="100%" aria-hidden="true">
-          <rect width="100%" height="100%" filter="url(#zine-paper-fibers)" />
+          <rect width="100%" height="100%" filter="url(#cinema-film-grain)" />
         </svg>
       </AbsoluteFill>
     </AbsoluteFill>

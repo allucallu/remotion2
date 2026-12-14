@@ -1,7 +1,12 @@
 import React from "react";
 import { interpolate } from "remotion";
 import { CamWaypoint, EASINGS, SAFE_CENTER } from "../presets/mvConfig";
-import { getDropRecoilShake, getKickPulse, getSnarePulse } from "./beatHelpers";
+import {
+  getChorusPunchScale,
+  getCinemaShake,
+  getKickPulse,
+  getSnarePulse,
+} from "./beatHelpers";
 
 export interface SampledCamera {
   frame: number;
@@ -82,30 +87,34 @@ export function cameraVelocityBlur(
   const dScale = Math.abs(baseCurr.scale - basePrev.scale);
   const dRot = Math.abs(baseCurr.rotZ - basePrev.rotZ);
 
-  const radialZoomBlur = dScale > 0.04 ? Math.min(18, (dScale - 0.04) * 58) : 0;
-  const rotBlur = dRot > 1.8 ? Math.min(8, (dRot - 1.8) * 1.2) : 0;
+  const radialZoomBlur = dScale > 0.035 ? Math.min(18, (dScale - 0.035) * 62) : 0;
+  const rotBlur = dRot > 1.8 ? Math.min(9, (dRot - 1.8) * 1.3) : 0;
 
   const blurX = Math.min(
     26,
-    (dx > 5 ? (dx - 5) * 0.25 : 0) + radialZoomBlur + rotBlur * 0.4
+    (dx > 5 ? (dx - 5) * 0.27 : 0) + radialZoomBlur + rotBlur * 0.45
   );
   const blurY = Math.min(
     26,
-    (dy > 5 ? (dy - 5) * 0.25 : 0) + radialZoomBlur + rotBlur * 0.4
+    (dy > 5 ? (dy - 5) * 0.27 : 0) + radialZoomBlur + rotBlur * 0.45
   );
 
   const kick = getKickPulse(frame);
   const snare = getSnarePulse(frame);
-  const shake = getDropRecoilShake(frame);
+  const shake = getCinemaShake(frame);
+  const chorusPunch = frame >= 1916 ? getChorusPunchScale(frame) : 1;
 
-  const isAct2 = frame >= 1110;
-  const kickGain = isAct2 ? 0.04 : 0.02;
-  const zoomDamp = baseCurr.scale > 1.6 ? 0.16 : 1.0;
+  const isChorus = frame >= 1916;
+  const kickGain = isChorus ? 0.03 : 0.035;
+  const zoomDamp = baseCurr.scale > 1.9 ? 0.14 : 1.0;
 
-  const scaleWithBeat = baseCurr.scale * (1 + kick.energy * kickGain * zoomDamp);
+  const scaleWithBeat =
+    baseCurr.scale *
+    (1 + kick.energy * kickGain * zoomDamp) *
+    (1 + (chorusPunch - 1) * zoomDamp);
   const rotZWithBeat =
     baseCurr.rotZ +
-    snare.energy * snare.signedDirection * (isAct2 ? 1.1 : 0.55) +
+    snare.energy * snare.signedDirection * (isChorus ? 1.8 : 0.85) +
     shake.rotZ;
 
   return {
@@ -118,7 +127,7 @@ export function cameraVelocityBlur(
     },
     blurX: Number(blurX.toFixed(2)),
     blurY: Number(blurY.toFixed(2)),
-    velocitySpeed: Math.hypot(dx, dy) + dScale * 200,
+    velocitySpeed: Math.hypot(dx, dy) + dScale * 220,
   };
 }
 
@@ -129,13 +138,6 @@ export interface WorldCameraProps {
   fgLayer: React.ReactNode;
 }
 
-/**
- * Archetype D Continuous 6000x8000 px Paper-Zine WorldCamera:
- * - BG Layer (0.35x parallax): Soft pastel watercolor washes & giant serif outline echoes
- * - Mid Layer (1.0x parallax): Physical Warm Ivory paper folds, editorial print details,
- *   continuous Soft Coral marker path (evolvePath), torn-paper 1:1 photos, and lyrics
- * - FG Layer (1.8x parallax + 3.6px DOF blur): Paper stars, coral + marks, confetti dots
- */
 export const WorldCamera: React.FC<WorldCameraProps> = ({
   cam,
   bgLayer,
@@ -145,9 +147,11 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
   const cx = SAFE_CENTER.x;
   const cy = SAFE_CENTER.y;
 
-  const bgScale = 0.8 + cam.scale * 0.22;
+  const bgScale = 0.78 + cam.scale * 0.24;
   const bgTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
+    `rotateX(${(cam.rotX * 0.35).toFixed(2)}deg)`,
+    `rotateY(${(cam.rotY * 0.35).toFixed(2)}deg)`,
     `rotateZ(${(-cam.rotZ * 0.45).toFixed(2)}deg)`,
     `scale(${bgScale.toFixed(4)})`,
     `translate3d(${(-cam.x * 0.35).toFixed(2)}px, ${(-cam.y * 0.35).toFixed(2)}px, 0px)`,
@@ -155,6 +159,8 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
 
   const midTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
+    `rotateX(${cam.rotX.toFixed(2)}deg)`,
+    `rotateY(${cam.rotY.toFixed(2)}deg)`,
     `rotateZ(${(-cam.rotZ).toFixed(2)}deg)`,
     `scale(${cam.scale.toFixed(4)})`,
     `translate3d(${(-cam.x).toFixed(2)}px, ${(-cam.y).toFixed(2)}px, 0px)`,
@@ -173,7 +179,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
       style={{
         position: "absolute",
         inset: 0,
-        perspective: 950,
+        perspective: 900,
         perspectiveOrigin: `${cx}px ${cy}px`,
         overflow: "hidden",
       }}
@@ -201,6 +207,7 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
           width: 0,
           height: 0,
           transformOrigin: "0px 0px",
+          transformStyle: "preserve-3d",
           transform: midTransform,
         }}
       >

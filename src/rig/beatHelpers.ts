@@ -51,7 +51,7 @@ function findLatestBeat(
         });
 
   return {
-    energy: attack * Math.min(1, 0.32 + beat.strength * 0.76),
+    energy: attack * Math.min(1, 0.35 + beat.strength * 0.78),
     strength: beat.strength,
     framesSince: dt,
     beatIndex: latestIdx,
@@ -59,32 +59,31 @@ function findLatestBeat(
 }
 
 export function getKickPulse(frame: number): BeatPulseResult {
-  return findLatestBeat(frame, KICKS, 16);
+  return findLatestBeat(frame, KICKS, 15);
 }
 
 export function getSnarePulse(frame: number): BeatPulseResult & {
   signedDirection: number;
 } {
-  const res = findLatestBeat(frame, SNARES, 14);
+  const res = findLatestBeat(frame, SNARES, 13);
   const signedDirection = res.beatIndex % 2 === 0 ? 1 : -1;
   return { ...res, signedDirection };
 }
 
 /**
- * Act 2 Pantun Beat-Punch Recoil (scale 1.0 -> 1.14 in 2 frames, crisp settle)
- * synced to kicks on torn-paper photo spreads.
+ * Act 3 Chorus Beat-Punch Recoil (scale 1.0 -> 1.18 in 2 frames, exponential settle)
+ * locked directly onto the strongest 132.51 BPM kicks!
  */
-export function getScrapbookRecoilScale(
-  frame: number,
-  hitFrames: number[]
-): number {
+export const ACT3_KICK_HITS = [1916, 1937, 2033, 2142, 2231, 2265, 2319];
+
+export function getChorusPunchScale(frame: number): number {
   let maxBoost = 0;
-  for (const cf of hitFrames) {
+  for (const cf of ACT3_KICK_HITS) {
     const dt = frame - cf;
     if (dt >= 0 && dt <= 16) {
       const env =
         dt < 2
-          ? interpolate(dt, [0, 2], [0.48, 1], {
+          ? interpolate(dt, [0, 2], [0.5, 1], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
               easing: Easing.bezier(0.16, 1, 0.3, 1),
@@ -92,24 +91,26 @@ export function getScrapbookRecoilScale(
           : interpolate(dt, [2, 16], [1, 0], {
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
-              easing: Easing.bezier(0.15, 0.88, 0.26, 1),
+              easing: Easing.bezier(0.12, 0.88, 0.24, 1),
             });
       if (env > maxBoost) maxBoost = env;
     }
   }
-  return 1 + maxBoost * 0.14;
+  return 1 + maxBoost * 0.18;
 }
 
 /**
- * Subtle brief micro-RGB split strictly on Act 2 heavy whip-pans & drop kicks (3-5 frames).
+ * Micro-RGB Split (3px-5px, strictly 4 frames) on chorus impact peaks & whip peaks.
  */
 export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
   const peaks: Array<{ peak: number; halfWidth: number; weight: number }> = [
-    { peak: 1111, halfWidth: 4, weight: 0.9 },
-    { peak: 1312, halfWidth: 3, weight: 0.65 },
-    { peak: 1606, halfWidth: 4, weight: 0.78 },
-    { peak: 1836, halfWidth: 3, weight: 0.72 },
-    { peak: 2130, halfWidth: 4, weight: 0.85 },
+    { peak: 874, halfWidth: 3, weight: 0.7 },
+    { peak: 1392, halfWidth: 3, weight: 0.7 },
+    { peak: 1917, halfWidth: 4, weight: 1.0 },
+    { peak: 2033, halfWidth: 4, weight: 1.0 },
+    { peak: 2142, halfWidth: 3, weight: 0.85 },
+    { peak: 2265, halfWidth: 4, weight: 0.95 },
+    { peak: 2319, halfWidth: 4, weight: 1.0 },
   ];
 
   let burst = 0;
@@ -126,8 +127,8 @@ export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
     }
   }
 
-  if (velocitySpeed > 110) {
-    const velBurst = Math.min(0.55, (velocitySpeed - 110) / 210);
+  if (velocitySpeed > 105) {
+    const velBurst = Math.min(0.65, (velocitySpeed - 105) / 185);
     if (velBurst > burst) burst = velBurst;
   }
 
@@ -135,19 +136,19 @@ export function getMicroRgbBurst(frame: number, velocitySpeed: number): number {
 }
 
 /**
- * Controlled tactile drop shake strictly on Act 2 kicks (wrapped in MotionTile 3x3).
+ * Crisp Cinema Impact Shake strictly on Chorus kicks (wrapped in MotionTile 3x3).
  */
-export function getDropRecoilShake(frame: number): {
+export function getCinemaShake(frame: number): {
   x: number;
   y: number;
   rotZ: number;
 } {
   const impacts = [
-    { start: 1110, dur: 12, amp: 8.5 },
-    { start: 1312, dur: 9, amp: 5.5 },
-    { start: 1606, dur: 10, amp: 6.5 },
-    { start: 1836, dur: 9, amp: 5.5 },
-    { start: 2130, dur: 11, amp: 7.0 },
+    { start: 1916, dur: 12, amp: 13 },
+    { start: 2033, dur: 12, amp: 14 },
+    { start: 2142, dur: 10, amp: 10 },
+    { start: 2265, dur: 11, amp: 12 },
+    { start: 2319, dur: 13, amp: 14 },
   ];
 
   let x = 0;
@@ -162,9 +163,9 @@ export function getDropRecoilShake(frame: number): {
         extrapolateRight: "clamp",
         easing: Easing.bezier(0.16, 1, 0.3, 1),
       });
-      x += Math.sin(dt * 2.0 + ev.start) * ev.amp * decay;
-      y += Math.cos(dt * 2.3 + ev.start * 0.5) * ev.amp * 0.68 * decay;
-      rotZ += Math.sin(dt * 2.1 + ev.start) * 0.9 * decay;
+      x += Math.sin(dt * 2.1 + ev.start) * ev.amp * decay;
+      y += Math.cos(dt * 2.5 + ev.start * 0.5) * ev.amp * 0.7 * decay;
+      rotZ += Math.sin(dt * 2.2 + ev.start) * 1.4 * decay;
     }
   }
 

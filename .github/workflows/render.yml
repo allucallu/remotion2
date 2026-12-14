@@ -1,4 +1,4 @@
-name: Render Pastel Scrapbook Paper-Zine MV
+name: Render Velvet Cinema Split-Panel MV
 
 on:
   push:
@@ -56,12 +56,6 @@ jobs:
             echo "ERROR: src/presets/beatmap.json not found."
             exit 1
           fi
-          for i in 1 2 3 4 5 6 7 8; do
-            if [ ! -f "public/assets/photos/foto${i}.jpg" ]; then
-              echo "ERROR: public/assets/photos/foto${i}.jpg not found."
-              exit 1
-            fi
-          done
 
       - name: Cache Remotion Chrome Headless Shell
         uses: actions/cache@v4
@@ -75,14 +69,14 @@ jobs:
       - name: TypeScript typecheck
         run: npx tsc --noEmit
 
-      - name: Render PastelScrapbookZineMV (1080x1920, 60fps)
+      - name: Render VelvetCinemaMV (1080x1920, 60fps)
         env:
           CRF_VAL: ${{ inputs.crf || '16' }}
           CONCURRENCY_VAL: ${{ inputs.concurrency || '75%' }}
         run: |
           mkdir -p out
-          OUT_FILE="out/pastel-scrapbook-zine-mv.mp4"
-          npx remotion render src/index.ts PastelScrapbookZineMV "${OUT_FILE}" \
+          OUT_FILE="out/velvet-cinema-mv.mp4"
+          npx remotion render src/index.ts VelvetCinemaMV "${OUT_FILE}" \
             --codec=h264 \
             --crf="${CRF_VAL}" \
             --pixel-format=yuv420p \
@@ -92,7 +86,7 @@ jobs:
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: pastel-scrapbook-zine-mv-${{ github.run_number }}
-          path: out/pastel-scrapbook-zine-mv.mp4
+          name: velvet-cinema-mv-${{ github.run_number }}
+          path: out/velvet-cinema-mv.mp4
           retention-days: 14
           if-no-files-found: error
