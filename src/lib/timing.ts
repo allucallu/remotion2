@@ -13,3 +13,14 @@ export const localOnset = (
   fps: number,
   lead = 2
 ) => Math.max(0, toFrame(wordStartSec - sceneStartSec, fps) - lead);
+
+/**
+ * Exact frame-locked onset inside a `<Sequence from={seqFromFrame}>` so overlapping transitions
+ * NEVER shift vocal sync by even 1 frame.
+ */
+export const localFrameAt = (
+  globalSec: number,
+  seqFromFrame: number,
+  fps: number,
+  lead = 2
+) => Math.max(0, toFrame(globalSec, fps) - seqFromFrame - lead);

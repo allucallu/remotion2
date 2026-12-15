@@ -4,31 +4,40 @@ import { clamp } from "../../lib/easing";
 import { BG_THEMES, BgThemeKey, COLORS } from "../../lib/theme";
 
 /**
- * Archetype C Pastel Pop Backdrop with drifting grid & halftone dot corner accent
+ * Archetype C Pastel Pop Backdrop Art Overlay (SKILL.md §14.3):
+ * When `transparent` is true (default inside SceneShell), renders ONLY drifting grid & halftone
+ * so the shared outer `<BackgroundTimeline>` morphs seamlessly underneath during overlaps!
  */
 export const PopGridBackground: React.FC<{
   theme: BgThemeKey;
   showGrid?: boolean;
   showHalftone?: boolean;
-}> = ({ theme, showGrid = true, showHalftone = true }) => {
+  transparent?: boolean;
+}> = ({ theme, showGrid = true, showHalftone = true, transparent = true }) => {
   const frame = useCurrentFrame();
   const cfg = BG_THEMES[theme];
-  const drift = (frame * 1.1) % 64;
+  const drift = (frame * 1.25) % 64;
+  const driftY = (frame * 0.65) % 64;
 
   return (
-    <AbsoluteFill style={{ background: cfg.bg, overflow: "hidden" }}>
+    <AbsoluteFill
+      style={{
+        background: transparent ? "transparent" : cfg.bg,
+        overflow: "hidden",
+      }}
+    >
       {showGrid && (
         <div
           style={{
             position: "absolute",
-            inset: -80,
+            inset: -120,
             backgroundImage: `
               linear-gradient(to right, ${cfg.grid} 2px, transparent 2px),
               linear-gradient(to bottom, ${cfg.grid} 2px, transparent 2px)
             `,
             backgroundSize: "64px 64px",
-            transform: `translate3d(${drift.toFixed(1)}px, ${(drift * 0.5).toFixed(1)}px, 0px) rotate(-2deg)`,
-            opacity: 0.72,
+            transform: `translate3d(${drift.toFixed(1)}px, ${driftY.toFixed(1)}px, 0px) rotate(-2deg)`,
+            opacity: 0.78,
           }}
         />
       )}
@@ -150,17 +159,21 @@ export const Flash: React.FC<{ at: number; peak?: number }> = ({
 };
 
 /**
- * Twinkling 4-Point Sparkle Cluster (uses tiny gold accent + white + pink)
+ * Twinkling & Gently Orbiting 4-Point Sparkle Cluster (Section 14.5: orbiting near-layer sparkles)
  */
 export const SparkleCluster: React.FC<{
-  points: Array<{ x: number; y: number; size: number; color: string }>;
+  points: Array<{ x: number; y: number; size: number; color: string; orbitR?: number }>;
 }> = ({ points }) => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       {points.map((pt, idx) => {
-        const pulse = 0.72 + Math.sin(frame * 0.22 + idx * 1.4) * 0.28;
-        const rot = Math.sin(frame * 0.1 + idx) * 14;
+        const pulse = 0.78 + Math.sin(frame * 0.2 + idx * 1.4) * 0.24;
+        const rot = Math.sin(frame * 0.12 + idx) * 18;
+        const r = pt.orbitR ?? 14;
+        const angle = (frame / 42) * Math.PI * 2 + idx * 1.65;
+        const ox = Math.cos(angle) * r;
+        const oy = Math.sin(angle) * (r * 0.65);
         return (
           <svg
             key={idx}
@@ -169,8 +182,8 @@ export const SparkleCluster: React.FC<{
             viewBox="0 0 60 60"
             style={{
               position: "absolute",
-              left: pt.x,
-              top: pt.y,
+              left: pt.x + ox,
+              top: pt.y + oy,
               transform: `translate(-50%, -50%) scale(${pulse.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`,
               filter: "drop-shadow(0 5px 0 rgba(27,27,27,0.2))",
             }}

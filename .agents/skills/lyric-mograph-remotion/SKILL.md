@@ -853,3 +853,157 @@ Anti-patterns (do not do)
 
 ### Minimum deliverable
 A runnable composition (`Lyric`) registered in `Root.tsx`, a `song.ts` the user can edit, placeholders for missing media clearly marked, three verified still frames, and the exact commands to preview and render.
+
+---
+
+## 14. Scene World: camera, parallax and transition upgrade (fixes "only the photo moves")
+
+Observed failure in a generated MV (archetype C, 1080x1920): only the photo frame had a slight 3D tilt; background, pills, captions, stickers were frozen; scene changes were a single blurred frame (effectively a jump cut); the opening had a caption that was not the song title. This section is mandatory for every archetype and replaces ad-hoc per-component motion.
+
+### 14.1 Rules
+1. **Every scene is a 3D "world" with a camera**, not a flat stack of divs. The camera (zoom, roll, tilt, pan) moves the *whole* scene: background, text, stickers, photo.
+2. **Minimum 3 depth layers per scene**, each moving differently: `bg` (far), `photo/main object` (mid), `text` (mid-near), `stickers/doodles` (near). Parallax comes from `translateZ` + camera rotateY/rotateX, not from faking offsets.
+3. **Everything has idle motion** while holding: text float +-5 px (sin, 40-60 f period), pills/stickers bob with per-item phase, photo slow Ken-Burns, background gradient center drifting. A static frame longer than 6 frames is a bug.
+4. **Real transitions, not cuts.** Scenes overlap by 8-10 frames. During the overlap the outgoing layers exit and incoming layers enter with *different speeds per layer* (near layers faster than far), directional blur, and the shared background color-morphs. A one-frame blur swap is not a transition.
+5. **Direction continuity.** Exit direction of scene N = entry direction of scene N+1. Alternate: left, up, right, down... Use zoom-punch (scale) on strong beats instead of translation to vary.
+6. **Camera changes character per section**: verse = gentle drift + small tilt; pre-chorus = faster drift + roll; chorus = zoom punches on beats + larger tilt; outro = slow pull-back.
+7. **Never add text that was not sung and is not the song title.** No placeholder title cards. If the real title is unknown, the opening has *no text*, only graphic elements (see 14.6).
+
+### 14.2 Camera context + layers (Remotion)
+
+```tsx
+import React, {createContext, useContext} from 'react';
+import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
+import {EZ, clamp} from '../lib/easing';
+
+const PERSPECTIVE = 1400;
+type Cam = {x: number; y: number; z: number; r: number; rx: number; ry: number};
+const CamCtx = createContext<Cam>({x: 0, y: 0, z: 1, r: 0, rx: 0, ry: 0});
+
+export const SceneShell: React.FC<{
+  children: React.ReactNode;
+  dir?: 1 | -1;               // alternate per scene
+  intensity?: number;          // 1 verse, 1.5 chorus
+  punchFrames?: number[];      // local frames of strong beats
+  enter?: number; exit?: number; // frames
+}> = ({children, dir = 1, intensity = 1, punchFrames = [], enter = 10, exit = 8}) => {
+  const frame = useCurrentFrame();
+  const {durationInFrames} = useVideoConfig();
+  const p = frame / durationInFrames;
+  // slow drift
+  let z = 1 + 0.07 * intensity * EZ.outQuint(Math.min(1, p * 1.2));
+  const r = dir * (1.6 * intensity) * (p - 0.5);
+  const ry = dir * 9 * intensity * Math.sin(p * Math.PI - Math.PI / 2 + 0.6);   // -9..+9 deg sweep
+  const rx = -4 * intensity * Math.sin(p * Math.PI * 0.9);
+  const x = dir * 30 * intensity * (p - 0.5), y = -20 * intensity * (p - 0.5);
+  // beat punch: 2 f up, 6 f down
+  for (const b of punchFrames) {
+    const t = frame - b;
+    if (t >= 0 && t < 8) z += 0.05 * intensity * (t < 2 ? t / 2 : 1 - (t - 2) / 6);
+  }
+  const cam: Cam = {x, y, z, r, rx, ry};
+  return (
+    <CamCtx.Provider value={cam}>
+      <AbsoluteFill style={{perspective: PERSPECTIVE, overflow: 'hidden'}}>
+        <AbsoluteFill style={{
+          transformStyle: 'preserve-3d',
+          transform: `translate3d(${x}px, ${y}px, 0) scale(${z}) rotateZ(${r}deg) rotateX(${rx}deg) rotateY(${ry}deg)`,
+        }}>{children}</AbsoluteFill>
+      </AbsoluteFill>
+    </CamCtx.Provider>
+  );
+};
+
+/** One depth layer. depth in px along Z: bg -300, photo 0, text +60, stickers +140. */
+export const Layer: React.FC<{
+  depth: number; children: React.ReactNode;
+  from?: 'left' | 'right' | 'top' | 'bottom' | 'zoom'; // entry direction
+  toward?: 'left' | 'right' | 'top' | 'bottom' | 'zoom'; // exit direction
+  enter?: number; exit?: number; stagger?: number; idle?: number; phase?: number;
+}> = ({depth, children, from = 'right', toward = 'left', enter = 10, exit = 8, stagger = 0, idle = 5, phase = 0}) => {
+  const frame = useCurrentFrame();
+  const {durationInFrames, width, height} = useVideoConfig();
+  const speed = 1 + depth / 400;                         // near layers travel farther/faster
+  const dist = (from === 'top' || from === 'bottom' ? height : width) * 0.9 * speed;
+  const vec = (d: string) => (d === 'left' ? [-1, 0] : d === 'right' ? [1, 0] : d === 'top' ? [0, -1] : d === 'bottom' ? [0, 1] : [0, 0]);
+  const tin = interpolate(frame - stagger, [0, enter], [0, 1], {...clamp, easing: EZ.outExpo});
+  const tout = interpolate(frame, [durationInFrames - exit, durationInFrames], [0, 1], {...clamp, easing: EZ.inExpo});
+  const [ix, iy] = vec(from), [ox, oy] = vec(toward);
+  const tx = ix * dist * (1 - tin) + ox * dist * tout;
+  const ty = iy * dist * (1 - tin) + oy * dist * tout;
+  const zoomIn = from === 'zoom' ? (1 - tin) * 0.6 : 0, zoomOut = toward === 'zoom' ? tout * 0.8 : 0;
+  const blur = ((1 - tin) + tout) * 16 * speed;
+  const bob = Math.sin((frame / 45) * Math.PI * 2 + phase) * idle;
+  const comp = (PERSPECTIVE - depth) / PERSPECTIVE;     // keep apparent size constant under perspective
+  return (
+    <AbsoluteFill style={{
+      transform: `translate3d(${tx}px, ${ty + bob}px, ${depth}px) scale(${comp * (1 + zoomIn + zoomOut)})`,
+      filter: blur > 0.5 ? `blur(${blur}px)` : undefined, opacity: 1 - tout * 0.35,
+    }}>{children}</AbsoluteFill>
+  );
+};
+```
+
+Usage per scene (example, pill scene):
+```tsx
+<SceneShell dir={1} intensity={1} punchFrames={[10, 24]}>
+  <Layer depth={-300} from="zoom" toward="zoom" idle={0}><GradientBg /></Layer>
+  <Layer depth={140} from="left" toward="right" phase={1}><Doodles /></Layer>   {/* lips, lipstick, sparkles */}
+  <Layer depth={60} from="bottom" toward="top">{pills.map((p,i)=> <Pill key={i} stagger={i*4} phase={i} .../>)}</Layer>
+</SceneShell>
+```
+Rules for per-item motion inside a layer: stagger entry 3-6 f per item, each item has its own `phase` for bobbing, pills "breathe" scale 1.00 <-> 1.025 on every beat, cursors travel on a curved path.
+
+### 14.3 Continuous background timeline (no hard background swaps)
+
+Render ONE background component outside the scenes that morphs between scene palettes over the overlap, so color changes are *animated*:
+
+```tsx
+export const BackgroundTimeline: React.FC<{keys: {f: number; c1: string; c2: string; cx: number; cy: number}[]}> = ({keys}) => {
+  const frame = useCurrentFrame();
+  const fs = keys.map(k => k.f);
+  const mix = (get: (k: any) => number) => interpolate(frame, fs, keys.map(get), {...clamp, easing: EZ.inOutQuint});
+  const c = (name: 'c1' | 'c2') => lerpColor(frame, fs, keys.map(k => k[name]));   // use `interpolateColors` from remotion
+  const cx = mix(k => k.cx) + Math.sin(frame / 90) * 4, cy = mix(k => k.cy) + Math.cos(frame / 110) * 4;
+  return <AbsoluteFill style={{background: `radial-gradient(120% 80% at ${cx}% ${cy}%, ${c('c1')} 0%, ${c('c2')} 100%)`}} />;
+};
+```
+(Use `interpolateColors(frame, fs, colors)` from `remotion` for the color channels.) Scene-specific background art (speed lines, grid, halftone) lives inside each scene on the far `Layer` and cross-fades during overlap.
+
+### 14.4 Scene overlap and transition choreography
+
+Timeline: scene i starts at `vocalStart_i - ENTER_LEAD` and ends at `vocalStart_{i+1} - ENTER_LEAD + OVERLAP`, with `OVERLAP = 8..10` frames, `ENTER_LEAD = 4`. Use plain `<Sequence>` (not TransitionSeries) so each layer controls its own exit/entry.
+
+Choose the transition by the *relationship* of consecutive scenes:
+
+| Pair | Transition (all use directional blur 0->16 px, 8-10 f) |
+|---|---|
+| photo scene -> photo scene | outgoing photo flies off with roll 12 deg toward `toward`; incoming photo arrives from the opposite side with roll -12 deg and `heavy` spring; text layers trade places with 3 f stagger |
+| photo scene -> text/pill scene | zoom-through: photo scales 1 -> 1.8 + blur while pills enter from `zoom` (scale 0.6 -> 1) |
+| text/pill scene -> photo scene | pills collapse toward center (scale 0.7, blur), photo pushes in from below with rotateX tilt 25 -> 0 deg |
+| any -> chorus/hero scene | flash frame (white 35%, 3 f) + zoom punch 1.0 -> 1.12 -> 1.0 and speed lines pop |
+| quiet -> quiet | slide 100% with the background morphing, text layers slower than photo (parallax) |
+| last scene -> end | pull-back (z 1 -> 0.85) while blur and darkness grow, 18-24 f |
+
+Always vary: never use the same `from/toward` pair in 2 consecutive scenes.
+
+### 14.5 Making photo frames richer (keep what already works)
+Keep the 3D tilt on photo frames, and add: a soft contact shadow that shifts opposite to tilt, a 6-10 px colored border that *rotates 1-2 deg out of phase* with the photo, small corner handles that pulse on beats, sparkles/hearts that orbit and parallax on a nearer layer, and a 3-5% Ken-Burns scale inside the frame (inner image scale vs frame).
+
+### 14.6 Opening that fills the empty space without fake titles
+Do NOT put a title or the first lyric words as a caption in the intro. Use only non-text or lyric-true elements:
+- Pendulum avatar (keep) plus a *waveform ring* around the avatar: 32-48 bars arranged in a circle, heights from `visualizeAudio` (or `noise2D` if unavailable), lavender/white, scale pulse on beats.
+- Horizontal sound-wave line or equalizer bars at the lower third (24-40 bars, rounded caps), reacting to the music.
+- Floating doodle stickers that pop in on successive beats (hearts, lips, lipstick, stars, music notes) at different depths with bob + parallax; each pops with `pop` spring and a small rotation overshoot.
+- Beat dots: 4 dots that fill one by one each beat (count-in feeling), then burst into sparkles when the first lyric starts.
+- Background: radial gradient breathing + 2 rotating soft light blobs + faint halftone dots; speed-lines flicker softly behind the avatar.
+- Camera: slow push-in with 6-9 deg tilt sweep; the avatar swings with decay; on the first vocal onset do a zoom punch + whip into the first lyric scene.
+- If the first sung word is an ad-lib ("du-du-du" etc.) it MAY appear as pop letters because it is actually sung; do not invent words.
+- Ending: replace the small title caption on the dark blurred frame with an empty fade (blur + darken + vignette) or with the verified song title/artist only if they are known. Never use a lyric phrase as a title.
+
+### 14.7 Extra QA for this section
+- [ ] Pick 6 random frames from different scenes: at least 3 different layers show different offsets/rotations compared to the frame 6 f earlier.
+- [ ] At every scene boundary, the middle overlap frame shows two scenes simultaneously with blur on at least one layer.
+- [ ] No more than 6 consecutive frames with identical pixels outside of intentional freeze-frames.
+- [ ] `dir`, `from`, `toward` differ in consecutive scenes; chorus uses larger intensity than verse.
+- [ ] No on-screen text that is not sung (except the real title/credit).

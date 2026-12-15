@@ -4,6 +4,7 @@ import { PhotoPlacement } from "../../data/song";
 import { clamp } from "../../lib/easing";
 import { SPR } from "../../lib/springs";
 import { COLORS, FONTS } from "../../lib/theme";
+import { useSceneCam } from "../camera/SceneWorld";
 
 export type StickerVariant = "outlined" | "white3d" | "flatPurple" | "inverted" | "backing";
 
@@ -19,6 +20,7 @@ export const StickerText: React.FC<{
   fillColor?: string;
   bgColor?: string;
   rot?: number;
+  phase?: number;
 }> = ({
   text,
   start,
@@ -27,15 +29,20 @@ export const StickerText: React.FC<{
   fillColor,
   bgColor = COLORS.purple,
   rot = -2.5,
+  phase = 0,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const cam = useSceneCam();
   const t = frame - start;
   if (t < 0) return null;
 
   const s = spring({ frame: t, fps, config: SPR.pop });
   const op = interpolate(t, [0, 3], [0, 1], clamp);
-  const sc = 0.65 + s * 0.35;
+  // Subtle idle float (±5px, 48f period) + gentle beat breath for inverted pills
+  const floatY = Math.sin((t / 46) * Math.PI * 2 + phase) * 5;
+  const beatBreath = variant === "inverted" ? 1 + cam.beatPulse * 0.025 : 1;
+  const sc = (0.65 + s * 0.35) * beatBreath;
 
   if (variant === "backing") {
     return (
@@ -47,7 +54,7 @@ export const StickerText: React.FC<{
           fontSize: size,
           color: COLORS.backingGray,
           opacity: Number((op * 0.85).toFixed(3)),
-          transform: `translateY(${((1 - s) * 18).toFixed(1)}px) rotate(${rot}deg)`,
+          transform: `translateY(${((1 - s) * 18 + floatY).toFixed(1)}px) rotate(${rot}deg)`,
           whiteSpace: "nowrap",
         }}
       >
@@ -72,7 +79,7 @@ export const StickerText: React.FC<{
           borderRadius: 20,
           border: `5px solid ${COLORS.ink}`,
           boxShadow: "7px 8px 0 #1B1B1B",
-          transform: `scale(${sc.toFixed(4)}) rotate(${rot}deg)`,
+          transform: `translateY(${floatY.toFixed(1)}px) scale(${sc.toFixed(4)}) rotate(${rot}deg)`,
           opacity: Number(op.toFixed(3)),
           whiteSpace: "nowrap",
         }}
@@ -96,7 +103,7 @@ export const StickerText: React.FC<{
           WebkitTextStroke: `7px ${COLORS.purple}`,
           paintOrder: "stroke fill",
           textShadow: `0 10px 0 ${COLORS.purpleShadow}, 0 14px 0 rgba(27,27,27,0.22)`,
-          transform: `scale(${sc.toFixed(4)}) rotate(${rot}deg)`,
+          transform: `translateY(${floatY.toFixed(1)}px) scale(${sc.toFixed(4)}) rotate(${rot}deg)`,
           opacity: Number(op.toFixed(3)),
           whiteSpace: "nowrap",
         }}
@@ -118,7 +125,7 @@ export const StickerText: React.FC<{
           textTransform: "uppercase",
           color: fillColor ?? COLORS.purple,
           textShadow: "5px 6px 0 rgba(27, 27, 27, 0.14)",
-          transform: `scale(${sc.toFixed(4)}) rotate(${rot}deg)`,
+          transform: `translateY(${floatY.toFixed(1)}px) scale(${sc.toFixed(4)}) rotate(${rot}deg)`,
           opacity: Number(op.toFixed(3)),
           whiteSpace: "nowrap",
         }}
@@ -142,7 +149,7 @@ export const StickerText: React.FC<{
         WebkitTextStroke: `10px ${COLORS.ink}`,
         paintOrder: "stroke fill",
         textShadow: "0 10px 0 #1B1B1B",
-        transform: `scale(${sc.toFixed(4)}) rotate(${rot}deg)`,
+        transform: `translateY(${floatY.toFixed(1)}px) scale(${sc.toFixed(4)}) rotate(${rot}deg)`,
         opacity: Number(op.toFixed(3)),
         whiteSpace: "nowrap",
       }}
@@ -251,9 +258,12 @@ export const ElongatedLyricText: React.FC<{
 };
 
 /**
- * Rounded-Corner Anime-Pop Sticker Photo Card (SKILL.md §5C):
- * Thick colored border (10-12px), hard offset shadow, optional '+' corner handles, face-safe objectPosition,
- * and smooth optional 3D card tilt (replaces harsh JJ thumping).
+ * Enriched Rounded-Corner Anime-Pop Sticker Photo Card (SKILL.md §5C & §14.5):
+ * - Keeps smooth 3D tilt responding to SceneShell camera
+ * - Soft contact shadow shifting opposite to tilt
+ * - 8-10px colored outer border rotating 1.5° out-of-phase with the inner photo
+ * - Corner '+' handles pulsing smoothly on music beats
+ * - Inner 4-5% Ken-Burns scale independent of outer frame
  */
 export const PhotoStickerCard: React.FC<{
   photo: PhotoPlacement;
@@ -266,6 +276,7 @@ export const PhotoStickerCard: React.FC<{
   enterFrame?: number;
   showHandles?: boolean;
   kenBurnsTo?: number;
+  phase?: number;
 }> = ({
   photo,
   width,
@@ -276,14 +287,26 @@ export const PhotoStickerCard: React.FC<{
   rotY = 0,
   enterFrame = 0,
   showHandles = false,
-  kenBurnsTo = 1.07,
+  kenBurnsTo = 1.05,
+  phase = 0,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const cam = useSceneCam();
   const t = Math.max(0, frame - enterFrame);
   const sp = spring({ frame: t, fps, config: SPR.heavy });
   const kb = interpolate(t, [0, 105], [1.0, kenBurnsTo], clamp);
-  const scale = 0.84 + sp * 0.16;
+  const scale = 0.86 + sp * 0.14;
+
+  // Gentle 3D tilt combined with SceneShell camera sweep
+  const effRotY = rotY + cam.ry * 0.35;
+  const effRotX = rotX + cam.rx * 0.35;
+  // Out-of-phase colored border rotation (1-2 deg per Section 14.5)
+  const borderPhaseRot = Math.sin((frame / 34) * Math.PI * 2 + phase + 1.1) * 1.65;
+  // Soft contact shadow offset opposite to camera tilt
+  const shadowX = (-effRotY * 1.6 + 8).toFixed(1);
+  const shadowY = (effRotX * 1.6 + 22).toFixed(1);
+  const handleScale = (1 + cam.beatPulse * 0.16).toFixed(3);
 
   return (
     <div
@@ -291,37 +314,74 @@ export const PhotoStickerCard: React.FC<{
         position: "relative",
         width,
         height,
-        borderRadius: 42,
-        backgroundColor: COLORS.white,
-        border: `10px solid ${borderColor}`,
-        boxShadow: `${(10 - rotY * 0.4).toFixed(1)}px ${(12 + rotX * 0.4).toFixed(1)}px 0 rgba(27, 27, 27, 0.28)`,
-        transform: `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rot}deg) scale(${scale.toFixed(4)})`,
+        transformStyle: "preserve-3d",
+        transform: `rotateX(${effRotX.toFixed(2)}deg) rotateY(${effRotY.toFixed(2)}deg) rotateZ(${rot}deg) scale(${scale.toFixed(4)})`,
         boxSizing: "border-box",
       }}
     >
+      {/* Soft contact shadow shifting opposite to 3D tilt */}
       <div
         style={{
+          position: "absolute",
+          inset: 10,
+          borderRadius: 42,
+          backgroundColor: "rgba(44, 26, 74, 0.22)",
+          transform: `translate3d(${shadowX}px, ${shadowY}px, -18px) scale(0.98)`,
+          boxShadow: "0 18px 34px rgba(44, 26, 74, 0.24)",
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* Out-of-phase colored border rotating 1-2 deg independently from the photo */}
+      <div
+        style={{
+          position: "absolute",
+          inset: -2,
+          borderRadius: 44,
+          border: `9px solid ${borderColor}`,
+          boxShadow: "9px 11px 0 rgba(27, 27, 27, 0.28)",
+          transform: `rotateZ(${borderPhaseRot.toFixed(2)}deg)`,
+          pointerEvents: "none",
+          boxSizing: "border-box",
+        }}
+      />
+
+      {/* Inner Crisp Photo Frame with independent Ken-Burns */}
+      <div
+        style={{
+          position: "relative",
           width: "100%",
           height: "100%",
-          borderRadius: 30,
-          overflow: "hidden",
-          position: "relative",
+          borderRadius: 38,
+          backgroundColor: COLORS.white,
+          padding: 8,
+          boxSizing: "border-box",
         }}
       >
-        <Img
-          src={staticFile(photo.src)}
+        <div
           style={{
             width: "100%",
             height: "100%",
-            objectFit: "cover",
-            objectPosition: photo.objectPosition,
-            transform: `scale(${((photo.zoom ?? 1.0) * kb).toFixed(4)})`,
-            transformOrigin: "50% 35%",
+            borderRadius: 30,
+            overflow: "hidden",
+            position: "relative",
           }}
-        />
+        >
+          <Img
+            src={staticFile(photo.src)}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: photo.objectPosition,
+              transform: `scale(${((photo.zoom ?? 1.0) * kb).toFixed(4)})`,
+              transformOrigin: "50% 35%",
+            }}
+          />
+        </div>
       </div>
 
-      {/* '+' Corner Circle Handles per SKILL.md §5C template 7 */}
+      {/* '+' Corner Circle Handles pulsing on beats (Section 14.5) */}
       {showHandles && (
         <>
           {[
@@ -339,6 +399,7 @@ export const PhotoStickerCard: React.FC<{
                 backgroundColor: COLORS.white,
                 border: `4px solid ${COLORS.ink}`,
                 boxShadow: "4px 4px 0 rgba(27,27,27,0.3)",
+                transform: `scale(${handleScale})`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -539,6 +600,91 @@ export const HeartVectorSticker: React.FC<{
       stroke="rgba(255,255,255,0.72)"
       strokeWidth="5"
       strokeLinecap="round"
+    />
+  </svg>
+);
+
+/**
+ * Cute Outlined Music Note Doodle Sticker (for Intro beat pop-ins per Section 14.6)
+ */
+export const MusicNoteSticker: React.FC<{
+  size?: number;
+  fill?: string;
+  rot?: number;
+}> = ({ size = 96, fill = COLORS.purple, rot = 0 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 100 100"
+    style={{
+      transform: `rotate(${rot}deg)`,
+      filter: "drop-shadow(5px 6px 0 rgba(27,27,27,0.26))",
+    }}
+    aria-hidden="true"
+  >
+    <path
+      d="M42 72 L42 24 L82 14 L82 62"
+      fill="none"
+      stroke={COLORS.ink}
+      strokeWidth="11"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M42 72 L42 24 L82 14 L82 62"
+      fill="none"
+      stroke={fill}
+      strokeWidth="5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <ellipse
+      cx="31"
+      cy="74"
+      rx="14"
+      ry="11"
+      transform="rotate(-18 31 74)"
+      fill={fill}
+      stroke={COLORS.ink}
+      strokeWidth="5"
+    />
+    <ellipse
+      cx="71"
+      cy="64"
+      rx="14"
+      ry="11"
+      transform="rotate(-18 71 64)"
+      fill={COLORS.pink}
+      stroke={COLORS.ink}
+      strokeWidth="5"
+    />
+  </svg>
+);
+
+/**
+ * Cute 4-Point Star Sticker (for Intro doodles & orbiting accents)
+ */
+export const StarDoodleSticker: React.FC<{
+  size?: number;
+  fill?: string;
+  rot?: number;
+}> = ({ size = 86, fill = COLORS.tinyAccentGold, rot = 0 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 80 80"
+    style={{
+      transform: `rotate(${rot}deg)`,
+      filter: "drop-shadow(5px 6px 0 rgba(27,27,27,0.24))",
+    }}
+    aria-hidden="true"
+  >
+    <path
+      d="M40 5 C44 28 52 36 75 40 C52 44 44 52 40 75 C36 52 28 44 5 40 C28 36 36 28 40 5 Z"
+      fill={fill}
+      stroke={COLORS.ink}
+      strokeWidth="5"
+      strokeLinejoin="round"
     />
   </svg>
 );
