@@ -1,6 +1,5 @@
-import { loadFont as loadFraunces } from "@remotion/google-fonts/Fraunces";
+import { loadFont as loadInstrumentSerif } from "@remotion/google-fonts/InstrumentSerif";
 import { loadFont as loadPlusJakartaSans } from "@remotion/google-fonts/PlusJakartaSans";
-import { loadFont as loadSyne } from "@remotion/google-fonts/Syne";
 import { Easing } from "remotion";
 import beatmapRaw from "./beatmap.json";
 
@@ -33,45 +32,45 @@ export interface BeatmapData {
 
 export const BEATMAP = beatmapRaw as unknown as BeatmapData;
 
-const syneFont = loadSyne("normal", {
-  weights: ["800"],
-  subsets: ["latin"],
-});
-
+/**
+ * Strictly 2 Clean Editorial Fonts (@remotion/google-fonts):
+ * 1. Plus Jakarta Sans (SemiBold 600 & ExtraBold 800)
+ * 2. Instrument Serif (Italic 400)
+ */
 const jakartaFont = loadPlusJakartaSans("normal", {
-  weights: ["800"],
+  weights: ["600", "800"],
   subsets: ["latin"],
 });
 
-const frauncesFont = loadFraunces("italic", {
-  weights: ["700"],
+const instrumentFont = loadInstrumentSerif("italic", {
+  weights: ["400"],
   subsets: ["latin"],
 });
 
 export const FONTS = {
-  syne: syneFont.fontFamily,
-  jakarta: jakartaFont.fontFamily,
-  fraunces: frauncesFont.fontFamily,
+  sans: jakartaFont.fontFamily,
+  serifItalic: instrumentFont.fontFamily,
 } as const;
 
 /**
- * Iridescent Soft 3D — Pearl & Golden-Rose Palette
+ * Soft Editorial Cinema Palette:
+ * Warm Pearl, Soft Blush Mist, Muted Lavender Silk + High-Contrast Espresso Plum & Muted Berry
  */
 export const PALETTE = {
-  pearlWhite: "#FAF8FF",
-  iridescentLavender: "#E4DBFF",
-  warmPeachGold: "#FFE4CF",
-  softRoseSky: "#F7D4E4",
-  velvetIndigo: "#231E3A",
-  indigoSoft: "#4B4270",
-  glossWhite: "#FFFFFF",
-  accentViolet: "#8C6FE8",
-  accentRoseGold: "#E88DAE",
-  accentSky: "#9AC2FF",
+  warmPearl: "#FAF6F2",
+  blushMist: "#F5E5EA",
+  lavenderSilk: "#EAE6F7",
+  espressoPlum: "#2A1F2D",
+  mutedBerry: "#7A3E52",
+  roseHairline: "#D9A0B0",
+  lavenderHairline: "#BEB4DB",
+  warmCream: "#FFFDFB",
+  frameBorder: "rgba(42, 31, 45, 0.08)",
+  frameMat: "#FDFBF9",
 } as const;
 
 export const VIDEO_CONFIG = {
-  id: "Iridescent3DMV",
+  id: "SoftEditorialCinemaMV",
   width: 1080,
   height: 1920,
   fps: BEATMAP.meta.fps, // 60
@@ -89,26 +88,25 @@ export const SAFE_CENTER = {
 } as const;
 
 export const EASINGS = {
-  whip: Easing.bezier(0.88, 0, 0.12, 1),
-  punchIn: Easing.bezier(0.16, 1, 0.3, 1),
-  drift: Easing.bezier(0.37, 0, 0.63, 1),
+  silky: Easing.bezier(0.76, 0, 0.24, 1),
+  reveal: Easing.bezier(0.22, 1, 0.36, 1),
+  dolly: Easing.bezier(0.37, 0, 0.63, 1),
 } as const;
 
 /**
- * Individually calibrated 1:1 face framing for all 8 local photos
- * (verified visually on every photo so face sits dead-center inside 1:1 square)
+ * Individually inspected 1:1 face framing for all 8 local photos
  */
-export interface PhotoAsset {
+export interface EditorialPhoto {
   id: string;
   src: string;
   focalPoint: string;
   cropZoom: number;
   shiftX?: number;
   shiftY?: number;
-  glowTint: string;
+  bgTone: string;
 }
 
-export const PHOTOS: Record<string, PhotoAsset> = {
+export const PHOTOS: Record<string, EditorialPhoto> = {
   p1: {
     id: "p1",
     src: "assets/photos/foto1.jpg",
@@ -116,7 +114,7 @@ export const PHOTOS: Record<string, PhotoAsset> = {
     cropZoom: 1.08,
     shiftX: 0,
     shiftY: 0,
-    glowTint: PALETTE.iridescentLavender,
+    bgTone: PALETTE.blushMist,
   },
   p2: {
     id: "p2",
@@ -125,7 +123,7 @@ export const PHOTOS: Record<string, PhotoAsset> = {
     cropZoom: 1.28,
     shiftX: -7,
     shiftY: 2,
-    glowTint: PALETTE.warmPeachGold,
+    bgTone: PALETTE.warmPearl,
   },
   p3: {
     id: "p3",
@@ -134,7 +132,7 @@ export const PHOTOS: Record<string, PhotoAsset> = {
     cropZoom: 1.05,
     shiftX: 0,
     shiftY: 0,
-    glowTint: PALETTE.softRoseSky,
+    bgTone: PALETTE.lavenderSilk,
   },
   p4: {
     id: "p4",
@@ -143,7 +141,7 @@ export const PHOTOS: Record<string, PhotoAsset> = {
     cropZoom: 1.08,
     shiftX: 2,
     shiftY: 0,
-    glowTint: PALETTE.iridescentLavender,
+    bgTone: PALETTE.warmPearl,
   },
   p5: {
     id: "p5",
@@ -152,7 +150,7 @@ export const PHOTOS: Record<string, PhotoAsset> = {
     cropZoom: 1.12,
     shiftX: -3,
     shiftY: 1,
-    glowTint: PALETTE.warmPeachGold,
+    bgTone: PALETTE.blushMist,
   },
   p6: {
     id: "p6",
@@ -161,7 +159,7 @@ export const PHOTOS: Record<string, PhotoAsset> = {
     cropZoom: 1.14,
     shiftX: 0,
     shiftY: 0,
-    glowTint: PALETTE.softRoseSky,
+    bgTone: PALETTE.lavenderSilk,
   },
   p7: {
     id: "p7",
@@ -170,7 +168,7 @@ export const PHOTOS: Record<string, PhotoAsset> = {
     cropZoom: 1.1,
     shiftX: -2,
     shiftY: 0,
-    glowTint: PALETTE.iridescentLavender,
+    bgTone: PALETTE.warmPearl,
   },
   p8: {
     id: "p8",
@@ -179,32 +177,37 @@ export const PHOTOS: Record<string, PhotoAsset> = {
     cropZoom: 1.12,
     shiftX: 2,
     shiftY: 2,
-    glowTint: PALETTE.warmPeachGold,
+    bgTone: PALETTE.blushMist,
   },
 };
 
-export interface WorldStation3D {
+export interface ShotStation {
   id: string;
   x: number;
   y: number;
   rotZ: number;
-  act: 1 | 2 | 3;
 }
 
-export const STATIONS: WorldStation3D[] = [
-  { id: "s0_cd_intro", x: 0, y: 0, rotZ: 0, act: 1 },
-  { id: "s1_makeup_cd", x: 1680, y: -320, rotZ: -4, act: 1 },
-  { id: "s2_lipstik_cd", x: 3260, y: 480, rotZ: 4, act: 1 },
-  { id: "s3_lembut_cd", x: 1580, y: 1460, rotZ: -3, act: 1 },
-  { id: "s4_puja_cd", x: -120, y: 2240, rotZ: 3, act: 1 },
-  { id: "s5_orbit_peduli", x: 1640, y: 3480, rotZ: -4, act: 2 },
-  { id: "s6_orbit_langit", x: 3320, y: 2860, rotZ: 4, act: 2 },
-  { id: "s7_orbit_mencuri", x: 3320, y: 4460, rotZ: -4, act: 2 },
-  { id: "s8_orbit_rinduku", x: 1640, y: 5480, rotZ: 3, act: 2 },
-  { id: "s9_velocity_drop", x: 1640, y: 7280, rotZ: 0, act: 3 },
+/**
+ * 6 Shots across World-Space coordinates (varied transitions between each shot):
+ * Shot 1 -> Shot 2: Smooth Semi-3D Pan-Right
+ * Shot 2 -> Shot 3A/3B: Smooth Tilt-Down (rotX 10 -> 0)
+ * Shot 3B -> Shot 4: Smooth 3D Orbit-Rotate (rotY -18 -> +8)
+ * Shot 4 -> Shot 5A/5B/5C: Diagonal 3-Station Gallery (Left -> Right -> Center)
+ * Shot 5C -> Shot 6: Smooth Z-Zoom + Soft Warm-Blush Glow into Portrait Finale
+ */
+export const STATIONS: ShotStation[] = [
+  { id: "shot1_intro", x: 0, y: 0, rotZ: 0 },
+  { id: "shot2_typo", x: 1480, y: 0, rotZ: 0 },
+  { id: "shot3a_duet_left", x: 1480, y: 1720, rotZ: 0 },
+  { id: "shot3b_duet_right", x: 2680, y: 2040, rotZ: 0 },
+  { id: "shot4_orbit", x: 1340, y: 3680, rotZ: 0 },
+  { id: "shot5a_gal_left", x: 2480, y: 4720, rotZ: 0 },
+  { id: "shot5b_gal_right", x: 3560, y: 5620, rotZ: 0 },
+  { id: "shot5c_gal_center", x: 4620, y: 6520, rotZ: 0 },
 ];
 
-export const STATION_BY_ID: Record<string, WorldStation3D> = Object.fromEntries(
+export const STATION_BY_ID: Record<string, ShotStation> = Object.fromEntries(
   STATIONS.map((s) => [s.id, s])
 );
 
@@ -216,73 +219,47 @@ export interface CamWaypoint {
   rotZ: number;
   rotX?: number;
   rotY?: number;
-  mode?: "whip" | "drift";
+  mode?: "silky" | "dolly";
 }
 
 /**
- * Pure Alight Motion 3D Camera Choreography (ZERO 2D wipes):
- * 1. Whip-Pan (1300px-1800px in 8-10f) + Flash Bloom
- * 2. Z-Axis Zoom-Through (scale 1.0 -> 4.2x) through CD / Z-Tunnel / Photo
- * 3. 3D Orbit-Swing (rotY -35deg -> +35deg, rotX -15deg -> +18deg)
- * 4. Beat-Punch Recoil driven automatically in WorldCamera
+ * Silky Semi-3D Camera Path (ZERO jedag-jedug, ZERO harsh snaps):
+ * Uses Easing.bezier(0.76, 0, 0.24, 1) between shots and gentle slow dolly drift during reads.
  */
 export const CAMERA_WAYPOINTS: CamWaypoint[] = [
-  // === BABAK 1: 3D SPINNING CD + IRIDESCENT ACRYLIC CARDS ===
-  // S0: Intro CD Orbit-Swing -> Z-Axis Zoom-Through straight through the CD center!
-  { frame: 0, x: 0, y: 0, scale: 0.84, rotZ: -8, rotX: 14, rotY: -28, mode: "drift" },
-  { frame: 82, x: 0, y: 0, scale: 1.04, rotZ: 2, rotX: -6, rotY: 16, mode: "drift" },
-  { frame: 140, x: 0, y: 0, scale: 1.18, rotZ: 5, rotX: -10, rotY: 24, mode: "whip" },
-  { frame: 154, x: 0, y: 0, scale: 4.2, rotZ: 14, rotX: 0, rotY: 0, mode: "whip" },
+  // Shot 1 (00:00 - 03:50, f0..f210): Slow 3D dolly-out (scale 1.2 -> 1.0, rotY -8 -> 0)
+  { frame: 0, x: 20, y: 0, scale: 1.2, rotZ: -1.5, rotX: 2, rotY: -8, mode: "dolly" },
+  { frame: 186, x: 0, y: 0, scale: 1.0, rotZ: 0, rotX: 0, rotY: 0, mode: "silky" },
 
-  // S1: Erupt out of zoom-through -> "Bukan karena MAKE UP di WAJAHMU" + CD & Acrylic Card
-  { frame: 158, x: 1680, y: -320, scale: 0.78, rotZ: -9, rotX: -12, rotY: -22, mode: "whip" },
-  { frame: 172, x: 1680, y: -320, scale: 1.0, rotZ: -5, rotX: 8, rotY: -12, mode: "drift" },
-  { frame: 350, x: 1680, y: -320, scale: 1.08, rotZ: 2, rotX: -7, rotY: 16, mode: "whip" },
+  // Shot 1 -> Shot 2: Smooth Semi-3D Pan-Right (f186..f216)
+  { frame: 216, x: 1480, y: 0, scale: 0.98, rotZ: 0, rotX: 0, rotY: 6, mode: "dolly" },
+  { frame: 552, x: 1480, y: 32, scale: 1.04, rotZ: 0, rotX: 0, rotY: -4, mode: "silky" },
 
-  // S2: 9-frame Whip-Pan (1750px!) + Flash Bloom -> "Atau LIPSTIK MERAH itu"
-  { frame: 360, x: 3260, y: 480, scale: 0.96, rotZ: 7, rotX: 12, rotY: 24, mode: "drift" },
-  { frame: 580, x: 3260, y: 480, scale: 1.08, rotZ: -2, rotX: -8, rotY: -16, mode: "whip" },
+  // Shot 2 -> Shot 3A: Smooth Tilt-Down (translateY, rotX 10deg -> 0deg, f552..f584)
+  { frame: 584, x: 1480, y: 1720, scale: 0.99, rotZ: 0, rotX: 10, rotY: 0, mode: "dolly" },
+  { frame: 766, x: 1480, y: 1736, scale: 1.03, rotZ: 0, rotX: 0, rotY: -3, mode: "silky" },
 
-  // S3: 10-frame Diagonal Whip-Pan (1940px!) + Flash Bloom -> "Lembut HATI tutur KATA"
-  { frame: 590, x: 1580, y: 1460, scale: 0.98, rotZ: -7, rotX: -12, rotY: -24, mode: "drift" },
-  { frame: 778, x: 1580, y: 1460, scale: 1.1, rotZ: 3, rotX: 10, rotY: 20, mode: "whip" },
+  // Shot 3A -> Shot 3B: Silky Glide Right-Down to Asymmetric Duet #2 (f766..f798)
+  { frame: 798, x: 2680, y: 2040, scale: 0.99, rotZ: 0, rotX: -4, rotY: 5, mode: "dolly" },
+  { frame: 992, x: 2680, y: 2055, scale: 1.04, rotZ: 0, rotX: 0, rotY: -2, mode: "silky" },
 
-  // S4: 10-frame Whip-Pan (1870px!) + Flash Bloom -> "Terciptalah CINTA yang ku PUJA"
-  { frame: 788, x: -120, y: 2240, scale: 0.96, rotZ: 6, rotX: 11, rotY: 20, mode: "drift" },
-  { frame: 996, x: -120, y: 2240, scale: 1.15, rotZ: -3, rotX: -8, rotY: -18, mode: "whip" },
-  // Z-Axis Zoom-Through into Babak 2 3D Photo Orbit!
-  { frame: 1016, x: -120, y: 2240, scale: 4.1, rotZ: -14, rotX: 0, rotY: 0, mode: "whip" },
+  // Shot 3B -> Shot 4: Smooth 3D Orbit-Rotate (rotY -18deg -> +8deg, f992..f1028)
+  { frame: 1028, x: 1340, y: 3680, scale: 0.98, rotZ: 0, rotX: 3, rotY: -18, mode: "dolly" },
+  { frame: 1412, x: 1340, y: 3680, scale: 1.05, rotZ: 0, rotX: -2, rotY: 8, mode: "silky" },
 
-  // === BABAK 2: 3D FLOATING PHOTO ORBIT & Z-TUNNEL LYRICS ===
-  // S5: "Tak PEDULI" — Wide 3D Orbit-Swing (-30deg -> +28deg) around floating cards
-  { frame: 1020, x: 1640, y: 3480, scale: 0.78, rotZ: -10, rotX: 15, rotY: -30, mode: "whip" },
-  { frame: 1034, x: 1640, y: 3480, scale: 0.98, rotZ: -6, rotX: 10, rotY: -18, mode: "drift" },
-  { frame: 1218, x: 1640, y: 3480, scale: 1.14, rotZ: 6, rotX: -10, rotY: 26, mode: "whip" },
-  // Zoom-through Z-Tunnel!
-  { frame: 1236, x: 1640, y: 3480, scale: 4.1, rotZ: 12, rotX: 0, rotY: 0, mode: "whip" },
+  // Shot 4 -> Shot 5A: Diagonal Gallery Station 1 (LEFT photo, f1412..f1448)
+  { frame: 1448, x: 2480, y: 4720, scale: 0.99, rotZ: -1.2, rotX: 3, rotY: -7, mode: "dolly" },
+  { frame: 1644, x: 2492, y: 4735, scale: 1.03, rotZ: 0, rotX: 0, rotY: 2, mode: "silky" },
 
-  // S6: "Langit MENERTAWAKANKU" — Dramatic 3D Orbit-Swing (+32deg -> -26deg)
-  { frame: 1240, x: 3320, y: 2860, scale: 0.8, rotZ: 10, rotX: -14, rotY: 32, mode: "whip" },
-  { frame: 1254, x: 3320, y: 2860, scale: 0.98, rotZ: 6, rotX: -8, rotY: 18, mode: "drift" },
-  { frame: 1438, x: 3320, y: 2860, scale: 1.14, rotZ: -5, rotX: 12, rotY: -24, mode: "whip" },
+  // Shot 5A -> Shot 5B: Diagonal Gallery Station 2 (RIGHT photo, f1644..f1674)
+  { frame: 1674, x: 3560, y: 5620, scale: 0.99, rotZ: 1.2, rotX: -2, rotY: 7, mode: "dolly" },
+  { frame: 1778, x: 3572, y: 5632, scale: 1.03, rotZ: 0, rotX: 0, rotY: -2, mode: "silky" },
 
-  // S7: 10-frame Vertical Whip-Pan (1600px!) + Flash Bloom -> "Kau MENCURI" 3D Orbit
-  { frame: 1448, x: 3320, y: 4460, scale: 0.96, rotZ: -8, rotX: 14, rotY: -26, mode: "drift" },
-  { frame: 1642, x: 3320, y: 4460, scale: 1.16, rotZ: 6, rotX: -12, rotY: 26, mode: "whip" },
-  // Zoom-through into Pre-Chorus Climax!
-  { frame: 1660, x: 3320, y: 4460, scale: 4.1, rotZ: 12, rotX: 0, rotY: 0, mode: "whip" },
+  // Shot 5B -> Shot 5C: Diagonal Gallery Station 3 (CENTER photo, f1778..f1806)
+  { frame: 1806, x: 4620, y: 6520, scale: 0.98, rotZ: 0, rotX: 2, rotY: -5, mode: "dolly" },
+  { frame: 1894, x: 4620, y: 6520, scale: 1.06, rotZ: 0, rotX: 0, rotY: 2, mode: "silky" },
 
-  // S8: "HATIKU / MIMPIKU / semua RINDUKU" -> MASSIVE 4.2x Zoom-Through into Velocity Drop!
-  { frame: 1664, x: 1640, y: 5480, scale: 0.82, rotZ: -8, rotX: 12, rotY: -24, mode: "whip" },
-  { frame: 1680, x: 1640, y: 5480, scale: 0.98, rotZ: -3, rotX: 6, rotY: -12, mode: "drift" },
-  { frame: 1888, x: 1640, y: 5480, scale: 1.18, rotZ: 5, rotX: -10, rotY: 20, mode: "whip" },
-  { frame: 1914, x: 1640, y: 5480, scale: 4.2, rotZ: 14, rotX: 0, rotY: 0, mode: "whip" },
-
-  // === BABAK 3 (31:85 - 40:05): FULL-BLEED 1:1 SOFT VELOCITY / JJ DROP ===
-  // S9: Dynamic 3D Velocity Swing synchronized with 132.51 BPM kick showcase!
-  { frame: 1918, x: 1640, y: 7280, scale: 1.0, rotZ: -8, rotX: -8, rotY: -12, mode: "drift" },
-  { frame: 2033, x: 1640, y: 7280, scale: 1.04, rotZ: 7, rotX: 8, rotY: 12, mode: "drift" },
-  { frame: 2142, x: 1640, y: 7280, scale: 1.02, rotZ: -7, rotX: -6, rotY: -11, mode: "drift" },
-  { frame: 2265, x: 1640, y: 7280, scale: 1.05, rotZ: 8, rotX: 7, rotY: 12, mode: "drift" },
-  { frame: 2403, x: 1640, y: 7280, scale: 1.08, rotZ: -4, rotX: -4, rotY: -8, mode: "drift" },
+  // Shot 5C -> Shot 6 (32:00 / f1920): Smooth Z-Zoom + Soft Warm-Blush Glow into Finale
+  { frame: 1924, x: 4620, y: 6520, scale: 1.48, rotZ: 0, rotX: 0, rotY: 0, mode: "dolly" },
+  { frame: 2403, x: 4620, y: 6520, scale: 1.48, rotZ: 0, rotX: 0, rotY: 0, mode: "dolly" },
 ];

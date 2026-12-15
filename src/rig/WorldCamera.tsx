@@ -1,12 +1,6 @@
 import React from "react";
 import { interpolate } from "remotion";
 import { CamWaypoint, EASINGS, SAFE_CENTER } from "../presets/mvConfig";
-import {
-  getKickPulse,
-  getSnarePulse,
-  getVelocityDropPunch,
-  getVelocityShake,
-} from "./beatHelpers";
 
 export interface SampledCamera {
   frame: number;
@@ -49,9 +43,9 @@ export function sampleCamera(frame: number, wps: CamWaypoint[]): SampledCamera {
   const a = wps[i];
   const b = wps[i + 1];
 
-  const isWhip = (a.mode ?? "whip") === "whip";
+  const isSilkyTransition = (a.mode ?? "silky") === "silky";
   const t = interpolate(frame, [a.frame, b.frame], [0, 1], {
-    easing: isWhip ? EASINGS.whip : EASINGS.drift,
+    easing: isSilkyTransition ? EASINGS.silky : EASINGS.dolly,
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -72,70 +66,31 @@ export interface CameraFrameState {
   curr: SampledCamera;
   blurX: number;
   blurY: number;
-  velocitySpeed: number;
 }
 
 /**
- * Computes real per-frame Alight Motion directional motion blur (up to 26px)
- * from linear pan velocity, Z-zoom speed, and 3D orbit angular speed,
- * plus 132.51 BPM Beat-Punch Recoil (1.0 -> 1.20 in Acts 1-2, 1.0 -> 1.22 in Act 3).
+ * Silky Semi-3D Camera Velocity Blur:
+ * - ZERO beat-punch recoil, ZERO jitter/JJ shake!
+ * - Ultra-subtle directional motion blur (capped at 9px) strictly during smooth pans
+ *   between shots, completely 0px during lyric & photo reads.
  */
 export function cameraVelocityBlur(
   frame: number,
   wps: CamWaypoint[]
 ): CameraFrameState {
-  const baseCurr = sampleCamera(frame, wps);
-  const basePrev = sampleCamera(Math.max(0, frame - 1), wps);
+  const curr = sampleCamera(frame, wps);
+  const prev = sampleCamera(Math.max(0, frame - 1), wps);
 
-  const dx = Math.abs(baseCurr.x - basePrev.x);
-  const dy = Math.abs(baseCurr.y - basePrev.y);
-  const dScale = Math.abs(baseCurr.scale - basePrev.scale);
-  const dRot = Math.abs(baseCurr.rotZ - basePrev.rotZ) + Math.abs(baseCurr.rotY - basePrev.rotY) * 0.6;
+  const dx = Math.abs(curr.x - prev.x);
+  const dy = Math.abs(curr.y - prev.y);
 
-  const radialZoomBlur = dScale > 0.03 ? Math.min(22, (dScale - 0.03) * 58) : 0;
-  const rotBlur = dRot > 1.8 ? Math.min(10, (dRot - 1.8) * 1.4) : 0;
-
-  const blurX = Math.min(
-    26,
-    (dx > 4 ? (dx - 4) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.5
-  );
-  const blurY = Math.min(
-    26,
-    (dy > 4 ? (dy - 4) * 0.28 : 0) + radialZoomBlur + rotBlur * 0.5
-  );
-
-  const kick = getKickPulse(frame);
-  const snare = getSnarePulse(frame);
-  const shake = getVelocityShake(frame);
-  const isAct3 = frame >= 1916;
-
-  // Dampen extra kick bounce during 4.2x zoom-throughs so portal remains crisp
-  const zoomDamp = baseCurr.scale > 1.75 ? 0.12 : 1.0;
-
-  // Acts 1-2: lively kick recoil up to ~1.12x on stage (+ extra on hero cards for 1.20x total feel)
-  // Act 3: full Velocity Drop punch handled inside showcase + subtle camera pulse
-  const act12KickPunch = isAct3 ? 1 : 1 + kick.energy * 0.085 * zoomDamp;
-  const act3CamPunch = isAct3
-    ? 1 + (getVelocityDropPunch(frame) - 1) * 0.34 * zoomDamp
-    : 1;
-
-  const scaleWithBeat = baseCurr.scale * act12KickPunch * act3CamPunch;
-  const rotZWithBeat =
-    baseCurr.rotZ +
-    snare.energy * snare.signedDirection * (isAct3 ? 2.4 : 1.35) +
-    shake.rotZ;
+  const blurX = dx > 12 ? Math.min(9, (dx - 12) * 0.11) : 0;
+  const blurY = dy > 12 ? Math.min(9, (dy - 12) * 0.11) : 0;
 
   return {
-    curr: {
-      ...baseCurr,
-      x: baseCurr.x + shake.x,
-      y: baseCurr.y + shake.y,
-      scale: scaleWithBeat,
-      rotZ: rotZWithBeat,
-    },
+    curr,
     blurX: Number(blurX.toFixed(2)),
     blurY: Number(blurY.toFixed(2)),
-    velocitySpeed: Math.hypot(dx, dy) + dScale * 240,
   };
 }
 
@@ -147,10 +102,10 @@ export interface WorldCameraProps {
 }
 
 /**
- * True 3-Layer Depth Sandwich 3D Stage (perspective: 850px):
- * - BG (0.35x parallax, Z-depth plane)
- * - Mid (1.0x parallax, preserve-3d hero objects, CDs, acrylic cards, lyrics)
- * - FG (1.8x parallax, optical DOF blur 5px floating glass bokeh & light prisms)
+ * Silky Semi-3D Flowing Stage (perspective: 1000px):
+ * - BG (0.35x gentle architectural parallax)
+ * - Mid (1.0x preserve-3d shots, photos, typography)
+ * - FG (1.45x calm soft-focus light accents with DOF blur)
  */
 export const WorldCamera: React.FC<WorldCameraProps> = ({
   cam,
@@ -161,12 +116,12 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
   const cx = SAFE_CENTER.x;
   const cy = SAFE_CENTER.y;
 
-  const bgScale = 0.78 + cam.scale * 0.24;
+  const bgScale = 0.82 + cam.scale * 0.18;
   const bgTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
-    `rotateX(${(cam.rotX * 0.32).toFixed(2)}deg)`,
-    `rotateY(${(cam.rotY * 0.32).toFixed(2)}deg)`,
-    `rotateZ(${(-cam.rotZ * 0.4).toFixed(2)}deg)`,
+    `rotateX(${(cam.rotX * 0.25).toFixed(2)}deg)`,
+    `rotateY(${(cam.rotY * 0.25).toFixed(2)}deg)`,
+    `rotateZ(${(-cam.rotZ * 0.35).toFixed(2)}deg)`,
     `scale(${bgScale.toFixed(4)})`,
     `translate3d(${(-cam.x * 0.35).toFixed(2)}px, ${(-cam.y * 0.35).toFixed(2)}px, 0px)`,
   ].join(" ");
@@ -180,12 +135,12 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
     `translate3d(${(-cam.x).toFixed(2)}px, ${(-cam.y).toFixed(2)}px, 0px)`,
   ].join(" ");
 
-  const fgScale = 0.56 + cam.scale * 0.46;
+  const fgScale = 0.68 + cam.scale * 0.32;
   const fgTransform = [
     `translate3d(${cx}px, ${cy}px, 0px)`,
-    `rotateZ(${(-cam.rotZ * 1.15).toFixed(2)}deg)`,
+    `rotateZ(${(-cam.rotZ * 1.1).toFixed(2)}deg)`,
     `scale(${fgScale.toFixed(4)})`,
-    `translate3d(${(-cam.x * 1.8).toFixed(2)}px, ${(-cam.y * 1.8).toFixed(2)}px, 0px)`,
+    `translate3d(${(-cam.x * 1.45).toFixed(2)}px, ${(-cam.y * 1.45).toFixed(2)}px, 0px)`,
   ].join(" ");
 
   return (
@@ -193,12 +148,11 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
       style={{
         position: "absolute",
         inset: 0,
-        perspective: 850,
+        perspective: 1000,
         perspectiveOrigin: `${cx}px ${cy}px`,
         overflow: "hidden",
       }}
     >
-      {/* LAYER 1: BG Parallax (0.35x) */}
       <div
         style={{
           position: "absolute",
@@ -214,7 +168,6 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         {bgLayer}
       </div>
 
-      {/* LAYER 2: MID 3D Hero Stage (1.0x, preserve-3d) */}
       <div
         style={{
           position: "absolute",
@@ -230,7 +183,6 @@ export const WorldCamera: React.FC<WorldCameraProps> = ({
         {midLayer}
       </div>
 
-      {/* LAYER 3: FG Parallax (1.8x + real optical DOF blur) */}
       <div
         style={{
           position: "absolute",

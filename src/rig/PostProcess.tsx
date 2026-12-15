@@ -1,36 +1,39 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, interpolate } from "remotion";
+import { EASINGS } from "../presets/mvConfig";
 
 export interface PostProcessProps {
   frame: number;
   blurX: number;
   blurY: number;
-  rgbBurst: number;
-  flashBloom: number;
-  isVelocityDrop: boolean;
   children: React.ReactNode;
 }
 
 /**
- * Iridescent Soft 3D Optical Post-Process:
- * - Velocity-driven directional SVG motion blur (up to 26px on whip-pans & 4.2x zoom-throughs)
- * - Micro-RGB chromatic split (3px-5px, strictly 4 frames on kick impact peaks)
- * - Dreamy White-Peach Flash Bloom (3-5 frames) on whip-pan & zoom-through midpoints
- * - Soft Rose-Gold & Iridescent Pearl halation bloom + subtle silk film grain
+ * Soft Editorial Cinema Optical Post-Process:
+ * - ZERO RGB split, ZERO harsh zoom-blur, ZERO jedag-jedug flashes!
+ * - Subtle directional silk blur (<= 9px) strictly during smooth shot pans
+ * - Soft Warm-Blush Glow transition right at Shot 5C -> Shot 6 Finale (f1898..f1938)
+ * - Ultra-fine analog paper/film grain (opacity: 0.08)
  */
 export const PostProcess: React.FC<PostProcessProps> = ({
   frame,
   blurX,
   blurY,
-  rgbBurst,
-  flashBloom,
-  isVelocityDrop,
   children,
 }) => {
   const hasBlur = blurX > 0.4 || blurY > 0.4;
-  const hasRgb = rgbBurst > 0.1;
-  const rgbShiftPx = Number((rgbBurst * 4.8).toFixed(2));
-  const grainSeed = (Math.floor(frame / 2) % 37) + 1;
+  const grainSeed = (Math.floor(frame / 3) % 37) + 1;
+
+  // Soft Warm-Blush Glow transitioning smoothly into Shot 6 Chorus Finale (~32.0s / f1920)
+  const warmBlushGlow =
+    frame >= 1898 && frame <= 1942
+      ? interpolate(frame, [1898, 1918, 1942], [0, 0.72, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: EASINGS.silky,
+        })
+      : 0;
 
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
@@ -41,30 +44,13 @@ export const PostProcess: React.FC<PostProcessProps> = ({
         aria-hidden="true"
       >
         <defs>
-          <filter id="irid-dir-blur" x="-25%" y="-25%" width="150%" height="150%">
+          <filter id="soft-cinema-blur" x="-15%" y="-15%" width="130%" height="130%">
             <feGaussianBlur
               in="SourceGraphic"
               stdDeviation={`${blurX} ${blurY}`}
             />
           </filter>
-          <filter id="irid-rgb-split" x="-10%" y="-10%" width="120%" height="120%">
-            <feColorMatrix
-              in="SourceGraphic"
-              type="matrix"
-              values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-              result="redOnly"
-            />
-            <feOffset in="redOnly" dx={rgbShiftPx} dy={0} result="redShift" />
-            <feColorMatrix
-              in="SourceGraphic"
-              type="matrix"
-              values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"
-              result="cyanOnly"
-            />
-            <feOffset in="cyanOnly" dx={-rgbShiftPx} dy={0} result="cyanShift" />
-            <feBlend in="redShift" in2="cyanShift" mode="screen" />
-          </filter>
-          <filter id="irid-grain">
+          <filter id="soft-cinema-grain">
             <feTurbulence
               type="fractalNoise"
               baseFrequency="0.86"
@@ -77,64 +63,36 @@ export const PostProcess: React.FC<PostProcessProps> = ({
         </defs>
       </svg>
 
-      {/* Main scene with velocity-driven directional motion blur */}
       <AbsoluteFill
         style={{
-          filter: hasBlur ? "url(#irid-dir-blur)" : undefined,
+          filter: hasBlur ? "url(#soft-cinema-blur)" : undefined,
         }}
       >
         {children}
       </AbsoluteFill>
 
-      {/* Micro-RGB Split (3px-5px, 4 frames on peak impacts) */}
-      {hasRgb && (
+      {/* Soft Warm-Blush Transition Glow into Shot 6 Finale */}
+      {warmBlushGlow > 0.01 && (
         <AbsoluteFill
           style={{
-            opacity: Number((rgbBurst * 0.42).toFixed(3)),
-            filter: "url(#irid-rgb-split)",
-            pointerEvents: "none",
-          }}
-        >
-          {children}
-        </AbsoluteFill>
-      )}
-
-      {/* Soft Iridescent Rose-Gold & Lavender Light-Leak Dreamy Bloom */}
-      <AbsoluteFill
-        style={{
-          background: isVelocityDrop
-            ? `radial-gradient(ellipse 90% 60% at 15% 15%, rgba(255, 228, 207, 0.42) 0%, transparent 62%),
-               radial-gradient(ellipse 85% 65% at 86% 85%, rgba(247, 212, 228, 0.44) 0%, transparent 65%),
-               radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.24) 0%, transparent 66%)`
-            : `radial-gradient(ellipse 80% 56% at 14% 16%, rgba(255, 228, 207, 0.34) 0%, transparent 62%),
-               radial-gradient(ellipse 76% 58% at 88% 82%, rgba(228, 219, 255, 0.36) 0%, transparent 64%)`,
-          mixBlendMode: "screen",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* White-Peach Flash Bloom strictly on Whip-Pan & Zoom-Through peaks */}
-      {flashBloom > 0.01 && (
-        <AbsoluteFill
-          style={{
-            background: `radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 232, 214, 0.88) 46%, rgba(247, 212, 228, 0.72) 100%)`,
-            opacity: Number((flashBloom * 0.86).toFixed(3)),
-            mixBlendMode: "screen",
+            background:
+              "radial-gradient(circle at 50% 48%, rgba(255, 253, 251, 0.94) 0%, rgba(245, 229, 234, 0.85) 54%, rgba(234, 230, 247, 0.65) 100%)",
+            opacity: Number(warmBlushGlow.toFixed(3)),
             pointerEvents: "none",
           }}
         />
       )}
 
-      {/* Subtle Pearl Silk Grain (opacity 0.065) */}
+      {/* Ultra-Fine Editorial Paper/Film Grain (opacity: 0.08) */}
       <AbsoluteFill
         style={{
-          opacity: 0.065,
+          opacity: 0.08,
           mixBlendMode: "multiply",
           pointerEvents: "none",
         }}
       >
         <svg width="100%" height="100%" aria-hidden="true">
-          <rect width="100%" height="100%" filter="url(#irid-grain)" />
+          <rect width="100%" height="100%" filter="url(#soft-cinema-grain)" />
         </svg>
       </AbsoluteFill>
     </AbsoluteFill>
