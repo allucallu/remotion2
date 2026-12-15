@@ -9,6 +9,10 @@ out/
 *.webm
 reverensi/
 calon/
+qa_stills/
+qa_output/
+qa_ref_frames/
+.remotion_qa_bundle/
 
 # Local-only MV presets (never pushed to GitHub)
 src/local-presets/*
