@@ -1,18 +1,21 @@
 import { Composition } from "remotion";
-import { AureliaPrismMV } from "./AureliaPrismMV";
+import { song } from "./data/song";
+import { toFrame } from "./lib/timing";
 import { LocalPresetsFolder } from "./loadLocalPresets";
-import { VIDEO_CONFIG } from "./presets/mvConfig";
+import { LyricVideo } from "./LyricVideo";
 
 export const RemotionRoot: React.FC = () => {
+  const durationInFrames = toFrame(song.durationSec, song.fps); // 40.0s * 30fps = 1200 frames exact
+
   return (
     <>
       <Composition
-        id={VIDEO_CONFIG.id}
-        component={AureliaPrismMV}
-        durationInFrames={VIDEO_CONFIG.durationInFrames}
-        fps={VIDEO_CONFIG.fps}
-        width={VIDEO_CONFIG.width}
-        height={VIDEO_CONFIG.height}
+        id="Lyric"
+        component={LyricVideo}
+        durationInFrames={durationInFrames}
+        fps={song.fps}
+        width={song.width}
+        height={song.height}
       />
 
       {/* Local-only archived MV presets (ignored by Git, safely empty on GitHub Actions) */}

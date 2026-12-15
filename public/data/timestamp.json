@@ -1,0 +1,155 @@
+{
+  "text": " Semua rinduku Karena kamu tanti Kan ku beri sekalanya apa yang ku punya",
+  "segments": [
+    {
+      "id": 0,
+      "seek": 3000,
+      "start": 30.0,
+      "end": 31.96,
+      "text": " Semua rinduku",
+      "tokens": [
+        50364,
+        14421,
+        4398,
+        367,
+        471,
+        24164,
+        50464
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.531269285413954,
+      "compression_ratio": 1.0597014925373134,
+      "no_speech_prob": 0.8986951112747192,
+      "words": [
+        {
+          "word": " Semua",
+          "start": 30.0,
+          "end": 30.82,
+          "probability": 0.5702325850725174
+        },
+        {
+          "word": " rinduku",
+          "start": 30.82,
+          "end": 31.96,
+          "probability": 0.7946908076604208
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "seek": 3000,
+      "start": 31.96,
+      "end": 34.0,
+      "text": " Karena kamu tanti",
+      "tokens": [
+        50464,
+        45724,
+        20705,
+        256,
+        11520,
+        50564
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.531269285413954,
+      "compression_ratio": 1.0597014925373134,
+      "no_speech_prob": 0.8986951112747192,
+      "words": [
+        {
+          "word": " Karena",
+          "start": 31.96,
+          "end": 32.86,
+          "probability": 0.13568691909313202
+        },
+        {
+          "word": " kamu",
+          "start": 32.86,
+          "end": 33.64,
+          "probability": 0.6578892469406128
+        },
+        {
+          "word": " tanti",
+          "start": 33.64,
+          "end": 34.18,
+          "probability": 0.3721291199326515
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "seek": 3000,
+      "start": 35.2,
+      "end": 39.26,
+      "text": " Kan ku beri sekalanya apa yang ku punya",
+      "tokens": [
+        50564,
+        11120,
+        17807,
+        5948,
+        72,
+        17215,
+        304,
+        8791,
+        15951,
+        5581,
+        17807,
+        32781,
+        50814
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.531269285413954,
+      "compression_ratio": 1.0597014925373134,
+      "no_speech_prob": 0.8986951112747192,
+      "words": [
+        {
+          "word": " Kan",
+          "start": 35.2,
+          "end": 35.74,
+          "probability": 0.5222271680831909
+        },
+        {
+          "word": " ku",
+          "start": 35.74,
+          "end": 36.1,
+          "probability": 0.7776843905448914
+        },
+        {
+          "word": " beri",
+          "start": 36.1,
+          "end": 36.62,
+          "probability": 0.9306504130363464
+        },
+        {
+          "word": " sekalanya",
+          "start": 36.62,
+          "end": 37.54,
+          "probability": 0.6986123422781626
+        },
+        {
+          "word": " apa",
+          "start": 37.54,
+          "end": 38.08,
+          "probability": 0.2435358762741089
+        },
+        {
+          "word": " yang",
+          "start": 38.08,
+          "end": 38.44,
+          "probability": 0.9925796389579773
+        },
+        {
+          "word": " ku",
+          "start": 38.44,
+          "end": 38.78,
+          "probability": 0.890765905380249
+        },
+        {
+          "word": " punya",
+          "start": 38.78,
+          "end": 39.26,
+          "probability": 0.9532555937767029
+        }
+      ]
+    }
+  ],
+  "language": "id"
+}

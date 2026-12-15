@@ -14,11 +14,11 @@ on:
       composition:
         description: "Remotion composition ID to render"
         required: false
-        default: "AureliaPrismMV"
+        default: "Lyric"
       output_name:
         description: "Output MP4 filename (without path)"
         required: false
-        default: "aurelia-prism-mv.mp4"
+        default: "mv.mp4"
 
 concurrency:
   group: render-${{ github.ref }}
@@ -42,11 +42,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify required audio, beatmap, and photos exist
+      - name: Verify required audio and images exist
         run: |
-          test -f public/assets/musik.mp3 || (echo "Missing public/assets/musik.mp3" && exit 1)
-          test -f src/presets/beatmap.json || (echo "Missing src/presets/beatmap.json" && exit 1)
-          ls public/assets/photos/*.jpg >/dev/null 2>&1 || (echo "Missing photos in public/assets/photos/" && exit 1)
+          test -f public/audio/musik.mp3 || (echo "Missing public/audio/musik.mp3" && exit 1)
+          ls public/images/*.jpg >/dev/null 2>&1 || (echo "Missing images in public/images/" && exit 1)
 
       - name: TypeScript type check
         run: npx tsc --noEmit
@@ -59,11 +58,11 @@ jobs:
 
       - name: Render MP4 video
         env:
-          COMPOSITION_ID: ${{ github.event.inputs.composition || 'AureliaPrismMV' }}
-          OUTPUT_FILE: ${{ github.event.inputs.output_name || 'aurelia-prism-mv.mp4' }}
+          COMPOSITION_ID: ${{ github.event.inputs.composition || 'Lyric' }}
+          OUTPUT_FILE: ${{ github.event.inputs.output_name || 'mv.mp4' }}
         run: |
           mkdir -p out
-          npx remotion render "$COMPOSITION_ID" "out/$OUTPUT_FILE" --codec=h264 --crf=18 --pixel-format=yuv420p --concurrency=4
+          npx remotion render src/index.ts "$COMPOSITION_ID" "out/$OUTPUT_FILE" --codec=h264 --crf=18 --pixel-format=yuv420p --concurrency=4
 
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
