@@ -1,14 +1,14 @@
 import { Composition } from "remotion";
 import { LocalPresetsFolder } from "./loadLocalPresets";
 import { VIDEO_CONFIG } from "./presets/mvConfig";
-import { SoftEditorialCinemaMV } from "./SoftEditorialCinemaMV";
+import { RibbonCarouselMV } from "./RibbonCarouselMV";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
         id={VIDEO_CONFIG.id}
-        component={SoftEditorialCinemaMV}
+        component={RibbonCarouselMV}
         durationInFrames={VIDEO_CONFIG.durationInFrames}
         fps={VIDEO_CONFIG.fps}
         width={VIDEO_CONFIG.width}
